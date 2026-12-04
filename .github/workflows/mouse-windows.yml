@@ -47,13 +47,13 @@ jobs:
           APP_BUILDTIME: ${{ github.run_number }}
         run: |
           ./build/build.sh Win64
-          test -f bin/Ikemen_GO.exe
+          test -f Ikemen_GO.exe
 
       - name: Package Windows build
         shell: msys2 {0}
         run: |
           mkdir -p dist
-          cp bin/Ikemen_GO.exe dist/
+          cp Ikemen_GO.exe dist/
           if [ -d lib ]; then cp -r lib dist/; fi
           cd dist
           zip -qr ../Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64.zip .
