@@ -402,6 +402,10 @@ func (w *Window) UpdateDebugFPS() {
 }
 
 func (w *Window) pollEvents() {
+	// Edge-triggered mouse actions and wheel movement are consumed by Lua once per frame.
+	input.mouseLeftPressed = false
+	input.mouseRightPressed = false
+	input.mouseWheelY = 0
 	if sys.keyInput != KeyUnknown && !sys.keyState[sys.keyInput] && sys.keyInputFrame != sys.frameCounter {
 		sys.keyInput = KeyUnknown
 		sys.keyString = ""
@@ -423,6 +427,29 @@ func (w *Window) pollEvents() {
 					rvk.surfaceLost = false
 				}
 			}
+
+		case sdl.MouseMotionEvent:
+			input.mouseX, input.mouseY = t.X, t.Y
+		case sdl.MouseButtonEvent:
+			input.mouseX, input.mouseY = t.X, t.Y
+			switch t.Button {
+			case sdl.BUTTON_LEFT:
+				if t.State == sdl.PRESSED {
+					input.mouseLeftPressed = !input.mouseLeftDown
+					input.mouseLeftDown = true
+				} else {
+					input.mouseLeftDown = false
+				}
+			case sdl.BUTTON_RIGHT:
+				if t.State == sdl.PRESSED {
+					input.mouseRightPressed = !input.mouseRightDown
+					input.mouseRightDown = true
+				} else {
+					input.mouseRightDown = false
+				}
+			}
+		case sdl.MouseWheelEvent:
+			input.mouseWheelY += t.Y
 		case sdl.ControllerAxisEvent:
 			// FIX: Map Instance ID (t.Which) to Array Index
 			if idx := findControllerIndex(t.Which); idx != -1 {
