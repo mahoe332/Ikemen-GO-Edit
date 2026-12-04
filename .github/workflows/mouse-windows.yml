@@ -1,0 +1,67 @@
+name: Mouse Edition - Windows
+
+on:
+  push:
+    branches:
+      - feature/mouse-navigation
+    paths:
+      - "src/**"
+      - "external/script/**"
+      - ".github/workflows/mouse-windows.yml"
+      - "build/**"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 UCRT64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            make
+            diffutils
+            mingw-w64-ucrt-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-go
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-nasm
+            mingw-w64-ucrt-x86_64-tools
+            mingw-w64-ucrt-x86_64-libxmp
+            mingw-w64-ucrt-x86_64-SDL2
+
+      - name: Build Ikemen GO (Windows x64)
+        shell: msys2 {0}
+        env:
+          APP_VERSION: mouse-edition
+          APP_BUILDTIME: ${{ github.run_number }}
+        run: |
+          ./build/build.sh Win64
+          test -f bin/Ikemen_GO.exe
+
+      - name: Package Windows build
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist
+          cp bin/Ikemen_GO.exe dist/
+          if [ -d lib ]; then cp -r lib dist/; fi
+          cd dist
+          zip -qr ../Ikemen-GO-Mouse-Edition-Windows-x64.zip .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ikemen-GO-Mouse-Edition-Windows-x64
+          path: Ikemen-GO-Mouse-Edition-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
