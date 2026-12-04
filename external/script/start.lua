@@ -2965,6 +2965,51 @@ function start.f_selectScreen(demo)
 			blinkCount = 0
 		end
 		local screenDelayInterrupted = false
+		-- Mouse navigation for the native character grid. Coordinates are already
+		-- converted by the engine to the active logical game resolution.
+		local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel = getMouseState()
+		start.mouseConfirm = false
+		start.mouseCancel = mouseRight
+		if not demo then
+			for side = 1, 2 do
+				if start.p[side].teamEnd and not start.p[side].selEnd then
+					local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
+					local bestCell, bestDist
+					local bestX, bestY
+					for row = 1, motif.select_info.rows do
+						for col = 1, motif.select_info.columns do
+							local cell = start.t_grid[row][col]
+							local dx = mouseX - (motif.select_info.pos[1] + cell.x)
+							local dy = mouseY - (motif.select_info.pos[2] + cell.y)
+							local dist = dx * dx + dy * dy
+							if bestDist == nil or dist < bestDist then
+								bestDist, bestCell, bestX, bestY = dist, row * motif.select_info.columns + col, col - 1, row - 1
+							end
+						end
+					end
+					if bestCell ~= nil then
+						local pitchX, pitchY = 48, 48
+						if motif.select_info.columns > 1 then
+							pitchX = math.abs(start.t_grid[1][2].x - start.t_grid[1][1].x)
+						end
+						if motif.select_info.rows > 1 then
+							pitchY = math.abs(start.t_grid[2][1].y - start.t_grid[1][1].y)
+						end
+						local hitX = math.abs(mouseX - (motif.select_info.pos[1] + start.t_grid[bestY + 1][bestX + 1].x)) <= math.max(16, pitchX * 0.55)
+						local hitY = math.abs(mouseY - (motif.select_info.pos[2] + start.t_grid[bestY + 1][bestX + 1].y)) <= math.max(16, pitchY * 0.55)
+						if hitX and hitY then
+							start.c[player].selX, start.c[player].selY = bestX, bestY
+							start.mouseConfirm = mouseLeft
+						end
+					end
+					if mouseWheel ~= 0 then
+						local direction = mouseWheel > 0 and -1 or 1
+						start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
+					end
+					break
+				end
+			end
+		end
 		for side = 1, 2 do
 			if not start.p[side].teamEnd then
 				start.f_teamMenu(side, t_teamMenu[side])
@@ -2984,7 +3029,7 @@ function start.f_selectScreen(demo)
 					if activeMember and (not demo or not start.escFlag) then
 						local choice = demo and stepDemoCursor(demo, v.player, counter)
 						v.selectState, drawUpdateFlag = start.f_selectMenu(side, v.cmd, v.player, member, v.selectState, choice)
-						if not demo and not start.p[side].inPalMenu and getInput(v.cmd, motif.select_info.cancel.key) then
+						if not demo and not start.p[side].inPalMenu and (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) then
 							local selected = main.f_tableLength(start.p[side].t_selected)
 							if cancelSelectMember(side, k) then
 								timerSelect = motif.select_info.timer.displaytime
@@ -3881,6 +3926,10 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			else
 				local updateAnim = false
 				local slotSelected, slotChanged = start.f_slotSelected(start.c[player].cell + 1, side, cmd, player, start.c[player].selX, start.c[player].selY)
+				if start.mouseConfirm then
+					slotSelected = true
+					start.mouseConfirm = false
+				end
 				local timerExpired = not demo and motif.select_info.timer.count ~= -1 and timerSelect == -1
 				needUpdateDrawList = slotChanged
 				local velCopy = false
