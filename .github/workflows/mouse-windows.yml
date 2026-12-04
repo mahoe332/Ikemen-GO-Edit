@@ -64,4 +64,4 @@ jobs:
           name: Ikemen-GO-Mouse-Edition-Windows-x64
           path: Ikemen-GO-Mouse-Edition-Windows-x64.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 15
