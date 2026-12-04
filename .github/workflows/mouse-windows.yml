@@ -1,4 +1,4 @@
-name: Mouse Edition - Windows
+name: Ikemen GO - Adição de Suporte a Mouse (Windows x64)
 
 on:
   push:
@@ -56,12 +56,12 @@ jobs:
           cp bin/Ikemen_GO.exe dist/
           if [ -d lib ]; then cp -r lib dist/; fi
           cd dist
-          zip -qr ../Ikemen-GO-Mouse-Edition-Windows-x64.zip .
+          zip -qr ../Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64.zip .
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ikemen-GO-Mouse-Edition-Windows-x64
+          name: Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64
           path: Ikemen-GO-Mouse-Edition-Windows-x64.zip
           if-no-files-found: error
           retention-days: 15
