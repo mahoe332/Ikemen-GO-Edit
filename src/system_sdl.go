@@ -433,14 +433,14 @@ func (w *Window) pollEvents() {
 		case sdl.MouseButtonEvent:
 			input.mouseX, input.mouseY = t.X, t.Y
 			switch t.Button {
-			case sdl.BUTTON_LEFT:
+			case 1: // SDL_BUTTON_LEFT
 				if t.State == sdl.PRESSED {
 					input.mouseLeftPressed = !input.mouseLeftDown
 					input.mouseLeftDown = true
 				} else {
 					input.mouseLeftDown = false
 				}
-			case sdl.BUTTON_RIGHT:
+			case 3: // SDL_BUTTON_RIGHT
 				if t.State == sdl.PRESSED {
 					input.mouseRightPressed = !input.mouseRightDown
 					input.mouseRightDown = true
