@@ -3169,6 +3169,17 @@ func systemScriptInit(l *lua.LState) {
 		l.Push(lua.LString(data))
 		return 1
 	})
+	// Mouse API for menu and character-select scripts.
+	luaRegister(l, "getMouseState", func(l *lua.LState) int {
+		l.Push(lua.LNumber(input.mouseX))
+		l.Push(lua.LNumber(input.mouseY))
+		l.Push(lua.LBool(input.mouseLeftPressed))
+		l.Push(lua.LBool(input.mouseRightPressed))
+		l.Push(lua.LNumber(input.mouseWheelY))
+		l.Push(lua.LBool(input.mouseLeftDown))
+		l.Push(lua.LBool(input.mouseRightDown))
+		return 7
+	})
 	luaRegister(l, "getInput", func(l *lua.LState) int {
 		var players []int
 		// Collect player numbers (1-based) from arg #1
