@@ -3171,8 +3171,15 @@ func systemScriptInit(l *lua.LState) {
 	})
 	// Mouse API for menu and character-select scripts.
 	luaRegister(l, "getMouseState", func(l *lua.LState) int {
-		l.Push(lua.LNumber(input.mouseX))
-		l.Push(lua.LNumber(input.mouseY))
+		x, y := float64(input.mouseX), float64(input.mouseY)
+		if sys.widthScale > 0 {
+			x /= float64(sys.widthScale)
+		}
+		if sys.heightScale > 0 {
+			y /= float64(sys.heightScale)
+		}
+		l.Push(lua.LNumber(x))
+		l.Push(lua.LNumber(y))
 		l.Push(lua.LBool(input.mouseLeftPressed))
 		l.Push(lua.LBool(input.mouseRightPressed))
 		l.Push(lua.LNumber(input.mouseWheelY))
