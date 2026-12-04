@@ -2928,7 +2928,7 @@ function main.f_createMenu(tbl, bool_bgreset, bool_main, bool_f1, bool_del)
 					introWaitCycles = 0
 				end
 				local cancelInputTime = getInputTime(-1, motif[main.group].menu.cancel.key)
-				if esc() or cancelInputTime > 0 then
+				if main.mouseCancel or esc() or cancelInputTime > 0 then
 					-- Only a fresh press (or Esc) backs out or moves to Exit.
 					local fresh = esc() or cancelInputTime == 1
 					if fresh then
@@ -2988,7 +2988,7 @@ function main.f_createMenu(tbl, bool_bgreset, bool_main, bool_f1, bool_del)
 					tbl.items = main.f_editIP(item, t)
 				elseif main.f_hiscoreDisplay(t[item].itemname) then
 					demoFrameCounter = 0
-				elseif getInput(-1, motif[main.group].menu.done.key) then
+				elseif main.mouseConfirm or getInput(-1, motif[main.group].menu.done.key) then
 					demoFrameCounter = 0
 					local f = t[item].itemname
 					if f == 'back' then
@@ -3870,6 +3870,27 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		end
 	end
 	-- movement: forcedDir: 1 = next (down), -1 = previous (up), 0/nil = no forced move
+	-- Mouse hover selects a visible menu row; wheel moves the same cursor as keyboard input.
+	local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel = getMouseState()
+	main.mouseConfirm = mouseLeft
+	main.mouseCancel = mouseRight
+	local menuTop = m.pos[2] - moveTxt
+	local rowSpacing = m.item.spacing[2]
+	if rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
+		for i = 1, #t do
+			local rowY = m.pos[2] + (i - 1) * rowSpacing - moveTxt
+			if math.abs(mouseY - rowY) <= math.max(10, math.abs(rowSpacing) * 0.5) then
+				if not t[i].itemname:match("^spacer%d*$") then
+					item = i
+					cursorPosY = math.min(visible, math.max(1, i - math.max(0, item - cursorPosY)))
+				end
+				break
+			end
+		end
+	end
+	if mouseWheel ~= 0 then
+		forcedDir = mouseWheel > 0 and -1 or 1
+	end
 	local moveDir = 0
 	if forcedDir ~= nil then
 		moveDir = forcedDir
