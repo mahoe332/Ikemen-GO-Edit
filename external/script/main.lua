@@ -2930,7 +2930,7 @@ function main.f_createMenu(tbl, bool_bgreset, bool_main, bool_f1, bool_del)
 				local cancelInputTime = getInputTime(-1, motif[main.group].menu.cancel.key)
 				if main.mouseCancel or esc() or cancelInputTime > 0 then
 					-- Only a fresh press (or Esc) backs out or moves to Exit.
-					local fresh = esc() or cancelInputTime == 1
+					local fresh = main.mouseCancel or esc() or cancelInputTime == 1
 					if fresh then
 						if not bool_main then
 							sndPlay(motif.Snd, motif[main.group].cancel.snd[1], motif[main.group].cancel.snd[2])
