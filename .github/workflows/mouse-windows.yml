@@ -62,6 +62,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64
-          path: Ikemen-GO-Mouse-Edition-Windows-x64.zip
+          path: Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64.zip
           if-no-files-found: error
           retention-days: 15
