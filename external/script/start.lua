@@ -3009,14 +3009,26 @@ function start.f_selectScreen(demo)
 		end
 		start.mouseConfirm = false
 		start.mouseClickConsumed = false
+		start.mouseWheelConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
-		-- Preserve vertical mouse-wheel navigation from the current edition.
+		-- The wheel controls the palette while the palette menu is open;
+		-- otherwise it keeps its original vertical character-grid movement.
 		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
 			for side = 1, 2 do
 				if start.p[side].teamEnd and not start.p[side].selEnd then
-					local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
-					local direction = start.mouse.wheel > 0 and -1 or 1
-					start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
+					local paletteMenuActive = false
+					for _, command in ipairs(start.p[side].t_selCmd or {}) do
+						if command.selectState == 1 then
+							paletteMenuActive = true
+							break
+						end
+					end
+					if not paletteMenuActive then
+						local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
+						local direction = start.mouse.wheel > 0 and -1 or 1
+						start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
+						start.mouseWheelConsumed = true
+					end
 					break
 				end
 			end
@@ -3788,6 +3800,8 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 	start.p[side].inPalMenu = true
 	local menu = motif.select_info['p' .. side].palmenu
 	local confirm, nextPalette
+	local mouseWheel = (not demo and start.mouse ~= nil and not start.mouseWheelConsumed)
+		and start.mouse.wheel or 0
 	local mouseConfirm = not demo and start.mouse ~= nil
 		and start.mouse.click and not start.mouseClickConsumed
 	if mouseConfirm then
@@ -3858,8 +3872,9 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 		if not autoConfirm then
 			sndPlay(motif.Snd, menu.done.snd[1], menu.done.snd[2])
 		end
-	-- next palette
-	elseif nextPalette or (not demo and getInput(cmd, menu.next.key)) then
+	-- next palette (mouse wheel down)
+	elseif nextPalette or (not demo and getInput(cmd, menu.next.key)) or mouseWheel < 0 then
+		if mouseWheel ~= 0 then start.mouseWheelConsumed = true end
 		local lastIdx = demo and #validPals or maxIdx
 		curIdx = (curIdx == lastIdx) and 1 or curIdx + 1
 		st.currentIdx = curIdx
@@ -3867,8 +3882,9 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 			applyPalette(st, validPals[curIdx])
 		end
 		sndPlay(motif.Snd, menu.value.snd[1], menu.value.snd[2])
-	-- previous palette
-	elseif not demo and getInput(cmd, menu.previous.key) then
+	-- previous palette (mouse wheel up)
+	elseif not demo and (getInput(cmd, menu.previous.key) or mouseWheel > 0) then
+		if mouseWheel ~= 0 then start.mouseWheelConsumed = true end
 		curIdx = (curIdx == 1) and maxIdx or curIdx - 1
 		st.currentIdx = curIdx
 		if curIdx < maxIdx then
