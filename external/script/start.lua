@@ -1008,11 +1008,13 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 	local tmpX = selX
 	local tmpY = selY
 	local found = false
-	if getInput(cmd, motif.select_info.cell.up.key) or dir == 'U' then
+	if getInput(cmd, motif.select_info.cell.up.key) or dir == 'U' or dir == 'WU' then
 		for i = 1, motif.select_info.rows do
 			selY = selY - 1
 			if selY < 0 then
-				if motif.select_info.wrapping or dir ~= nil then
+				if dir == 'WU' then
+					return tmpX, tmpY
+				elseif motif.select_info.wrapping or dir == 'U' then
 					selY = motif.select_info.rows - 1
 				else
 					selY = tmpY
@@ -1029,11 +1031,13 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 				break
 			end
 		end
-	elseif getInput(cmd, motif.select_info.cell.down.key) or dir == 'D' then
+	elseif getInput(cmd, motif.select_info.cell.down.key) or dir == 'D' or dir == 'WD' then
 		for i = 1, motif.select_info.rows do
 			selY = selY + 1
 			if selY >= motif.select_info.rows then
-				if motif.select_info.wrapping or dir ~= nil then
+				if dir == 'WD' then
+					return tmpX, tmpY
+				elseif motif.select_info.wrapping or dir == 'D' then
 					selY = 0
 				else
 					selY = tmpY
@@ -3987,48 +3991,24 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- Track vertical cursor movement separately from viewport scrolling.
 			-- A stationary cursor must not undo a manual mouse-wheel scroll.
 			local previousCursorRow = start.c[player].selY
-			-- Mouse wheel moves the character cursor one row per wheel step.
-			-- The grid itself is shifted later by ensureCursorVisible(), only
-			-- when the cursor reaches the edge of the visible viewport.
+			-- Route mouse-wheel input through the engine's native grid navigation.
+			-- This skips empty/blocked rows and does not wrap at roster boundaries.
+			local wheelDirection = 0
 			if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
 				and start.mouse.inside and start.mouse.wheel ~= 0
 				and not start.p[side].inPalMenu then
-				local wheelDirection = start.mouse.wheel > 0 and -1 or 1
+				wheelDirection = start.mouse.wheel > 0 and -1 or 1
+				local wheelDir = wheelDirection < 0 and 'WU' or 'WD'
 				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
 				for _ = 1, steps do
-					local targetY = start.c[player].selY + wheelDirection
-					if targetY < 0 or targetY >= motif.select_info.rows then
+					local oldX, oldY = start.c[player].selX, start.c[player].selY
+					start.c[player].selX, start.c[player].selY = start.f_cellMovement(
+						start.c[player].selX, start.c[player].selY, cmd, side,
+						start.f_getCursorData(player).cursor.move.snd, wheelDir
+					)
+					if oldX == start.c[player].selX and oldY == start.c[player].selY then
 						break
 					end
-					local currentX = start.c[player].selX
-					local targetX = nil
-					local function selectableWheelCell(x)
-						local cell = start.t_grid[targetY + 1][x + 1]
-						return cell ~= nil
-							and (cell.char ~= nil or motif.select_info.moveoveremptyboxes)
-							and cell.skip ~= 1 and cell.hidden ~= 2
-							and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
-					end
-					if selectableWheelCell(currentX) then
-						targetX = currentX
-					else
-						for distance = 1, motif.select_info.columns - 1 do
-							local rightX = currentX + distance
-						local leftX = currentX - distance
-						if rightX < motif.select_info.columns and selectableWheelCell(rightX) then
-							 targetX = rightX
-							break
-						elseif leftX >= 0 and selectableWheelCell(leftX) then
-							targetX = leftX
-							break
-						end
-						end
-					end
-					if targetX == nil then
-						break
-					end
-					start.c[player].selX, start.c[player].selY = targetX, targetY
-					sndPlay(motif.Snd, start.f_getCursorData(player).cursor.move.snd[1], start.f_getCursorData(player).cursor.move.snd[2])
 				end
 				start.mouseWheelConsumed = true
 			end
@@ -4056,7 +4036,9 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			end
 			-- calculate current position
 			if not demo then
-				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				if wheelDirection == 0 then
+					start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				end
 				if start.c[player].selY ~= previousCursorRow
 					and selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
 					start.needUpdateDrawList = true
