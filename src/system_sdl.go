@@ -430,24 +430,6 @@ func (w *Window) pollEvents() {
 
 		case sdl.MouseMotionEvent:
 			input.mouseX, input.mouseY = t.X, t.Y
-		case sdl.MouseButtonEvent:
-			input.mouseX, input.mouseY = t.X, t.Y
-			switch t.Button {
-			case 1: // SDL_BUTTON_LEFT
-				if t.State == sdl.PRESSED {
-					input.mouseLeftPressed = !input.mouseLeftDown
-					input.mouseLeftDown = true
-				} else {
-					input.mouseLeftDown = false
-				}
-			case 3: // SDL_BUTTON_RIGHT
-				if t.State == sdl.PRESSED {
-					input.mouseRightPressed = !input.mouseRightDown
-					input.mouseRightDown = true
-				} else {
-					input.mouseRightDown = false
-				}
-			}
 		case sdl.MouseWheelEvent:
 			input.mouseWheelY += t.Y
 		case sdl.ControllerAxisEvent:
@@ -500,6 +482,18 @@ func (w *Window) pollEvents() {
 			}
 		}
 	}
+
+	// Poll the current SDL mouse state after draining the event queue.
+	// This avoids losing button transitions when mouse events are coalesced
+	// or delivered between frames, while keeping press flags edge-triggered.
+	mouseX, mouseY, mouseButtons := sdl.GetMouseState()
+	input.mouseX, input.mouseY = mouseX, mouseY
+	leftDown := mouseButtons&sdl.ButtonLMask != 0
+	rightDown := mouseButtons&sdl.ButtonRMask != 0
+	input.mouseLeftPressed = leftDown && !input.mouseLeftDown
+	input.mouseRightPressed = rightDown && !input.mouseRightDown
+	input.mouseLeftDown = leftDown
+	input.mouseRightDown = rightDown
 }
 
 func (w *Window) shouldClose() bool {
