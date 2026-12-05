@@ -3875,7 +3875,7 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 	local nx, ny, inside, mouseLeft, mouseRight, mouseWheel, mouseClick, mouseRClick = getMouse()
 	local mouseX, mouseY = nx * motif.info.localcoord[1], ny * motif.info.localcoord[2]
 	main.mouseConfirm = false
-	main.mouseCancel = mouseRClick or mouseRight
+	main.mouseCancel = mouseRClick
 	local rowSpacing = m.item.spacing[2]
 	if inside and rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
 		for i = 1, #t do
