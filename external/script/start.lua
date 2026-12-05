@@ -1202,6 +1202,12 @@ function getCellSkip(col, row)
 end
 
 function getCellTransform(col, row, paramName, default)
+	-- Character-select cells must stay planar: prevent per-cell perspective,
+	-- shear and rotation from turning the roster into a trapezoid.
+	if paramName == "xshear" or paramName == "angle"
+		or paramName == "xangle" or paramName == "yangle" then
+		return 0
+	end
 	local override = getCellOverride(col, row)
 	if override ~= nil then
 		local val = override[paramName]
