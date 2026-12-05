@@ -430,6 +430,27 @@ func (w *Window) pollEvents() {
 
 		case sdl.MouseMotionEvent:
 			input.mouseX, input.mouseY = t.X, t.Y
+		case sdl.MouseButtonEvent:
+			// Preserve button-down edges from the event queue. A quick click can
+			// begin and end between two frames, so sampling GetMouseState alone
+			// would miss it after PollEvent drains both events.
+			input.mouseX, input.mouseY = t.X, t.Y
+			switch t.Button {
+			case 1: // SDL_BUTTON_LEFT
+				if t.State == sdl.PRESSED {
+					input.mouseLeftPressed = true
+					input.mouseLeftDown = true
+				} else {
+					input.mouseLeftDown = false
+				}
+			case 3: // SDL_BUTTON_RIGHT
+				if t.State == sdl.PRESSED {
+					input.mouseRightPressed = true
+					input.mouseRightDown = true
+				} else {
+					input.mouseRightDown = false
+				}
+			}
 		case sdl.MouseWheelEvent:
 			input.mouseWheelY += t.Y
 		case sdl.ControllerAxisEvent:
@@ -490,8 +511,14 @@ func (w *Window) pollEvents() {
 	input.mouseX, input.mouseY = mouseX, mouseY
 	leftDown := mouseButtons&sdl.ButtonLMask != 0
 	rightDown := mouseButtons&sdl.ButtonRMask != 0
-	input.mouseLeftPressed = leftDown && !input.mouseLeftDown
-	input.mouseRightPressed = rightDown && !input.mouseRightDown
+	// Keep event-based presses and also detect a held button when SDL did not
+	// deliver a button event during this polling cycle.
+	if leftDown && !input.mouseLeftDown {
+		input.mouseLeftPressed = true
+	}
+	if rightDown && !input.mouseRightDown {
+		input.mouseRightPressed = true
+	}
 	input.mouseLeftDown = leftDown
 	input.mouseRightDown = rightDown
 }
