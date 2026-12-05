@@ -2,7 +2,7 @@ local start = {}
 
 -- Centralized character-select layout (viewport, slots, portraits and names).
 local selectLayout = require('external.script.select_layout')
-local selectLayoutState = selectLayout.apply(motif)
+local selectLayoutState = selectLayout.apply(motif, type(main.t_selGrid) == 'table' and #main.t_selGrid or 0)
 
 -- team side specific data storage
 start.p = {{}, {}}
@@ -3037,7 +3037,11 @@ function start.f_selectScreen(demo)
 					if not start.p[side].inPalMenu then
 						local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
 						local direction = start.mouse.wheel > 0 and -1 or 1
-						start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
+						local targetRow = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
+						start.c[player].selY = targetRow
+						if selectLayout.ensureCursorVisible(motif, targetRow) then
+							start.needUpdateDrawList = true
+						end
 						start.mouseWheelConsumed = true
 					end
 					break
@@ -4003,6 +4007,9 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- calculate current position
 			if not demo then
 				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				if selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
+					start.needUpdateDrawList = true
+				end
 			end
 			start.c[player].cell = start.c[player].selX + motif.select_info.columns * start.c[player].selY
 			local demoAtTarget = demo and demo.step == #demo.path
