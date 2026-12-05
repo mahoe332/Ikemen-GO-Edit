@@ -21,8 +21,9 @@ local layout = {
     grid = {
         groupColumns = 9, -- 9 slots in each row
         groupRows = 5,    -- 5 rows in each group
-        groupCount = 2,
-        groupGapY = 12,   -- small visual gap between the two groups
+        groupCount = 2, -- minimum number of groups; more are added for larger rosters
+        groupGapY = 12,   -- vertical separation between each 5-row group
+        visibleRows = 10, -- rows visible at once; additional rows are reached by scrolling
         gap = {3, 3},
         slotSize = nil,
     },
@@ -68,7 +69,7 @@ local function scaleParams(params, sx, sy)
     params.scale = {params.scale[1] * sx, params.scale[2] * sy}
 end
 
-function layout.apply(motif)
+function layout.apply(motif, totalCells)
     if not layout.enabled or motif == nil or motif.select_info == nil then
         return nil
     end
@@ -78,9 +79,13 @@ function layout.apply(motif)
     local panelX, panelY = layout.panel.x, layout.panel.y
     local panelW = math.floor(screenW * layout.panel.widthRatio + 0.5)
     local panelH = math.floor(screenH * layout.panel.heightRatio + 0.5)
-    -- Two groups stacked vertically: 9 columns x 5 rows per group.
+    -- Keep 9 columns and add complete 5-row groups as the roster grows.
     local cols = layout.grid.groupColumns
-    local rows = layout.grid.groupRows * layout.grid.groupCount
+    local minRows = layout.grid.groupRows * layout.grid.groupCount
+    local neededRows = math.ceil(math.max(0, totalCells or 0) / cols)
+    local groupRows = math.max(layout.grid.groupCount, math.ceil(neededRows / layout.grid.groupRows))
+    local rows = math.max(minRows, groupRows * layout.grid.groupRows)
+    local visibleRows = math.min(rows, layout.grid.visibleRows)
     si.columns = cols
     si.rows = rows
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
@@ -94,7 +99,7 @@ function layout.apply(motif)
         slotW, slotH = layout.grid.slotSize[1], layout.grid.slotSize[2]
     else
         slotW = math.max(1, (panelW - padX * 2 - gapX * (cols - 1)) / cols)
-        slotH = math.max(1, (panelH - padY * 2 - gapY * (rows - 1) - groupGapY) / rows)
+        slotH = math.max(1, (panelH - padY * 2 - gapY * (visibleRows - 1) - math.floor((visibleRows - 1) / layout.grid.groupRows) * groupGapY) / visibleRows)
     end
 
     local oldW, oldH = math.max(1, si.cell.size[1]), math.max(1, si.cell.size[2])
@@ -144,6 +149,10 @@ function layout.apply(motif)
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
         groupRows = layout.grid.groupRows,
         groupGapY = groupGapY,
+        totalRows = rows,
+        visibleRows = visibleRows,
+        basePosY = panelY + padY,
+        scrollRows = 0,
     }
 
     -- A real translucent panel, independent from the screenpack background.
@@ -186,10 +195,39 @@ function layout.getCellOffset(col, row)
     if not layout.enabled or state == nil then
         return {0, 0}
     end
-    if row >= state.groupRows then
-        return {0, state.groupGapY}
+    local groupIndex = math.floor(row / state.groupRows)
+    return {0, groupIndex * state.groupGapY}
+end
+
+local function rowPosition(row)
+    return row * (state.slots.height + state.slots.gapY)
+        + math.floor(row / state.groupRows) * state.groupGapY
+end
+
+function layout.setScrollRows(motif, firstRow)
+    if not layout.enabled or state == nil then return 0 end
+    local maxFirst = math.max(0, state.totalRows - state.visibleRows)
+    state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
+    motif.select_info.pos[2] = state.basePosY - rowPosition(state.scrollRows)
+    return state.scrollRows
+end
+
+function layout.ensureCursorVisible(motif, row)
+    if not layout.enabled or state == nil then return false end
+    local firstRow = state.scrollRows
+    if row < firstRow then
+        firstRow = row
+    elseif row >= firstRow + state.visibleRows then
+        firstRow = row - state.visibleRows + 1
+    else
+        return false
     end
-    return {0, 0}
+    layout.setScrollRows(motif, firstRow)
+    return true
+end
+
+function layout.getScrollRows()
+    return state and state.scrollRows or 0
 end
 
 function layout.applyWindow(anim)
