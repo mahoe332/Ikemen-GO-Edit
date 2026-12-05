@@ -3871,9 +3871,9 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 	end
 	-- movement: forcedDir: 1 = next (down), -1 = previous (up), 0/nil = no forced move
 	-- Mouse hover selects a visible menu row; wheel moves the same cursor as keyboard input.
-	local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel = getMouseState()
+	local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel, mouseLeftDown, mouseRightDown = getMouseState()
 	main.mouseConfirm = false
-	main.mouseCancel = mouseRight
+	main.mouseCancel = mouseRight or mouseRightDown
 	local menuTop = m.pos[2] - moveTxt
 	local rowSpacing = m.item.spacing[2]
 	if rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
@@ -3883,7 +3883,7 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 				if not t[i].itemname:match("^spacer%d*$") then
 					item = i
 					cursorPosY = math.min(visible, math.max(1, i - math.max(0, item - cursorPosY)))
-					main.mouseConfirm = mouseLeft
+					main.mouseConfirm = mouseLeft or mouseLeftDown
 				end
 				break
 			end
