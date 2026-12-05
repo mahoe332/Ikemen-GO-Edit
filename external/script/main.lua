@@ -3870,20 +3870,21 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		end
 	end
 	-- movement: forcedDir: 1 = next (down), -1 = previous (up), 0/nil = no forced move
-	-- Mouse hover selects a visible menu row; wheel moves the same cursor as keyboard input.
-	local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel, mouseLeftDown, mouseRightDown = getMouseState()
+	-- Mouse hover selects a visible menu row. Coordinates use the same
+	-- normalized SDL viewport API as the character-select screen.
+	local nx, ny, inside, mouseLeft, mouseRight, mouseWheel, mouseClick, mouseRClick = getMouse()
+	local mouseX, mouseY = nx * motif.info.localcoord[1], ny * motif.info.localcoord[2]
 	main.mouseConfirm = false
-	main.mouseCancel = mouseRight or mouseRightDown
-	local menuTop = m.pos[2] - moveTxt
+	main.mouseCancel = mouseRClick or mouseRight
 	local rowSpacing = m.item.spacing[2]
-	if rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
+	if inside and rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
 		for i = 1, #t do
 			local rowY = m.pos[2] + (i - 1) * rowSpacing - moveTxt
 			if math.abs(mouseY - rowY) <= math.max(10, math.abs(rowSpacing) * 0.5) then
 				if not t[i].itemname:match("^spacer%d*$") then
 					item = i
 					cursorPosY = math.min(visible, math.max(1, i - math.max(0, item - cursorPosY)))
-					main.mouseConfirm = mouseLeft or mouseLeftDown
+					main.mouseConfirm = mouseClick or mouseLeft
 				end
 				break
 			end
