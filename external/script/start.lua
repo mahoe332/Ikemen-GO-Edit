@@ -1512,6 +1512,36 @@ function start.f_randomChar(pn)
 	return result
 end
 
+-- Match the mouse pointer against the same cell rectangles used by the
+-- original working mouse edition. SDL coordinates are normalized to the
+-- active viewport, then mapped to the screenpack's local coordinate space.
+function start.f_mouseCell()
+	local m = start.mouse
+	if m == nil or not m.inside then
+		return nil
+	end
+	local lc = motif.info.localcoord
+	local mx, my = m.nx * lc[1], m.ny * lc[2]
+	local si = motif.select_info
+	local w, h = si.cell.size[1], si.cell.size[2]
+	for y = 0, si.rows - 1 do
+		local row = start.t_grid[y + 1]
+		if row ~= nil then
+			for x = 0, si.columns - 1 do
+				local c = row[x + 1]
+				if c ~= nil and c.x ~= nil and c.char ~= nil then
+					local cx, cy = si.pos[1] + c.x, si.pos[2] + c.y
+					if mx >= cx and mx < cx + w and my >= cy and my < cy + h then
+						return x, y
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+
 -- Moves the slot to the next or previous character that is not hidden, wrapping around.
 local function slotCycle(cell, dir)
 	local grid = main.t_selGrid[cell]
@@ -2965,61 +2995,27 @@ function start.f_selectScreen(demo)
 			blinkCount = 0
 		end
 		local screenDelayInterrupted = false
-		-- Mouse navigation for the native character grid. Coordinates are already
-		-- converted by the engine to the active logical game resolution.
-		local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel, mouseLeftDown, mouseRightDown = getMouseState()
-		local mouseLeftClick = mouseLeft or (mouseLeftDown and not start.mouseLeftWasDown)
-		local mouseRightClick = mouseRight or (mouseRightDown and not start.mouseRightWasDown)
-		start.mouseLeftWasDown = mouseLeftDown
-		start.mouseRightWasDown = mouseRightDown
+		-- Read the live SDL pointer through the normalized API used by
+		-- the previously working mouse edition.
+		if getMouse ~= nil then
+			local nx, ny, inside, left, right, wheel, click, rclick = getMouse()
+			start.mouse = {
+				nx = nx, ny = ny, inside = inside,
+				left = left, right = right, wheel = wheel,
+				click = click, rclick = rclick
+			}
+		else
+			start.mouse = nil
+		end
 		start.mouseConfirm = false
-		start.mouseCancel = mouseRightClick
-		start.mouseHoverPlayer, start.mouseHoverX, start.mouseHoverY = nil, nil, nil
-		start.mouseConfirmPending = start.mouseConfirmPending or false
-		if not demo then
+		start.mouseCancel = start.mouse ~= nil and (start.mouse.rclick or start.mouse.right) or false
+		-- Preserve vertical mouse-wheel navigation from the current edition.
+		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
 			for side = 1, 2 do
 				if start.p[side].teamEnd and not start.p[side].selEnd then
 					local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
-					local bestCell, bestDist
-					local bestX, bestY
-					for row = 1, motif.select_info.rows do
-						for col = 1, motif.select_info.columns do
-							local cell = start.t_grid[row][col]
-							local dx = mouseX - (motif.select_info.pos[1] + cell.x)
-							local dy = mouseY - (motif.select_info.pos[2] + cell.y)
-							local dist = dx * dx + dy * dy
-							if bestDist == nil or dist < bestDist then
-								bestDist, bestCell, bestX, bestY = dist, row * motif.select_info.columns + col, col - 1, row - 1
-							end
-						end
-					end
-					if bestCell ~= nil then
-						-- Hit-test the actual cell rectangle (centered on its rendered
-						-- origin), not a broad radius around the cell's top-left corner.
-						local cell = start.t_grid[bestY + 1][bestX + 1]
-						local halfWidth = math.max(16, math.abs(motif.select_info.cell.size[1]) * 0.5)
-						local halfHeight = math.max(16, math.abs(motif.select_info.cell.size[2]) * 0.5)
-						-- t_grid.x/y are the cell's anchor coordinates used by the
-						-- renderer and cursor; do not shift them by half the cell size.
-						local centerX = motif.select_info.pos[1] + cell.x
-						local centerY = motif.select_info.pos[2] + cell.y
-						local hitX = math.abs(mouseX - centerX) <= halfWidth
-						local hitY = math.abs(mouseY - centerY) <= halfHeight
-						if hitX and hitY then
-							local hovered = start.t_grid[bestY + 1][bestX + 1]
-							if hovered ~= nil and hovered.skip ~= 1 and hovered.hidden ~= 1 and hovered.hidden ~= 2 then
-								-- Defer hover application until after f_selectMenu keyboard movement.
-								start.mouseHoverPlayer = player
-								start.mouseHoverX, start.mouseHoverY = bestX, bestY
-								start.mouseConfirm = mouseLeftClick
-								if mouseLeftClick then start.mouseConfirmPending = true end
-							end
-						end
-					end
-					if mouseWheel ~= 0 then
-						local direction = mouseWheel > 0 and -1 or 1
-						start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
-					end
+					local direction = start.mouse.wheel > 0 and -1 or 1
+					start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
 					break
 				end
 			end
@@ -3917,14 +3913,27 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 					start.p[side].t_cursor[member] = nil
 				end
 			end
+			-- Hover over a valid character cell updates the cursor immediately.
+			-- The hit-test uses localcoord rectangles, as in ikemen-mouse2.
+			start.mouseConfirm = false
+			if not demo and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
+				local hx, hy = start.f_mouseCell()
+				if hx ~= nil then
+					local cell = start.t_grid[hy + 1][hx + 1]
+					local free = cell.skip ~= 1 and cell.hidden ~= 2
+						and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					if free then
+						if hx ~= start.c[player].selX or hy ~= start.c[player].selY then
+							sndPlay(motif.Snd, start.f_getCursorData(player).cursor.move.snd[1], start.f_getCursorData(player).cursor.move.snd[2])
+						end
+						start.c[player].selX, start.c[player].selY = hx, hy
+						start.mouseConfirm = start.mouse.click
+					end
+				end
+			end
 			-- calculate current position
 			if not demo then
 				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
-				-- Apply hover after keyboard movement; otherwise f_cellMovement
-				-- overwrites the pointer-selected coordinates on every frame.
-				if start.mouseHoverPlayer == player and start.mouseHoverX ~= nil and start.mouseHoverY ~= nil then
-					start.c[player].selX, start.c[player].selY = start.mouseHoverX, start.mouseHoverY
-				end
 			end
 			start.c[player].cell = start.c[player].selX + motif.select_info.columns * start.c[player].selY
 			local demoAtTarget = demo and demo.step == #demo.path
@@ -3946,10 +3955,9 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			else
 				local updateAnim = false
 				local slotSelected, slotChanged = start.f_slotSelected(start.c[player].cell + 1, side, cmd, player, start.c[player].selX, start.c[player].selY)
-				if start.mouseConfirmPending or start.mouseConfirm then
+				if start.mouseConfirm then
 					slotSelected = true
 					start.mouseConfirm = false
-					start.mouseConfirmPending = false
 				end
 				local timerExpired = not demo and motif.select_info.timer.count ~= -1 and timerSelect == -1
 				needUpdateDrawList = slotChanged
