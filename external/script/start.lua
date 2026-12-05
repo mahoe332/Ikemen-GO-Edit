@@ -4027,16 +4027,43 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 				wheelDirection = start.mouse.wheel > 0 and -1 or 1
 				local wheelDir = wheelDirection < 0 and 'WU' or 'WD'
 				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
+				-- Handle wheel movement directly on Y. Do not call f_cellMovement:
+				-- its general-purpose search can change the column when rows contain
+				-- gaps or grouped sections.
+				local fixedX = start.c[player].selX
+				local directionY = wheelDirection
 				for _ = 1, steps do
-					local oldX, oldY = start.c[player].selX, start.c[player].selY
-					start.c[player].selX, start.c[player].selY = start.f_cellMovement(
-						start.c[player].selX, start.c[player].selY, cmd, side,
-						start.f_getCursorData(player).cursor.move.snd, wheelDir
-					)
-					if oldX == start.c[player].selX and oldY == start.c[player].selY then
+					local targetY = start.c[player].selY + directionY
+					if targetY < 0 or targetY >= motif.select_info.rows then
 						break
 					end
+					local targetCell = start.t_grid[targetY + 1][fixedX + 1]
+					local available = targetCell ~= nil and targetCell.char ~= nil
+						and targetCell.skip ~= 1 and targetCell.hidden ~= 2
+						and (gameOption('Options.Team.Duplicates')
+							or targetCell.char == 'randomselect'
+							or not t_reservedChars[side][targetCell.char_ref])
+				if available then
+					start.c[player].selY = targetY
+				else
+					-- Keep the same X and continue searching vertically.
+					local foundY = targetY
+					while foundY >= 0 and foundY < motif.select_info.rows do
+						local candidate = start.t_grid[foundY + 1][fixedX + 1]
+						if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+							and candidate.hidden ~= 2
+							and (gameOption('Options.Team.Duplicates')
+								or candidate.char == 'randomselect'
+								or not t_reservedChars[side][candidate.char_ref]) then
+							start.c[player].selY = foundY
+							break
+						end
+						foundY = foundY + directionY
+					end
+					break
 				end
+				end
+				start.c[player].selX = fixedX
 				start.mouseWheelConsumed = true
 			end
 			-- Hover over a valid character cell updates the cursor immediately.
