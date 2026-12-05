@@ -442,6 +442,7 @@ func (w *Window) pollEvents() {
 			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
 			input.mousePositionValid = true
 			mousePositionUpdated = true
+			mouseOnButton(t.Button, t.State == sdl.PRESSED)
 			switch t.Button {
 			case 1: // SDL_BUTTON_LEFT
 				if t.State == sdl.PRESSED {
@@ -459,6 +460,7 @@ func (w *Window) pollEvents() {
 				}
 			}
 		case sdl.MouseWheelEvent:
+			mouseOnWheel(t.Y)
 			input.mouseWheelY += t.Y
 		case sdl.ControllerAxisEvent:
 			// FIX: Map Instance ID (t.Which) to Array Index
