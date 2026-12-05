@@ -1622,6 +1622,21 @@ function start.f_slotSelected(cell, side, cmd, player, x, y)
 	return main.f_btnPalNo(cmd) > 0 and (not t_reservedChars[side][start.t_grid[y + 1][x + 1].char_ref] or start.t_grid[start.c[player].selY + 1][start.c[player].selX + 1].char == 'randomselect'), false
 end
 
+-- TEMPORARY TEST ROSTER:
+-- Populate every non-skip grid position with Kung Fu Man so mouse-wheel
+-- navigation can be tested without empty character cells.
+local testKungFuManRef = start.f_getCharRef('chars/kfm/kfm.def')
+local testKungFuManIndex = testKungFuManRef + 1
+for testCell = 1, motif.select_info.rows * motif.select_info.columns do
+	local existingCell = start.f_selGrid(testCell)
+	if existingCell.skip ~= 1 then
+		main.t_selGrid[testCell] = {
+			chars = {testKungFuManIndex},
+			slot = 1,
+		}
+	end
+end
+
 -- generate start.t_grid table, assign row and cell to main.t_selChars
 local cnt = motif.select_info.columns + 1
 local row = 1
