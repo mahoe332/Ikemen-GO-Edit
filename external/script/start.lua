@@ -3015,6 +3015,14 @@ function start.f_selectScreen(demo)
 		main.f_preloadTick(4)
 		refreshActiveFacePortraits()
 		counter = counter + 1
+		-- Smoothly move the viewport and shift cached slot drawings by the
+		-- same amount, avoiding an expensive full draw-list rebuild per frame.
+		local scrollDeltaY = selectLayout.updateScroll(motif)
+		if scrollDeltaY ~= 0 then
+			for _, item in ipairs(staticDrawList) do
+				item.y = item.y + scrollDeltaY
+			end
+		end
 		-- draw clearcolor
 		clearColor(motif.selectbgdef.bgclearcolor[1], motif.selectbgdef.bgclearcolor[2], motif.selectbgdef.bgclearcolor[3])
 		-- draw layerno = 0 backgrounds
