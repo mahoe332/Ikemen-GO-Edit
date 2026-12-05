@@ -3008,6 +3008,7 @@ function start.f_selectScreen(demo)
 			start.mouse = nil
 		end
 		start.mouseConfirm = false
+		start.mouseClickConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Preserve vertical mouse-wheel navigation from the current edition.
 		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
@@ -3389,6 +3390,32 @@ function start.f_teamMenu(side, t)
 		if start.p[side].teamMenu > #t then
 			start.p[side].teamMenu = 1
 		end
+		local mouseTeamConfirm = false
+		local teammenu = motif.select_info['p' .. side].teammenu
+		local teamItemCfg = teammenu.item
+		local teamBasePos = teammenu.pos or teamItemCfg.pos
+		if start.mouse ~= nil and start.mouse.inside and type(teamBasePos) == 'table' then
+			local mx = start.mouse.nx * motif.info.localcoord[1]
+			local my = start.mouse.ny * motif.info.localcoord[2]
+			local spacingX, spacingY = teamItemCfg.spacing[1], teamItemCfg.spacing[2]
+			for i = 1, #t do
+				local x = teamBasePos[1] + (i - 1) * spacingX
+				local y = teamBasePos[2] + (i - 1) * spacingY
+				local halfW = math.max(48, math.abs(spacingX) * 0.5)
+				local halfH = math.max(18, math.abs(spacingY) * 0.5)
+				if math.abs(mx - x) <= halfW and math.abs(my - y) <= halfH then
+					if start.p[side].teamMenu ~= i then
+						sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.move.snd[1], motif.select_info['p' .. side].teammenu.move.snd[2])
+					end
+					start.p[side].teamMenu = i
+					if start.mouse.click and not start.mouseClickConsumed then
+						mouseTeamConfirm = true
+						start.mouseClickConsumed = true
+					end
+					break
+				end
+			end
+		end
 		if #t > 1 and getInput(t_cmd, motif.select_info['p' .. side].teammenu.previous.key) then
 			if start.p[side].teamMenu > 1 then
 				sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.move.snd[1], motif.select_info['p' .. side].teammenu.move.snd[2])
@@ -3448,7 +3475,8 @@ function start.f_teamMenu(side, t)
 			end
 		end
 		-- Cancel is only a hard exit on the first team's root menu.
-		if not start.escFlag and getInput(t_cmd, motif.select_info['p' .. side].teammenu.cancel.key) then
+		if not start.escFlag and (start.mouseCancel or getInput(t_cmd, motif.select_info['p' .. side].teammenu.cancel.key)) then
+			start.mouseCancel = false
 			local backed = cancelPreviousSide(side)
 			sndPlay(motif.Snd, motif.select_info.cancel.snd[1], motif.select_info.cancel.snd[2])
 			if backed then
@@ -3559,7 +3587,7 @@ function start.f_teamMenu(side, t)
 			end
 		end
 		-- Confirmed team selection
-		if getInput(t_cmd, motif.select_info['p' .. side].teammenu.done.key) or timerSelect == -1 then
+		if mouseTeamConfirm or getInput(t_cmd, motif.select_info['p' .. side].teammenu.done.key) or timerSelect == -1 then
 			timerSelect = motif.select_info.timer.displaytime
 			start.p[1].screenDelay, start.p[2].screenDelay = 0, 0
 			sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.done.snd[1], motif.select_info['p' .. side].teammenu.done.snd[2])
@@ -3756,6 +3784,11 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 	start.p[side].inPalMenu = true
 	local menu = motif.select_info['p' .. side].palmenu
 	local confirm, nextPalette
+	local mouseConfirm = not demo and start.mouse ~= nil
+		and start.mouse.click and not start.mouseClickConsumed
+	if mouseConfirm then
+		start.mouseClickConsumed = true
+	end
 	if demo then
 		if demo.nextPaletteFrame == nil then
 			local targetIdx = 1
@@ -3782,7 +3815,7 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 
 	-- accept selection
 	local autoConfirm = #validPals <= 1
-	if autoConfirm or confirm or (not demo and (getInput(cmd, menu.done.key) or timerSelect == -1)) then
+	if autoConfirm or confirm or mouseConfirm or (not demo and (getInput(cmd, menu.done.key) or timerSelect == -1)) then
 		local pal = demo and demo.pick.pal or ((curIdx == maxIdx) and (start.c[player].randPalPreview or start.f_randomPal(charRef, validPals)) or validPals[curIdx])
 		st.pal, st.currentIdx = pal, curIdx
 
@@ -3839,7 +3872,8 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 		end
 		sndPlay(motif.Snd, menu.value.snd[1], menu.value.snd[2])
 	-- cancel
-	elseif not demo and getInput(cmd, menu.cancel.key) then
+	elseif not demo and (start.mouseCancel or getInput(cmd, menu.cancel.key)) then
+		start.mouseCancel = false
 		resetSelectMember(side, member, charRef)
 		selectState = 0
 		sndPlay(motif.Snd, menu.cancel.snd[1], menu.cancel.snd[2])
@@ -3927,7 +3961,10 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 							sndPlay(motif.Snd, start.f_getCursorData(player).cursor.move.snd[1], start.f_getCursorData(player).cursor.move.snd[2])
 						end
 						start.c[player].selX, start.c[player].selY = hx, hy
-						start.mouseConfirm = start.mouse.click
+						start.mouseConfirm = start.mouse.click and not start.mouseClickConsumed
+						if start.mouseConfirm then
+							start.mouseClickConsumed = true
+						end
 					end
 				end
 			end
@@ -3941,6 +3978,13 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			main.f_preloadSetCharHighlight(player, start.c[player].selRef)
 			-- temp data not existing yet
 			if start.p[side].t_selTemp[member] == nil then
+				if start.mouseConfirm then
+					start.mouseConfirmPending = {
+						player = player,
+						x = start.c[player].selX,
+						y = start.c[player].selY
+					}
+				end
 				t_portraitPriority[side] = member
 				table.insert(start.p[side].t_selTemp, {
 					ref = start.c[player].selRef,
@@ -3955,9 +3999,18 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			else
 				local updateAnim = false
 				local slotSelected, slotChanged = start.f_slotSelected(start.c[player].cell + 1, side, cmd, player, start.c[player].selX, start.c[player].selY)
-				if start.mouseConfirm then
+				local pendingMouse = start.mouseConfirmPending
+				local pendingMatches = pendingMouse ~= nil and pendingMouse.player == player
+					and pendingMouse.x == start.c[player].selX and pendingMouse.y == start.c[player].selY
+				if pendingMouse ~= nil and pendingMouse.player == player and not pendingMatches then
+					start.mouseConfirmPending = nil
+				end
+				if start.mouseConfirm or pendingMatches then
 					slotSelected = true
 					start.mouseConfirm = false
+					if pendingMatches then
+						start.mouseConfirmPending = nil
+					end
 				end
 				local timerExpired = not demo and motif.select_info.timer.count ~= -1 and timerSelect == -1
 				needUpdateDrawList = slotChanged
@@ -4322,6 +4375,10 @@ function start.f_stageMenu()
 		end
 	end
 	local selected, handled = start.f_stageSlotSelected(main.t_selectableStageSlots[stageListNo])
+	if not selected and start.mouse ~= nil and start.mouse.click and not start.mouseClickConsumed then
+		selected, handled = true, true
+		start.mouseClickConsumed = true
+	end
 	local ref = start.f_stageMenuRef()
 	if ref ~= nil then
 		main.f_preloadBoostStage(ref)
