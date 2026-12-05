@@ -1,5 +1,9 @@
 local start = {}
 
+-- Centralized character-select layout (viewport, slots, portraits and names).
+local selectLayout = require('external.script.select_layout')
+local selectLayoutState = selectLayout.apply(motif)
+
 -- team side specific data storage
 start.p = {{}, {}}
 -- cell data storage
@@ -1295,6 +1299,9 @@ function start.f_drawCursor(pn, x, y, param, done)
 		cx, cy = x, y
 	end
 	local a = params.AnimData
+	selectLayout.applyWindow(a)
+	local layoutState = selectLayout.getState()
+	local cursorOffset = layoutState and layoutState.cursorOffset or {0, 0}
 	local facing = getCellFacing(params.facing, cx, cy)
 	animSetFacing(a, facing)
 	local scale = getCellTransform(cx, cy, "scale", params.scale)
@@ -1305,7 +1312,7 @@ function start.f_drawCursor(pn, x, y, param, done)
 	animSetYAngle(a, getCellTransform(cx, cy, "yangle", params.yangle))
 	animSetProjection(a, getCellTransform(cx, cy, "projection", params.projection))
 	animSetFocalLength(a, getCellTransform(cx, cy, "focallength", params.focallength))
-	main.f_animPosDraw(a, cd.currentPos[1], cd.currentPos[2], facing)
+	main.f_animPosDraw(a, cd.currentPos[1] + cursorOffset[1], cd.currentPos[2] + cursorOffset[2], facing)
 end
 
 -- snaps the cursor instantly to its target cell
@@ -2622,6 +2629,9 @@ function start.f_updateDrawList()
 		end
 	end
 
+	for _, item in ipairs(drawList) do
+		selectLayout.applyWindow(item.anim)
+	end
 	return drawList
 end
 
@@ -3228,10 +3238,11 @@ function start.f_selectScreen(demo)
 							name = start.f_getName(start.p[side].t_selTemp[i].ref, side)
 						end
 						textImgReset(motif.select_info['p' .. side].name.TextSpriteData)
+						local nameOffset = selectLayoutState and selectLayoutState.nameOffset or {0, 0}
 						textImgAddPos(
 							motif.select_info['p' .. side].name.TextSpriteData,
-							(i - 1) * motif.select_info['p' .. side].name.spacing[1],
-							(i - 1) * motif.select_info['p' .. side].name.spacing[2]
+							nameOffset[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
+							nameOffset[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
 						)
 						textImgSetText(motif.select_info['p' .. side].name.TextSpriteData, name)
 						textImgDraw(motif.select_info['p' .. side].name.TextSpriteData)
