@@ -3978,6 +3978,9 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 					start.p[side].t_cursor[member] = nil
 				end
 			end
+			-- Track vertical cursor movement separately from viewport scrolling.
+			-- A stationary cursor must not undo a manual mouse-wheel scroll.
+			local previousCursorRow = start.c[player].selY
 			-- Hover over a valid character cell updates the cursor immediately.
 			-- The hit-test uses localcoord rectangles, as in ikemen-mouse2.
 			start.mouseConfirm = false
@@ -4002,7 +4005,8 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- calculate current position
 			if not demo then
 				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
-				if selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
+				if start.c[player].selY ~= previousCursorRow
+					and selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
 					start.needUpdateDrawList = true
 				end
 			end
