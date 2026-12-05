@@ -3854,7 +3854,10 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		sec.menuTweenData = {
 			currentPos = 0,
 			targetPos = 0,
-			slideOffset = 0
+			slideOffset = 0,
+			mouseX = nil,
+			mouseY = nil,
+			hoverLocked = false
 		}
 	end
 	local item_before = item
@@ -3878,6 +3881,19 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 	-- horizontal spacing and menus that have been scrolled.
 	local nx, ny, inside, mouseLeft, mouseRight, mouseWheel, mouseClick, mouseRClick = getMouse()
 	local mouseX, mouseY = nx * motif.info.localcoord[1], ny * motif.info.localcoord[2]
+	local mouseMoved = sec.menuTweenData.mouseX ~= nil
+		and (math.abs(nx - sec.menuTweenData.mouseX) > 0.0001
+			or math.abs(ny - sec.menuTweenData.mouseY) > 0.0001)
+	-- A wheel action temporarily owns menu selection. Hover resumes only
+	-- after actual pointer movement, not merely on the next frame.
+	if mouseWheel ~= 0 then
+		sec.menuTweenData.hoverLocked = true
+	end
+	if mouseMoved then
+		sec.menuTweenData.hoverLocked = false
+	end
+	sec.menuTweenData.mouseX = nx
+	sec.menuTweenData.mouseY = ny
 	main.mouseConfirm = false
 	main.mouseCancel = mouseRClick
 	local coords = m.boxcursor and m.boxcursor.coords or {0, 0, 0, 0}
@@ -3885,7 +3901,7 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 	local boxHeight = (coords[4] or 0) - (coords[2] or 0) + 1
 	local firstVisible = math.max(1, item - cursorPosY + 1)
 	local lastVisible = math.min(#t, firstVisible + visible - 1)
-	if inside then
+	if inside and not sec.menuTweenData.hoverLocked then
 		for i = firstVisible, lastVisible do
 			if not t[i].itemname:match("^spacer%d*$") then
 				local rowOffset = i - firstVisible
