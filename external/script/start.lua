@@ -3008,7 +3008,7 @@ function start.f_selectScreen(demo)
 			start.mouse = nil
 		end
 		start.mouseConfirm = false
-		start.mouseCancel = start.mouse ~= nil and (start.mouse.rclick or start.mouse.right) or false
+		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Preserve vertical mouse-wheel navigation from the current edition.
 		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
 			for side = 1, 2 do
