@@ -3171,13 +3171,9 @@ func systemScriptInit(l *lua.LState) {
 	})
 	// Mouse API for menu and character-select scripts.
 	luaRegister(l, "getMouseState", func(l *lua.LState) int {
+		// pollEvents already converts SDL window coordinates into the
+		// active logical game viewport, including DPI and aspect-ratio offsets.
 		x, y := float64(input.mouseX), float64(input.mouseY)
-		if sys.widthScale > 0 {
-			x /= float64(sys.widthScale)
-		}
-		if sys.heightScale > 0 {
-			y /= float64(sys.heightScale)
-		}
 		l.Push(lua.LNumber(x))
 		l.Push(lua.LNumber(y))
 		l.Push(lua.LBool(input.mouseLeftPressed))
