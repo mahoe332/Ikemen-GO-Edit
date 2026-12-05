@@ -10,7 +10,6 @@ local layout = {
         y = 0,
         widthRatio = 1 / 3,
         heightRatio = 1,
-        padding = {12, 12},
         clip = true,
         background = {
             enabled = true,
@@ -23,7 +22,6 @@ local layout = {
         groupColumns = 7,
         groupRows = 5,
         gap = {3, 3},
-        origin = {12, 12},
         slotSize = nil,
     },
     slots = {
@@ -80,7 +78,7 @@ function layout.apply(motif)
     local panelH = math.floor(screenH * layout.panel.heightRatio + 0.5)
     local cols = math.max(1, si.columns or layout.grid.groupColumns)
     local rows = math.max(1, si.rows or layout.grid.groupRows)
-    local padX, padY = layout.panel.padding[1], layout.panel.padding[2]
+    local padX, padY = layout.slots.position[1], layout.slots.position[2]
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
 
     local slotW, slotH
