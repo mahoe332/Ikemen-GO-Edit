@@ -12,6 +12,12 @@ local layout = {
         heightRatio = 1,
         padding = {12, 12},
         clip = true,
+        background = {
+            enabled = true,
+            color = {12, 16, 25},
+            alpha = {205, 50},
+            layer = 0,
+        },
     },
     grid = {
         groupColumns = 7,
@@ -49,6 +55,7 @@ local layout = {
 }
 
 local state = nil
+local panelRect = nil
 
 local function copy2(v)
     return {v[1], v[2]}
@@ -132,7 +139,35 @@ function layout.apply(motif)
         cursorScale = copy2(layout.cursor.scale),
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
     }
+
+    -- A real translucent panel, independent from the screenpack background.
+    if layout.panel.background.enabled then
+        if panelRect == nil then
+            panelRect = rectNew()
+        end
+        rectSetLocalcoord(panelRect, screenW, screenH)
+        rectSetWindow(panelRect, clip[1], clip[2], clip[3], clip[4])
+        rectSetColor(
+            panelRect,
+            layout.panel.background.color[1],
+            layout.panel.background.color[2],
+            layout.panel.background.color[3]
+        )
+        rectSetAlpha(
+            panelRect,
+            layout.panel.background.alpha[1],
+            layout.panel.background.alpha[2]
+        )
+        rectSetLayerno(panelRect, layout.panel.background.layer)
+    end
     return state
+end
+
+function layout.drawPanel()
+    if panelRect ~= nil then
+        rectUpdate(panelRect)
+        rectDraw(panelRect, layout.panel.background.layer)
+    end
 end
 
 function layout.getState()
