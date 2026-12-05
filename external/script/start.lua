@@ -3099,6 +3099,11 @@ function start.f_selectScreen(demo)
 					if activeMember and (not demo or not start.escFlag) then
 						local choice = demo and stepDemoCursor(demo, v.player, counter)
 						v.selectState, drawUpdateFlag = start.f_selectMenu(side, v.cmd, v.player, member, v.selectState, choice)
+						-- Apply viewport tracking after the complete selection update.
+						-- This catches wheel and keyboard movement from the same frame.
+						if selectLayout.ensureCursorVisible(motif, start.c[v.player].selY) then
+							start.needUpdateDrawList = true
+						end
 						if not demo and not start.p[side].inPalMenu and (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) then
 							start.mouseCancel = false
 							local selected = main.f_tableLength(start.p[side].t_selected)
