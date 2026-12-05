@@ -2999,8 +2999,10 @@ function start.f_selectScreen(demo)
 						local cell = start.t_grid[bestY + 1][bestX + 1]
 						local halfWidth = math.max(16, math.abs(motif.select_info.cell.size[1]) * 0.5)
 						local halfHeight = math.max(16, math.abs(motif.select_info.cell.size[2]) * 0.5)
-						local centerX = motif.select_info.pos[1] + cell.x + motif.select_info.cell.size[1] * 0.5
-						local centerY = motif.select_info.pos[2] + cell.y + motif.select_info.cell.size[2] * 0.5
+						-- t_grid.x/y are the cell's anchor coordinates used by the
+						-- renderer and cursor; do not shift them by half the cell size.
+						local centerX = motif.select_info.pos[1] + cell.x
+						local centerY = motif.select_info.pos[2] + cell.y
 						local hitX = math.abs(mouseX - centerX) <= halfWidth
 						local hitY = math.abs(mouseY - centerY) <= halfHeight
 						if hitX and hitY then
