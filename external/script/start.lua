@@ -2967,9 +2967,10 @@ function start.f_selectScreen(demo)
 		local screenDelayInterrupted = false
 		-- Mouse navigation for the native character grid. Coordinates are already
 		-- converted by the engine to the active logical game resolution.
-		local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel = getMouseState()
+		local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel, mouseLeftDown, mouseRightDown = getMouseState()
 		start.mouseConfirm = false
-		start.mouseCancel = mouseRight
+		start.mouseCancel = mouseRight or mouseRightDown
+		start.mouseConfirmPending = start.mouseConfirmPending or false
 		if not demo then
 			for side = 1, 2 do
 				if start.p[side].teamEnd and not start.p[side].selEnd then
@@ -2999,7 +3000,8 @@ function start.f_selectScreen(demo)
 						local hitY = math.abs(mouseY - (motif.select_info.pos[2] + start.t_grid[bestY + 1][bestX + 1].y)) <= math.max(16, pitchY * 0.55)
 						if hitX and hitY then
 							start.c[player].selX, start.c[player].selY = bestX, bestY
-							start.mouseConfirm = mouseLeft
+							start.mouseConfirm = mouseLeft or mouseLeftDown
+							start.mouseConfirmPending = true
 						end
 					end
 					if mouseWheel ~= 0 then
@@ -3926,9 +3928,10 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			else
 				local updateAnim = false
 				local slotSelected, slotChanged = start.f_slotSelected(start.c[player].cell + 1, side, cmd, player, start.c[player].selX, start.c[player].selY)
-				if start.mouseConfirm then
+				if start.mouseConfirmPending or start.mouseConfirm then
 					slotSelected = true
 					start.mouseConfirm = false
+					start.mouseConfirmPending = false
 				end
 				local timerExpired = not demo and motif.select_info.timer.count ~= -1 and timerSelect == -1
 				needUpdateDrawList = slotChanged
