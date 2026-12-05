@@ -1170,26 +1170,14 @@ function getCellFacing(default, col, row)
 end
 
 function getCellOffset(col, row)
-	local override = getCellOverride(col, row)
-	if override ~= nil and override.offset ~= nil then
-		return override.offset
-	end
+	-- Keep every row on the same vertical column guides.
+	-- Per-cell offsets can fan the grid out into a trapezoid.
 	return {0, 0}
 end
 
 function getCellSpacing(col, row)
-	local override = getCellOverride(col, row)
-	if override ~= nil and override.spacing ~= nil then
-		if override.spacing[1] ~= 0 then
-			if override.spacing[2] == 0 then
-				return {override.spacing[1], override.spacing[1]}
-			end
-			return override.spacing
-		end
-		if override.spacing[2] ~= 0 then
-			return override.spacing
-		end
-	end
+	-- Use one horizontal/vertical spacing value for the entire roster.
+	-- Ignore row-specific cell spacing so columns remain perfectly aligned.
 	return motif.select_info.cell.spacing
 end
 
