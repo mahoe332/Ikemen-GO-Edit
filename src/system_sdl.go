@@ -402,6 +402,8 @@ func (w *Window) UpdateDebugFPS() {
 }
 
 func (w *Window) pollEvents() {
+	// Track whether this frame received an authoritative pointer position event.
+	mousePositionUpdated := false
 	// Edge-triggered mouse actions and wheel movement are consumed by Lua once per frame.
 	input.mouseLeftPressed = false
 	input.mouseRightPressed = false
@@ -434,10 +436,12 @@ func (w *Window) pollEvents() {
 			// overwrite a valid motion event with stale coordinates.
 			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
 			input.mousePositionValid = true
+			mousePositionUpdated = true
 		case sdl.MouseButtonEvent:
 			// Preserve the pointer position and button-down edges from the event queue.
 			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
 			input.mousePositionValid = true
+			mousePositionUpdated = true
 			switch t.Button {
 			case 1: // SDL_BUTTON_LEFT
 				if t.State == sdl.PRESSED {
@@ -507,16 +511,18 @@ func (w *Window) pollEvents() {
 		}
 	}
 
-	// Poll button state every frame, but do not replace a position received
-	// through MouseMotionEvent with the coordinates from GetMouseState.
-	// Some SDL/window combinations can return stale position values here.
+	// Read button state every frame. For pointer position, prefer the SDL
+	// motion/button event coordinates from this frame. GetMouseState can return
+	// stale coordinates on some Windows/SDL setups and must not overwrite them.
 	stateX, stateY, mouseButtons := sdl.GetMouseState()
-	// Use SDL's live pointer state every frame. Motion events are still recorded
-	// above, but relying on the last queued motion event can leave Lua with a
-	// frozen pointer when the platform coalesces or omits motion notifications.
-	input.mouseWindowX, input.mouseWindowY = stateX, stateY
-	input.mousePositionValid = true
-	mouseX, mouseY := stateX, stateY
+	if !input.mousePositionValid {
+		input.mouseWindowX, input.mouseWindowY = stateX, stateY
+		input.mousePositionValid = true
+	}
+	// Keep the last known position when the pointer is stationary; update it
+	// only when SDL delivers a new position event.
+	_ = mousePositionUpdated
+	mouseX, mouseY := input.mouseWindowX, input.mouseWindowY
 
 	// SDL reports event positions in window coordinates, while the game
 	// scripts use logical game coordinates. Convert through drawable pixels
