@@ -3870,23 +3870,47 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		end
 	end
 	-- movement: forcedDir: 1 = next (down), -1 = previous (up), 0/nil = no forced move
-	-- Mouse hover selects a visible menu row. Coordinates use the same
-	-- normalized SDL viewport API as the character-select screen.
+	-- Mouse hover uses the actual box-cursor rectangle and the visible row
+	-- slot. This matches the geometry rendered by f_menuCommonDraw, including
+	-- horizontal spacing and menus that have been scrolled.
 	local nx, ny, inside, mouseLeft, mouseRight, mouseWheel, mouseClick, mouseRClick = getMouse()
 	local mouseX, mouseY = nx * motif.info.localcoord[1], ny * motif.info.localcoord[2]
 	main.mouseConfirm = false
 	main.mouseCancel = mouseRClick
-	local rowSpacing = m.item.spacing[2]
-	if inside and rowSpacing ~= 0 and mouseX >= m.pos[1] - 64 and mouseX <= m.pos[1] + 320 then
-		for i = 1, #t do
-			local rowY = m.pos[2] + (i - 1) * rowSpacing - moveTxt
-			if math.abs(mouseY - rowY) <= math.max(10, math.abs(rowSpacing) * 0.5) then
-				if not t[i].itemname:match("^spacer%d*$") then
-					item = i
-					cursorPosY = math.min(visible, math.max(1, i - math.max(0, item - cursorPosY)))
-					main.mouseConfirm = mouseClick or mouseLeft
+	local coords = m.boxcursor and m.boxcursor.coords or {0, 0, 0, 0}
+	local boxWidth = (coords[3] or 0) - (coords[1] or 0) + 1
+	local boxHeight = (coords[4] or 0) - (coords[2] or 0) + 1
+	local firstVisible = math.max(1, item - cursorPosY + 1)
+	local lastVisible = math.min(#t, firstVisible + visible - 1)
+	if inside then
+		for i = firstVisible, lastVisible do
+			if not t[i].itemname:match("^spacer%d*$") then
+				local rowOffset = i - firstVisible
+				local left = m.pos[1] + (coords[1] or 0) + rowOffset * m.item.spacing[1]
+				local top = m.pos[2] + (coords[2] or 0) + rowOffset * m.item.spacing[2]
+				local width = boxWidth
+				local height = boxHeight
+				-- Some screenpacks hide the box cursor but leave its rectangle
+				-- empty. Use a generous row hitbox in that case.
+				if width < 8 then
+					left = m.pos[1] - 64 + rowOffset * m.item.spacing[1]
+					width = 384
 				end
-				break
+				if height < 8 then
+					top = m.pos[2] + rowOffset * m.item.spacing[2] - moveTxt
+					height = math.max(20, math.abs(m.item.spacing[2]))
+					top = top - height * 0.5
+				end
+				if mouseX >= left and mouseX <= left + width
+					and mouseY >= top and mouseY <= top + height then
+					local newCursorPosY = math.min(visible, math.max(1, i - firstVisible + 1))
+					if item ~= i then
+						item = i
+						cursorPosY = newCursorPosY
+					end
+					main.mouseConfirm = mouseClick
+					break
+				end
 			end
 		end
 	end
