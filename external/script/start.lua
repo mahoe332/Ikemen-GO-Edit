@@ -1577,6 +1577,11 @@ function start.f_slotSelected(cell, side, cmd, player, x, y)
 		return false, false
 	end
 	local grid = main.t_selGrid[cell]
+	-- The visual grid can contain empty cells beyond the roster data.
+	-- Ignore those cells safely instead of indexing grid.chars on nil.
+	if type(grid) ~= 'table' or type(grid.chars) ~= 'table' then
+		return false, false
+	end
 	if #grid.chars > 0 then
 		local original_slot = grid.slot
 		local selected = false
