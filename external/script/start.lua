@@ -3037,18 +3037,16 @@ function start.f_selectScreen(demo)
 				start.mouse.wheel = wheelY
 			end
 		end
-		-- Mouse wheel always moves the character-selection viewport.
-		-- Palette selection keeps its own wheel handling while it is open.
-		if not demo and start.mouse ~= nil and start.mouse.inside and start.mouse.wheel ~= 0 then
-			local paletteOpen = start.p[1].inPalMenu or start.p[2].inPalMenu
-			if not paletteOpen then
-				local direction = start.mouse.wheel > 0 and -1 or 1
-				local oldScroll = selectLayout.getScrollRows()
-				local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
-				if newScroll ~= oldScroll then
-					start.needUpdateDrawList = true
-				end
-				start.mouseWheelConsumed = true
+		-- The wheel navigates characters; the viewport follows the cursor
+		-- only when it reaches the first or last visible row.
+		if not demo and start.mouse ~= nil and start.mouse.inside then
+			if start.mouse.wheel ~= 0 then
+				start.mouseWheelLock = true
+				start.mouseWheelLockX, start.mouseWheelLockY = start.mouse.nx, start.mouse.ny
+			elseif start.mouseWheelLock
+				and (math.abs(start.mouse.nx - (start.mouseWheelLockX or start.mouse.nx)) > 0.002
+				or math.abs(start.mouse.ny - (start.mouseWheelLockY or start.mouse.ny)) > 0.002) then
+				start.mouseWheelLock = false
 			end
 		end
 		for side = 1, 2 do
@@ -3989,10 +3987,56 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- Track vertical cursor movement separately from viewport scrolling.
 			-- A stationary cursor must not undo a manual mouse-wheel scroll.
 			local previousCursorRow = start.c[player].selY
+			-- Mouse wheel moves the character cursor one row per wheel step.
+			-- The grid itself is shifted later by ensureCursorVisible(), only
+			-- when the cursor reaches the edge of the visible viewport.
+			if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
+				and start.mouse.inside and start.mouse.wheel ~= 0
+				and not start.p[side].inPalMenu then
+				local wheelDirection = start.mouse.wheel > 0 and -1 or 1
+				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
+				for _ = 1, steps do
+					local targetY = start.c[player].selY + wheelDirection
+					if targetY < 0 or targetY >= motif.select_info.rows then
+						break
+					end
+					local currentX = start.c[player].selX
+					local targetX = nil
+					local function selectableWheelCell(x)
+						local cell = start.t_grid[targetY + 1][x + 1]
+						return cell ~= nil
+							and (cell.char ~= nil or motif.select_info.moveoveremptyboxes)
+							and cell.skip ~= 1 and cell.hidden ~= 2
+							and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					end
+					if selectableWheelCell(currentX) then
+						targetX = currentX
+					else
+						for distance = 1, motif.select_info.columns - 1 do
+							local rightX = currentX + distance
+						local leftX = currentX - distance
+						if rightX < motif.select_info.columns and selectableWheelCell(rightX) then
+							 targetX = rightX
+							break
+						elseif leftX >= 0 and selectableWheelCell(leftX) then
+							targetX = leftX
+							break
+						end
+						end
+					end
+					if targetX == nil then
+						break
+					end
+					start.c[player].selX, start.c[player].selY = targetX, targetY
+					sndPlay(motif.Snd, start.f_getCursorData(player).cursor.move.snd[1], start.f_getCursorData(player).cursor.move.snd[2])
+				end
+				start.mouseWheelConsumed = true
+			end
 			-- Hover over a valid character cell updates the cursor immediately.
-			-- The hit-test uses localcoord rectangles, as in ikemen-mouse2.
+			-- After wheel navigation, wait for actual pointer movement before
+			-- allowing hover to take control again.
 			start.mouseConfirm = false
-			if not demo and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
+			if not demo and not start.mouseWheelLock and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
 				local hx, hy = start.f_mouseCell()
 				if hx ~= nil then
 					local cell = start.t_grid[hy + 1][hx + 1]
