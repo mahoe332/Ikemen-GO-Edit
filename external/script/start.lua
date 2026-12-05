@@ -2968,8 +2968,12 @@ function start.f_selectScreen(demo)
 		-- Mouse navigation for the native character grid. Coordinates are already
 		-- converted by the engine to the active logical game resolution.
 		local mouseX, mouseY, mouseLeft, mouseRight, mouseWheel, mouseLeftDown, mouseRightDown = getMouseState()
+		local mouseLeftClick = mouseLeft or (mouseLeftDown and not start.mouseLeftWasDown)
+		local mouseRightClick = mouseRight or (mouseRightDown and not start.mouseRightWasDown)
+		start.mouseLeftWasDown = mouseLeftDown
+		start.mouseRightWasDown = mouseRightDown
 		start.mouseConfirm = false
-		start.mouseCancel = mouseRight or mouseRightDown
+		start.mouseCancel = mouseRightClick
 		start.mouseConfirmPending = start.mouseConfirmPending or false
 		if not demo then
 			for side = 1, 2 do
@@ -3000,8 +3004,8 @@ function start.f_selectScreen(demo)
 						local hitY = math.abs(mouseY - (motif.select_info.pos[2] + start.t_grid[bestY + 1][bestX + 1].y)) <= math.max(16, pitchY * 0.55)
 						if hitX and hitY then
 							start.c[player].selX, start.c[player].selY = bestX, bestY
-							start.mouseConfirm = mouseLeft or mouseLeftDown
-							start.mouseConfirmPending = true
+							start.mouseConfirm = mouseLeftClick
+							if mouseLeftClick then start.mouseConfirmPending = true end
 						end
 					end
 					if mouseWheel ~= 0 then
