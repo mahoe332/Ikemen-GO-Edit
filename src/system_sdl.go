@@ -508,7 +508,26 @@ func (w *Window) pollEvents() {
 	// This avoids losing button transitions when mouse events are coalesced
 	// or delivered between frames, while keeping press flags edge-triggered.
 	mouseX, mouseY, mouseButtons := sdl.GetMouseState()
-	input.mouseX, input.mouseY = mouseX, mouseY
+
+	// SDL reports mouse positions in window coordinates, while the game
+	// scripts use logical game coordinates. Convert through drawable pixels
+	// and the active viewport so DPI scaling and KeepAspect letterboxing do
+	// not offset the pointer from menu rows or character cells.
+	windowWidth, windowHeight := w.Window.GetSize()
+	drawableWidth, drawableHeight := w.GetDrawablePixelSize()
+	if windowWidth > 0 && windowHeight > 0 && drawableWidth > 0 && drawableHeight > 0 {
+		mouseX = int32(float64(mouseX) * float64(drawableWidth) / float64(windowWidth))
+		mouseY = int32(float64(mouseY) * float64(drawableHeight) / float64(windowHeight))
+	}
+	viewportX, viewportY, viewportWidth, viewportHeight := w.GetScaledViewportSize()
+	if viewportWidth > 0 && viewportHeight > 0 && sys.gameWidth > 0 && sys.gameHeight > 0 {
+		logicalX := (float32(mouseX) - float32(viewportX)) * sys.gameWidth / float32(viewportWidth)
+		logicalY := (float32(mouseY) - float32(viewportY)) * sys.gameHeight / float32(viewportHeight)
+		input.mouseX = int32(math.Round(float64(logicalX)))
+		input.mouseY = int32(math.Round(float64(logicalY)))
+	} else {
+		input.mouseX, input.mouseY = mouseX, mouseY
+	}
 	leftDown := mouseButtons&sdl.ButtonLMask != 0
 	rightDown := mouseButtons&sdl.ButtonRMask != 0
 	// Keep event-based presses and also detect a held button when SDL did not
