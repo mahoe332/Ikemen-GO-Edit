@@ -1190,14 +1190,15 @@ function getCellSkip(col, row)
 end
 
 function getCellTransform(col, row, paramName, default)
-	-- Character-select cells must stay planar: prevent per-cell perspective,
-	-- shear and rotation from turning the roster into a trapezoid.
-	if paramName == "xshear" or paramName == "angle"
+	-- Keep every cell at the same size and on the same flat plane.
+	-- Per-cell scale, shear and rotation can make the roster look tapered.
+	if paramName == "scale" then
+		return default
+	elseif paramName == "xshear" or paramName == "angle"
 		or paramName == "xangle" or paramName == "yangle" then
 		return 0
 	end
-	-- Force orthographic projection for the grid itself. A perspective
-	-- projection can make lower rows appear wider even with fixed coordinates.
+	-- Use orthographic projection so depth cannot change cell dimensions.
 	if paramName == "projection" then
 		return "orthographic"
 	elseif paramName == "focallength" then
