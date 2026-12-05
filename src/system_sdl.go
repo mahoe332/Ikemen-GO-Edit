@@ -521,8 +521,12 @@ func (w *Window) pollEvents() {
 	}
 	viewportX, viewportY, viewportWidth, viewportHeight := w.GetScaledViewportSize()
 	if viewportWidth > 0 && viewportHeight > 0 && sys.gameWidth > 0 && sys.gameHeight > 0 {
+		// SDL mouse Y starts at the top-left of the window, but the OpenGL
+		// viewport returned above uses a bottom-left origin. Convert the
+		// viewport's Y offset back to top-left coordinates before scaling.
+		viewportTop := drawableHeight - int(viewportY+viewportHeight)
 		logicalX := (float32(mouseX) - float32(viewportX)) * sys.gameWidth / float32(viewportWidth)
-		logicalY := (float32(mouseY) - float32(viewportY)) * sys.gameHeight / float32(viewportHeight)
+		logicalY := (float32(mouseY) - float32(viewportTop)) * sys.gameHeight / float32(viewportHeight)
 		input.mouseX = int32(math.Round(float64(logicalX)))
 		input.mouseY = int32(math.Round(float64(logicalY)))
 	} else {
