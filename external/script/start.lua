@@ -3011,19 +3011,12 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
-		-- The wheel controls the palette while the palette menu is open;
-		-- otherwise it keeps its original vertical character-grid movement.
+		-- Keep character-grid scrolling separate from the palette menu.
+		-- The palette menu sets inPalMenu while it is active.
 		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
 			for side = 1, 2 do
 				if start.p[side].teamEnd and not start.p[side].selEnd then
-					local paletteMenuActive = false
-					for _, command in ipairs(start.p[side].t_selCmd or {}) do
-						if command.selectState == 1 then
-							paletteMenuActive = true
-							break
-						end
-					end
-					if not paletteMenuActive then
+					if not start.p[side].inPalMenu then
 						local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
 						local direction = start.mouse.wheel > 0 and -1 or 1
 						start.c[player].selY = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
