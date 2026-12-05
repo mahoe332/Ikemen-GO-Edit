@@ -32,6 +32,7 @@ jobs:
             git
             make
             zip
+            unzip
             diffutils
             mingw-w64-ucrt-x86_64-pkg-config
             mingw-w64-ucrt-x86_64-go
@@ -53,16 +54,25 @@ jobs:
       - name: Package Windows build
         shell: msys2 {0}
         run: |
-          mkdir -p dist
-          # Include every tracked game/resource file while preserving the repository layout.
+          mkdir -p dist base_release
+          # Start from the official Windows release: it contains runtime assets not tracked in the source repository.
+          curl -fL "https://github.com/ikemen-engine/Ikemen-GO/releases/download/v1.0.0/Ikemen_GO-v1.0.0-windows.zip" -o base_release.zip
+          unzip -q base_release.zip -d base_release
+          base_exe="$(find base_release -type f -name Ikemen_GO.exe -print -quit)"
+          test -n "$base_exe"
+          base_root="$(dirname "$base_exe")"
+          cp -a "$base_root/." dist/
+          # Overlay the exact source revision, preserving release-only runtime assets such as data/ikemen1.
           git archive HEAD | tar -x -C dist
-          # Replace/add the freshly compiled Windows executable and runtime DLLs.
+          # Install the freshly compiled executable and its matching runtime DLLs.
           cp -f Ikemen_GO.exe dist/
-          if [ -d lib ]; then cp -r lib dist/; fi
-          # Verify the package contains the executable and the complete checked-out game tree.
+          if [ -d lib ]; then cp -a lib/. dist/lib/; fi
+          # Fail the package if the engine's default motif or essential runtime files are absent.
           test -s dist/Ikemen_GO.exe
+          test -s dist/data/ikemen1/system.def
           test -d dist/external
-          test -d dist/data
+          test -d dist/font
+          test -d dist/lib
           cd dist
           zip -qr ../Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64.zip .
 
