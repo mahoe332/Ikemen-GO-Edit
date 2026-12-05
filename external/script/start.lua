@@ -1020,7 +1020,13 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 					selY = tmpY
 				end
 			end
-			if dir ~= nil then
+			if dir == 'WU' or dir == 'WD' then
+				-- Mouse wheel is strictly vertical: keep the current column.
+				local cell = start.t_grid[selY + 1][selX + 1]
+				found = cell ~= nil and cell.char ~= nil and cell.skip ~= 1
+					and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					and cell.hidden ~= 2
+			elseif dir ~= nil then
 				found, selX = start.f_searchEmptyBoxes(selX, selY, side, -1)
 			elseif (start.t_grid[selY + 1][selX + 1].char ~= nil or motif.select_info.moveoveremptyboxes) and start.t_grid[selY + 1][selX + 1].skip ~= 1 and (gameOption('Options.Team.Duplicates') or start.t_grid[selY + 1][selX + 1].char == 'randomselect' or not t_reservedChars[side][start.t_grid[selY + 1][selX + 1].char_ref]) and start.t_grid[selY + 1][selX + 1].hidden ~= 2 then
 				break
@@ -1043,7 +1049,13 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 					selY = tmpY
 				end
 			end
-			if dir ~= nil then
+			if dir == 'WU' or dir == 'WD' then
+				-- Mouse wheel is strictly vertical: keep the current column.
+				local cell = start.t_grid[selY + 1][selX + 1]
+				found = cell ~= nil and cell.char ~= nil and cell.skip ~= 1
+					and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					and cell.hidden ~= 2
+			elseif dir ~= nil then
 				found, selX = start.f_searchEmptyBoxes(selX, selY, side, 1)
 			elseif (start.t_grid[selY + 1][selX + 1].char ~= nil or motif.select_info.moveoveremptyboxes) and start.t_grid[selY + 1][selX + 1].skip ~= 1 and (gameOption('Options.Team.Duplicates') or start.t_grid[selY + 1][selX + 1].char == 'randomselect' or not t_reservedChars[side][start.t_grid[selY + 1][selX + 1].char_ref]) and start.t_grid[selY + 1][selX + 1].hidden ~= 2 then
 				break
