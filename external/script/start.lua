@@ -3015,14 +3015,6 @@ function start.f_selectScreen(demo)
 		main.f_preloadTick(4)
 		refreshActiveFacePortraits()
 		counter = counter + 1
-		-- Smoothly move the viewport and shift cached slot drawings by the
-		-- same amount, avoiding an expensive full draw-list rebuild per frame.
-		local scrollDeltaY = selectLayout.updateScroll(motif)
-		if scrollDeltaY ~= 0 then
-			for _, item in ipairs(staticDrawList) do
-				item.y = item.y + scrollDeltaY
-			end
-		end
 		-- draw clearcolor
 		clearColor(motif.selectbgdef.bgclearcolor[1], motif.selectbgdef.bgclearcolor[2], motif.selectbgdef.bgclearcolor[3])
 		-- draw layerno = 0 backgrounds
@@ -4023,57 +4015,46 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 					start.p[side].t_cursor[member] = nil
 				end
 			end
-			-- Track vertical cursor movement separately from viewport scrolling.
-			-- A stationary cursor must not undo a manual mouse-wheel scroll.
+			-- Keep the cursor in its current column while the wheel moves
+			-- through available characters. The viewport follows at its edges.
 			local previousCursorRow = start.c[player].selY
-			-- Route mouse-wheel input through the engine's native grid navigation.
-			-- This skips empty/blocked rows and does not wrap at roster boundaries.
 			local wheelDirection = 0
 			if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
 				and start.mouse.wheel ~= 0 and not start.p[side].inPalMenu then
 				wheelDirection = start.mouse.wheel > 0 and -1 or 1
 				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
-				-- Navigate characters only when the pointer is over an occupied slot.
-				-- Otherwise scroll the viewport without changing the selected character.
 				local hoverX, hoverY = start.f_mouseCell()
 				local hoverCell = hoverX ~= nil and start.t_grid[hoverY + 1][hoverX + 1] or nil
 				local overSlot = hoverCell ~= nil and hoverCell.char ~= nil
 					and hoverCell.skip ~= 1 and hoverCell.hidden ~= 2
 				if overSlot then
-					-- Use the hovered slot as the origin; keep its column fixed.
-					start.c[player].selX, start.c[player].selY = hoverX, hoverY
-					local fixedX = hoverX
+					-- Mouse hover normally keeps the cursor synchronized before
+					-- the wheel event; use the cursor itself for subsequent notches.
+					local fixedX = start.c[player].selX
 					for _ = 1, steps do
 						local targetY = start.c[player].selY + wheelDirection
 						if targetY < 0 or targetY >= motif.select_info.rows then break end
-						local targetCell = start.t_grid[targetY + 1][fixedX + 1]
-						local available = targetCell ~= nil and targetCell.char ~= nil
-							and targetCell.skip ~= 1 and targetCell.hidden ~= 2
-							and (gameOption('Options.Team.Duplicates')
-								or targetCell.char == 'randomselect'
-								or not t_reservedChars[side][targetCell.char_ref])
-						if available then
-							start.c[player].selY = targetY
-						else
-							local foundY = targetY + wheelDirection
-							while foundY >= 0 and foundY < motif.select_info.rows do
-								local candidate = start.t_grid[foundY + 1][fixedX + 1]
-								if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
-									and candidate.hidden ~= 2
-									and (gameOption('Options.Team.Duplicates')
-										or candidate.char == 'randomselect'
-										or not t_reservedChars[side][candidate.char_ref]) then
-									start.c[player].selY = foundY
-									break
-								end
-								foundY = foundY + wheelDirection
+						local foundY = targetY
+						local found = false
+						while foundY >= 0 and foundY < motif.select_info.rows do
+							local candidate = start.t_grid[foundY + 1][fixedX + 1]
+							if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+								and candidate.hidden ~= 2
+								and (gameOption('Options.Team.Duplicates')
+									or candidate.char == 'randomselect'
+									or not t_reservedChars[side][candidate.char_ref]) then
+								start.c[player].selY = foundY
+								found = true
+								break
 							end
-							break
+							foundY = foundY + wheelDirection
 						end
+						if not found then break end
 					end
 					start.c[player].selX = fixedX
 				else
-					-- No slot under the pointer: move the visible grid only.
+					-- Outside a slot, wheel scrolls the viewport without
+					-- changing the selected character.
 					local oldScroll = selectLayout.getScrollRows()
 					local newScroll = selectLayout.setScrollRows(
 						motif, oldScroll + wheelDirection * steps
