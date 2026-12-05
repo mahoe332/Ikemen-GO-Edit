@@ -153,6 +153,8 @@ function layout.apply(motif, totalCells)
         visibleRows = visibleRows,
         basePosY = panelY + padY,
         scrollRows = 0,
+        scrollOffsetY = 0,
+        targetOffsetY = 0,
     }
 
     -- A real translucent panel, independent from the screenpack background.
@@ -208,8 +210,24 @@ function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
-    motif.select_info.pos[2] = state.basePosY - rowPosition(state.scrollRows)
+    state.targetOffsetY = rowPosition(state.scrollRows)
     return state.scrollRows
+end
+
+-- Ease the viewport toward its target without rebuilding the character draw
+-- list every frame. The returned delta is applied to the cached draw items.
+function layout.updateScroll(motif)
+    if not layout.enabled or state == nil then return 0 end
+    local previousOffset = state.scrollOffsetY
+    local difference = state.targetOffsetY - previousOffset
+    if math.abs(difference) < 0.35 then
+        state.scrollOffsetY = state.targetOffsetY
+    else
+        state.scrollOffsetY = previousOffset + difference * 0.24
+    end
+    local positionDelta = -(state.scrollOffsetY - previousOffset)
+    motif.select_info.pos[2] = state.basePosY - state.scrollOffsetY
+    return positionDelta
 end
 
 function layout.ensureCursorVisible(motif, row)
