@@ -1,8 +1,8 @@
 package main
 
-import (
-	"github.com/veandco/go-sdl2/sdl"
-)
+// Mouse position and held buttons are read from the per-frame input state.
+// Window.pollEvents updates this state from SDL motion/button events and
+// converts coordinates through the active viewport, including DPI scaling.
 
 // Mouse state collected from SDL events. Wheel and click are edge values;
 // they accumulate between frames and are consumed when Lua reads them.
@@ -28,24 +28,19 @@ func mouseOnButton[T ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~int8 | ~int16 | ~in
 	}
 }
 
-// Returns the current pointer position normalized to the active game viewport
-// (0..1), whether the pointer is inside it, and the held button states.
-// This is sampled directly from SDL when Lua requests it, rather than relying
-// on positions copied during the event-poll phase.
+// Returns the current pointer position normalized to the active logical game
+// viewport (0..1), whether the pointer is inside it, and held button states.
+// Use the event-derived input coordinates populated by Window.pollEvents.
+// On some Windows/SDL setups sdl.GetMouseState() can remain stale even while
+// MouseMotionEvent is updating, which makes the cursor appear not to track.
 func mouseGet() (nx, ny float32, inside bool, left, right bool) {
-	if sys.window == nil {
+	if sys.window == nil || sys.gameWidth <= 0 || sys.gameHeight <= 0 {
 		return
 	}
-	mx, my, buttons := sdl.GetMouseState()
-	vx, vy, vw, vh := sys.window.GetScaledViewportSize()
-	if vw <= 0 || vh <= 0 {
-		return
-	}
-	nx = (float32(mx) - float32(vx)) / float32(vw)
-	ny = (float32(my) - float32(vy)) / float32(vh)
+	nx = float32(input.mouseX) / sys.gameWidth
+	ny = float32(input.mouseY) / sys.gameHeight
 	inside = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1
-	b := uint32(buttons)
-	left = b&1 != 0
-	right = b&4 != 0
+	left = input.mouseLeftDown
+	right = input.mouseRightDown
 	return
 }
