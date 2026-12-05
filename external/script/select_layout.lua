@@ -145,7 +145,7 @@ function layout.apply(motif, totalCells)
         clip = clip,
         nameOffset = nameOffset,
         cursorOffset = copy2(layout.cursor.positionOffset),
-        cursorScale = copy2(layout.cursor.scale),
+        cursorScale = {sx * layout.cursor.scale[1], sy * layout.cursor.scale[2]},
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
         groupRows = layout.grid.groupRows,
         groupGapY = groupGapY,
