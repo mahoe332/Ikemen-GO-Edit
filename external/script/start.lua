@@ -3080,6 +3080,35 @@ function start.f_selectScreen(demo)
 				start.mouseWheelLock = false
 			end
 		end
+		-- When the wheel is not over an active character slot, scroll the
+		-- viewport independently. This preserves the previously working
+		-- free-scroll behavior, including before character selection starts.
+		if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
+			and start.mouse.inside and start.mouse.wheel ~= 0
+			and not (start.p[1].inPalMenu or start.p[2].inPalMenu) then
+			local hoverX, hoverY = start.f_mouseCell()
+			local hoverCell = hoverX ~= nil and start.t_grid[hoverY + 1][hoverX + 1] or nil
+			local overSlot = hoverCell ~= nil and hoverCell.char ~= nil
+				and hoverCell.skip ~= 1 and hoverCell.hidden ~= 2
+			local selectionActive = false
+			for side = 1, 2 do
+				if start.p[side].teamEnd and not start.p[side].selEnd
+					and not start.p[side].inPalMenu then
+					selectionActive = true
+					break
+				end
+			end
+			if not overSlot or not selectionActive then
+				local direction = start.mouse.wheel > 0 and -1 or 1
+				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
+				local oldScroll = selectLayout.getScrollRows()
+				local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction * steps)
+				if newScroll ~= oldScroll then
+					start.needUpdateDrawList = true
+				end
+				start.mouseWheelConsumed = true
+			end
+		end
 		for side = 1, 2 do
 			if not start.p[side].teamEnd then
 				start.f_teamMenu(side, t_teamMenu[side])
@@ -3099,11 +3128,6 @@ function start.f_selectScreen(demo)
 					if activeMember and (not demo or not start.escFlag) then
 						local choice = demo and stepDemoCursor(demo, v.player, counter)
 						v.selectState, drawUpdateFlag = start.f_selectMenu(side, v.cmd, v.player, member, v.selectState, choice)
-						-- Apply viewport tracking after the complete selection update.
-						-- This catches wheel and keyboard movement from the same frame.
-						if selectLayout.ensureCursorVisible(motif, start.c[v.player].selY) then
-							start.needUpdateDrawList = true
-						end
 						if not demo and not start.p[side].inPalMenu and (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) then
 							start.mouseCancel = false
 							local selected = main.f_tableLength(start.p[side].t_selected)
@@ -4060,16 +4084,6 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 					-- Move the viewport as soon as the cursor crosses its
 					-- visible edge, including when the wheel changes selection.
 					if selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
-						start.needUpdateDrawList = true
-					end
-				else
-					-- Outside a slot, wheel scrolls the viewport without
-					-- changing the selected character.
-					local oldScroll = selectLayout.getScrollRows()
-					local newScroll = selectLayout.setScrollRows(
-						motif, oldScroll + wheelDirection * steps
-					)
-					if newScroll ~= oldScroll then
 						start.needUpdateDrawList = true
 					end
 				end
