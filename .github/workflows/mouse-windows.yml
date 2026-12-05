@@ -54,8 +54,15 @@ jobs:
         shell: msys2 {0}
         run: |
           mkdir -p dist
-          cp Ikemen_GO.exe dist/
+          # Include every tracked game/resource file while preserving the repository layout.
+          git archive HEAD | tar -x -C dist
+          # Replace/add the freshly compiled Windows executable and runtime DLLs.
+          cp -f Ikemen_GO.exe dist/
           if [ -d lib ]; then cp -r lib dist/; fi
+          # Verify the package contains the executable and the complete checked-out game tree.
+          test -s dist/Ikemen_GO.exe
+          test -d dist/external
+          test -d dist/data
           cd dist
           zip -qr ../Ikemen-GO-Adicao-Suporte-Mouse-Windows-x64.zip .
 
