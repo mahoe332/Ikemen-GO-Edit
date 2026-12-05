@@ -4052,6 +4052,11 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 						if not found then break end
 					end
 					start.c[player].selX = fixedX
+					-- Move the viewport as soon as the cursor crosses its
+					-- visible edge, including when the wheel changes selection.
+					if selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
+						start.needUpdateDrawList = true
+					end
 				else
 					-- Outside a slot, wheel scrolls the viewport without
 					-- changing the selected character.
