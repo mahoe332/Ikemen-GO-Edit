@@ -3164,7 +3164,8 @@ function start.f_selectScreen(demo)
 			for side = 2, 1, -1 do
 				if start.p[side].selEnd and start.p[side].teamEnd then
 					for k, v in ipairs(start.p[side].t_selCmd) do
-						if getInput(v.cmd, motif.select_info.cancel.key) and cancelSelectMember(side, k) then
+						if (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) and cancelSelectMember(side, k) then
+							start.mouseCancel = false
 							timerSelect = motif.select_info.timer.displaytime
 							sndPlay(motif.Snd, motif.select_info.cancel.snd[1], motif.select_info.cancel.snd[2])
 							break
@@ -3174,7 +3175,8 @@ function start.f_selectScreen(demo)
 			end
 		elseif not demo and not start.escFlag and start.p[1].selEnd and start.p[2].selEnd and start.p[1].teamEnd and start.p[2].teamEnd then
 			local cancelHandled = false
-			if main.stageMenu and stageEnd and getInput(-1, motif.select_info.cancel.key) then
+			if main.stageMenu and stageEnd and (start.mouseCancel or getInput(-1, motif.select_info.cancel.key)) then
+				start.mouseCancel = false
 				stageEnd = false
 				stageTextData = motif.select_info.stage.active.TextSpriteData
 				timerSelect = motif.select_info.timer.displaytime
@@ -3183,8 +3185,9 @@ function start.f_selectScreen(demo)
 			else
 				for side = 2, 1, -1 do
 					for k, v in ipairs(start.p[side].t_selCmd) do
-						if getInput(v.cmd, motif.select_info.cancel.key) then
+						if start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key) then
 							if cancelSelectMember(side, k) or cancelPreviousSide(side) then
+								start.mouseCancel = false
 								timerSelect = motif.select_info.timer.displaytime
 								if main.stageMenu then
 									timerReset = false
