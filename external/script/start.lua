@@ -3039,7 +3039,9 @@ function start.f_selectScreen(demo)
 						local direction = start.mouse.wheel > 0 and -1 or 1
 						local targetRow = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
 						start.c[player].selY = targetRow
-						if selectLayout.ensureCursorVisible(motif, targetRow) then
+						local oldScroll = selectLayout.getScrollRows()
+						local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
+						if newScroll ~= oldScroll then
 							start.needUpdateDrawList = true
 						end
 						start.mouseWheelConsumed = true
