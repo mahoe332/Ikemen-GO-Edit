@@ -1175,8 +1175,8 @@ end
 
 function getCellOffset(col, row)
 	-- Keep every row on the same vertical column guides.
-	-- Per-cell offsets can fan the grid out into a trapezoid.
-	return {0, 0}
+	-- The layout module adds one fixed gap before the second group.
+	return selectLayout.getCellOffset(col, row)
 end
 
 function getCellSpacing(col, row)
