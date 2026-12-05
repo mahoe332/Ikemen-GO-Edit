@@ -2983,6 +2983,7 @@ function start.f_selectScreen(demo)
 		clearColor(motif.selectbgdef.bgclearcolor[1], motif.selectbgdef.bgclearcolor[2], motif.selectbgdef.bgclearcolor[3])
 		-- draw layerno = 0 backgrounds
 		bgDraw(motif.selectbgdef.BGDef, 0)
+		selectLayout.drawPanel()
 		-- draw title
 		textImgDraw(motif.select_info.title.TextSpriteData)
 		-- draw portraits
