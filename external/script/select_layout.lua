@@ -26,7 +26,7 @@ local layout = {
         scale = {1, 1},
     },
     characterImage = {
-        position = {0, 0},
+        position = nil, -- nil = preserve the screenpack's portrait offset
         scale = {1, 1},
     },
     characterName = {
@@ -98,7 +98,9 @@ function layout.apply(motif)
     scaleParams(si.cell.random, sx, sy)
     scaleParams(si.cell.slot, sx, sy)
 
-    si.portrait.offset = copy2(layout.characterImage.position)
+    if layout.characterImage.position ~= nil then
+        si.portrait.offset = copy2(layout.characterImage.position)
+    end
     si.portrait.scale = {
         si.portrait.scale[1] * sx * layout.characterImage.scale[1],
         si.portrait.scale[2] * sy * layout.characterImage.scale[2],
