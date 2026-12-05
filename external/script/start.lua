@@ -3394,13 +3394,14 @@ function start.f_teamMenu(side, t)
 		local teammenu = motif.select_info['p' .. side].teammenu
 		local teamItemCfg = teammenu.item
 		local teamBasePos = teammenu.pos or teamItemCfg.pos
+		local itemOffset = teammenu.pos ~= nil and (teamItemCfg.offset or {0, 0}) or {0, 0}
 		if start.mouse ~= nil and start.mouse.inside and type(teamBasePos) == 'table' then
 			local mx = start.mouse.nx * motif.info.localcoord[1]
 			local my = start.mouse.ny * motif.info.localcoord[2]
 			local spacingX, spacingY = teamItemCfg.spacing[1], teamItemCfg.spacing[2]
 			for i = 1, #t do
-				local x = teamBasePos[1] + (i - 1) * spacingX
-				local y = teamBasePos[2] + (i - 1) * spacingY
+				local x = teamBasePos[1] + (itemOffset[1] or 0) + (i - 1) * spacingX
+				local y = teamBasePos[2] + (itemOffset[2] or 0) + (i - 1) * spacingY
 				local halfW = math.max(48, math.abs(spacingX) * 0.5)
 				local halfH = math.max(18, math.abs(spacingY) * 0.5)
 				if math.abs(mx - x) <= halfW and math.abs(my - y) <= halfH then
