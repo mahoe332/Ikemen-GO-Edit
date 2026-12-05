@@ -2994,15 +2994,15 @@ function start.f_selectScreen(demo)
 						end
 					end
 					if bestCell ~= nil then
-						local pitchX, pitchY = 48, 48
-						if motif.select_info.columns > 1 then
-							pitchX = math.abs(start.t_grid[1][2].x - start.t_grid[1][1].x)
-						end
-						if motif.select_info.rows > 1 then
-							pitchY = math.abs(start.t_grid[2][1].y - start.t_grid[1][1].y)
-						end
-						local hitX = math.abs(mouseX - (motif.select_info.pos[1] + start.t_grid[bestY + 1][bestX + 1].x)) <= math.max(16, pitchX * 0.55)
-						local hitY = math.abs(mouseY - (motif.select_info.pos[2] + start.t_grid[bestY + 1][bestX + 1].y)) <= math.max(16, pitchY * 0.55)
+						-- Hit-test the actual cell rectangle (centered on its rendered
+						-- origin), not a broad radius around the cell's top-left corner.
+						local cell = start.t_grid[bestY + 1][bestX + 1]
+						local halfWidth = math.max(16, math.abs(motif.select_info.cell.size[1]) * 0.5)
+						local halfHeight = math.max(16, math.abs(motif.select_info.cell.size[2]) * 0.5)
+						local centerX = motif.select_info.pos[1] + cell.x + motif.select_info.cell.size[1] * 0.5
+						local centerY = motif.select_info.pos[2] + cell.y + motif.select_info.cell.size[2] * 0.5
+						local hitX = math.abs(mouseX - centerX) <= halfWidth
+						local hitY = math.abs(mouseY - centerY) <= halfHeight
 						if hitX and hitY then
 							local hovered = start.t_grid[bestY + 1][bestX + 1]
 							if hovered ~= nil and hovered.skip ~= 1 and hovered.hidden ~= 1 and hovered.hidden ~= 2 then
