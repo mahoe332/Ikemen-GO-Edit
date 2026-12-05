@@ -3029,23 +3029,20 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
-		-- Keep character-grid scrolling separate from the palette menu.
-		-- The palette menu sets inPalMenu while it is active.
+		-- Scroll the character-selection viewport itself with the mouse wheel.
+		-- Do not require teamEnd: in some modes the roster is already active
+		-- while the team menu flag is still false. Scrolling must not move the
+		-- selected character cursor.
 		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
 			for side = 1, 2 do
-				if start.p[side].teamEnd and not start.p[side].selEnd then
-					if not start.p[side].inPalMenu then
-						local player = start.p[side].t_selCmd[1] and start.p[side].t_selCmd[1].player or side
-						local direction = start.mouse.wheel > 0 and -1 or 1
-						local targetRow = math.max(0, math.min(motif.select_info.rows - 1, start.c[player].selY + direction))
-						start.c[player].selY = targetRow
-						local oldScroll = selectLayout.getScrollRows()
-						local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
-						if newScroll ~= oldScroll then
-							start.needUpdateDrawList = true
-						end
-						start.mouseWheelConsumed = true
+				if not start.p[side].selEnd and not start.p[side].inPalMenu then
+					local direction = start.mouse.wheel > 0 and -1 or 1
+					local oldScroll = selectLayout.getScrollRows()
+					local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
+					if newScroll ~= oldScroll then
+						start.needUpdateDrawList = true
 					end
+					start.mouseWheelConsumed = true
 					break
 				end
 			end
