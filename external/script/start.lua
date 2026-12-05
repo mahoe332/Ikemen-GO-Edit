@@ -2974,6 +2974,7 @@ function start.f_selectScreen(demo)
 		start.mouseRightWasDown = mouseRightDown
 		start.mouseConfirm = false
 		start.mouseCancel = mouseRightClick
+		start.mouseHoverPlayer, start.mouseHoverX, start.mouseHoverY = nil, nil, nil
 		start.mouseConfirmPending = start.mouseConfirmPending or false
 		if not demo then
 			for side = 1, 2 do
@@ -3003,9 +3004,14 @@ function start.f_selectScreen(demo)
 						local hitX = math.abs(mouseX - (motif.select_info.pos[1] + start.t_grid[bestY + 1][bestX + 1].x)) <= math.max(16, pitchX * 0.55)
 						local hitY = math.abs(mouseY - (motif.select_info.pos[2] + start.t_grid[bestY + 1][bestX + 1].y)) <= math.max(16, pitchY * 0.55)
 						if hitX and hitY then
-							start.c[player].selX, start.c[player].selY = bestX, bestY
-							start.mouseConfirm = mouseLeftClick
-							if mouseLeftClick then start.mouseConfirmPending = true end
+							local hovered = start.t_grid[bestY + 1][bestX + 1]
+							if hovered ~= nil and hovered.skip ~= 1 and hovered.hidden ~= 1 and hovered.hidden ~= 2 then
+								-- Defer hover application until after f_selectMenu keyboard movement.
+								start.mouseHoverPlayer = player
+								start.mouseHoverX, start.mouseHoverY = bestX, bestY
+								start.mouseConfirm = mouseLeftClick
+								if mouseLeftClick then start.mouseConfirmPending = true end
+							end
 						end
 					end
 					if mouseWheel ~= 0 then
@@ -3912,6 +3918,11 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- calculate current position
 			if not demo then
 				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				-- Apply hover after keyboard movement; otherwise f_cellMovement
+				-- overwrites the pointer-selected coordinates on every frame.
+				if start.mouseHoverPlayer == player and start.mouseHoverX ~= nil and start.mouseHoverY ~= nil then
+					start.c[player].selX, start.c[player].selY = start.mouseHoverX, start.mouseHoverY
+				end
 			end
 			start.c[player].cell = start.c[player].selX + motif.select_info.columns * start.c[player].selY
 			local demoAtTarget = demo and demo.step == #demo.path
