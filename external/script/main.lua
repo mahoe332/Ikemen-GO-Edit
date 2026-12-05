@@ -2155,6 +2155,17 @@ function main.f_default()
 	hook.run("main.f_default")
 end
 
+-- Remap P1 only when a valid physical input controller was detected.
+-- getLastInputController() returns -1 when keyboard/mouse input was last used
+-- or no controller has generated input; remapInput does not accept that value.
+local function remapLastInputController()
+	local controller = getLastInputController()
+	if controller ~= nil and controller > 0 then
+		remapInput(1, controller)
+		remapInput(controller, 1)
+	end
+end
+
 -- Associative elements table storing functions controlling behaviour of each
 -- menu item (modes configuration). Can be appended via external module.
 main.t_itemname = {
@@ -2205,8 +2216,7 @@ main.t_itemname = {
 			main.teamarcade = true
 		end
 		main.f_setCredits()
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('arcade')
 		hook.run("main.t_itemname", t, item)
 		if start.challenger == 0 then
@@ -2227,8 +2237,7 @@ main.t_itemname = {
 		main.teamMenu[1].single = true
 		main.teamMenu[2].single = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.bonus)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('bonus')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2257,8 +2266,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.freebattle)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('freebattle')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2466,8 +2474,7 @@ main.t_itemname = {
 				break
 			end
 		end
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode(t[item].itemname)
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2511,8 +2518,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.survival)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('survival')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2634,8 +2640,7 @@ main.t_itemname = {
 		main.teamMenu[2].turns = true
 		main.f_setCredits()
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.timeattack)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('timeattack')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2663,8 +2668,7 @@ main.t_itemname = {
 		main.matchWins.single = {0, 0}
 		main.matchWins.tag = {0, 0}
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.training)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('training')
 		setHomeTeam(1)
 		hook.run("main.t_itemname", t, item)
@@ -2748,8 +2752,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.watch)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('watch')
 		setHomeTeam(1)
 		hook.run("main.t_itemname", t, item)
