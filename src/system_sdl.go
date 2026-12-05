@@ -429,12 +429,15 @@ func (w *Window) pollEvents() {
 			}
 
 		case sdl.MouseMotionEvent:
-			input.mouseX, input.mouseY = t.X, t.Y
+			// SDL motion events are the authoritative source for pointer movement.
+			// Keep window-space coordinates separately so a later state poll cannot
+			// overwrite a valid motion event with stale coordinates.
+			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
+			input.mousePositionValid = true
 		case sdl.MouseButtonEvent:
-			// Preserve button-down edges from the event queue. A quick click can
-			// begin and end between two frames, so sampling GetMouseState alone
-			// would miss it after PollEvent drains both events.
-			input.mouseX, input.mouseY = t.X, t.Y
+			// Preserve the pointer position and button-down edges from the event queue.
+			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
+			input.mousePositionValid = true
 			switch t.Button {
 			case 1: // SDL_BUTTON_LEFT
 				if t.State == sdl.PRESSED {
@@ -504,12 +507,17 @@ func (w *Window) pollEvents() {
 		}
 	}
 
-	// Poll the current SDL mouse state after draining the event queue.
-	// This avoids losing button transitions when mouse events are coalesced
-	// or delivered between frames, while keeping press flags edge-triggered.
-	mouseX, mouseY, mouseButtons := sdl.GetMouseState()
+	// Poll button state every frame, but do not replace a position received
+	// through MouseMotionEvent with the coordinates from GetMouseState.
+	// Some SDL/window combinations can return stale position values here.
+	stateX, stateY, mouseButtons := sdl.GetMouseState()
+	if !input.mousePositionValid {
+		input.mouseWindowX, input.mouseWindowY = stateX, stateY
+		input.mousePositionValid = true
+	}
+	mouseX, mouseY := input.mouseWindowX, input.mouseWindowY
 
-	// SDL reports mouse positions in window coordinates, while the game
+	// SDL reports event positions in window coordinates, while the game
 	// scripts use logical game coordinates. Convert through drawable pixels
 	// and the active viewport so DPI scaling and KeepAspect letterboxing do
 	// not offset the pointer from menu rows or character cells.
