@@ -4022,48 +4022,58 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- This skips empty/blocked rows and does not wrap at roster boundaries.
 			local wheelDirection = 0
 			if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
-				and start.mouse.inside and start.mouse.wheel ~= 0
-				and not start.p[side].inPalMenu then
+				and start.mouse.wheel ~= 0 and not start.p[side].inPalMenu then
 				wheelDirection = start.mouse.wheel > 0 and -1 or 1
-				local wheelDir = wheelDirection < 0 and 'WU' or 'WD'
 				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
-				-- Handle wheel movement directly on Y. Do not call f_cellMovement:
-				-- its general-purpose search can change the column when rows contain
-				-- gaps or grouped sections.
-				local fixedX = start.c[player].selX
-				local directionY = wheelDirection
-				for _ = 1, steps do
-					local targetY = start.c[player].selY + directionY
-					if targetY < 0 or targetY >= motif.select_info.rows then
-						break
-					end
-					local targetCell = start.t_grid[targetY + 1][fixedX + 1]
-					local available = targetCell ~= nil and targetCell.char ~= nil
-						and targetCell.skip ~= 1 and targetCell.hidden ~= 2
-						and (gameOption('Options.Team.Duplicates')
-							or targetCell.char == 'randomselect'
-							or not t_reservedChars[side][targetCell.char_ref])
-				if available then
-					start.c[player].selY = targetY
-				else
-					-- Keep the same X and continue searching vertically.
-					local foundY = targetY
-					while foundY >= 0 and foundY < motif.select_info.rows do
-						local candidate = start.t_grid[foundY + 1][fixedX + 1]
-						if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
-							and candidate.hidden ~= 2
+				-- Navigate characters only when the pointer is over an occupied slot.
+				-- Otherwise scroll the viewport without changing the selected character.
+				local hoverX, hoverY = start.f_mouseCell()
+				local hoverCell = hoverX ~= nil and start.t_grid[hoverY + 1][hoverX + 1] or nil
+				local overSlot = hoverCell ~= nil and hoverCell.char ~= nil
+					and hoverCell.skip ~= 1 and hoverCell.hidden ~= 2
+				if overSlot then
+					-- Use the hovered slot as the origin; keep its column fixed.
+					start.c[player].selX, start.c[player].selY = hoverX, hoverY
+					local fixedX = hoverX
+					for _ = 1, steps do
+						local targetY = start.c[player].selY + wheelDirection
+						if targetY < 0 or targetY >= motif.select_info.rows then break end
+						local targetCell = start.t_grid[targetY + 1][fixedX + 1]
+						local available = targetCell ~= nil and targetCell.char ~= nil
+							and targetCell.skip ~= 1 and targetCell.hidden ~= 2
 							and (gameOption('Options.Team.Duplicates')
-								or candidate.char == 'randomselect'
-								or not t_reservedChars[side][candidate.char_ref]) then
-							start.c[player].selY = foundY
+								or targetCell.char == 'randomselect'
+								or not t_reservedChars[side][targetCell.char_ref])
+						if available then
+							start.c[player].selY = targetY
+						else
+							local foundY = targetY + wheelDirection
+							while foundY >= 0 and foundY < motif.select_info.rows do
+								local candidate = start.t_grid[foundY + 1][fixedX + 1]
+								if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+									and candidate.hidden ~= 2
+									and (gameOption('Options.Team.Duplicates')
+										or candidate.char == 'randomselect'
+										or not t_reservedChars[side][candidate.char_ref]) then
+									start.c[player].selY = foundY
+									break
+								end
+								foundY = foundY + wheelDirection
+							end
 							break
 						end
-						foundY = foundY + directionY
 					end
-					break
+					start.c[player].selX = fixedX
+				else
+					-- No slot under the pointer: move the visible grid only.
+					local oldScroll = selectLayout.getScrollRows()
+					local newScroll = selectLayout.setScrollRows(
+						motif, oldScroll + wheelDirection * steps
+					)
+					if newScroll ~= oldScroll then
+						start.needUpdateDrawList = true
+					end
 				end
-				end
-				start.c[player].selX = fixedX
 				start.mouseWheelConsumed = true
 			end
 			-- Hover over a valid character cell updates the cursor immediately.
