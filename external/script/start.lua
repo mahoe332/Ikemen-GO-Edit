@@ -3036,6 +3036,7 @@ function start.f_selectScreen(demo)
 						local choice = demo and stepDemoCursor(demo, v.player, counter)
 						v.selectState, drawUpdateFlag = start.f_selectMenu(side, v.cmd, v.player, member, v.selectState, choice)
 						if not demo and not start.p[side].inPalMenu and (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) then
+							start.mouseCancel = false
 							local selected = main.f_tableLength(start.p[side].t_selected)
 							if cancelSelectMember(side, k) then
 								timerSelect = motif.select_info.timer.displaytime
