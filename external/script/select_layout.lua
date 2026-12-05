@@ -19,8 +19,10 @@ local layout = {
         },
     },
     grid = {
-        groupColumns = 7,
-        groupRows = 5,
+        groupColumns = 9, -- 9 slots in each row
+        groupRows = 5,    -- 5 rows in each group
+        groupCount = 2,
+        groupGapY = 12,   -- small visual gap between the two groups
         gap = {3, 3},
         slotSize = nil,
     },
@@ -76,10 +78,14 @@ function layout.apply(motif)
     local panelX, panelY = layout.panel.x, layout.panel.y
     local panelW = math.floor(screenW * layout.panel.widthRatio + 0.5)
     local panelH = math.floor(screenH * layout.panel.heightRatio + 0.5)
-    local cols = math.max(1, si.columns or layout.grid.groupColumns)
-    local rows = math.max(1, si.rows or layout.grid.groupRows)
+    -- Two groups stacked vertically: 9 columns x 5 rows per group.
+    local cols = layout.grid.groupColumns
+    local rows = layout.grid.groupRows * layout.grid.groupCount
+    si.columns = cols
+    si.rows = rows
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
+    local groupGapY = layout.grid.groupGapY
 
     local slotW, slotH
     if layout.slots.size ~= nil then
@@ -88,7 +94,7 @@ function layout.apply(motif)
         slotW, slotH = layout.grid.slotSize[1], layout.grid.slotSize[2]
     else
         slotW = math.max(1, (panelW - padX * 2 - gapX * (cols - 1)) / cols)
-        slotH = math.max(1, (panelH - padY * 2 - gapY * (rows - 1)) / rows)
+        slotH = math.max(1, (panelH - padY * 2 - gapY * (rows - 1) - groupGapY) / rows)
     end
 
     local oldW, oldH = math.max(1, si.cell.size[1]), math.max(1, si.cell.size[2])
@@ -136,6 +142,8 @@ function layout.apply(motif)
         cursorOffset = copy2(layout.cursor.positionOffset),
         cursorScale = copy2(layout.cursor.scale),
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
+        groupRows = layout.grid.groupRows,
+        groupGapY = groupGapY,
     }
 
     -- A real translucent panel, independent from the screenpack background.
@@ -170,6 +178,18 @@ end
 
 function layout.getState()
     return state
+end
+
+-- Extra vertical offset applied once, at the beginning of group two.
+-- row is zero-based, matching the engine's cell coordinates.
+function layout.getCellOffset(col, row)
+    if not layout.enabled or state == nil then
+        return {0, 0}
+    end
+    if row >= state.groupRows then
+        return {0, state.groupGapY}
+    end
+    return {0, 0}
 end
 
 function layout.applyWindow(anim)
