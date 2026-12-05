@@ -511,11 +511,12 @@ func (w *Window) pollEvents() {
 	// through MouseMotionEvent with the coordinates from GetMouseState.
 	// Some SDL/window combinations can return stale position values here.
 	stateX, stateY, mouseButtons := sdl.GetMouseState()
-	if !input.mousePositionValid {
-		input.mouseWindowX, input.mouseWindowY = stateX, stateY
-		input.mousePositionValid = true
-	}
-	mouseX, mouseY := input.mouseWindowX, input.mouseWindowY
+	// Use SDL's live pointer state every frame. Motion events are still recorded
+	// above, but relying on the last queued motion event can leave Lua with a
+	// frozen pointer when the platform coalesces or omits motion notifications.
+	input.mouseWindowX, input.mouseWindowY = stateX, stateY
+	input.mousePositionValid = true
+	mouseX, mouseY := stateX, stateY
 
 	// SDL reports event positions in window coordinates, while the game
 	// scripts use logical game coordinates. Convert through drawable pixels
