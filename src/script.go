@@ -3169,6 +3169,22 @@ func systemScriptInit(l *lua.LState) {
 		l.Push(lua.LString(data))
 		return 1
 	})
+	// getMouse() -> nx, ny, inside, left, right, wheel, clicked, rclicked
+	// Pointer coordinates are normalized to the active viewport. Click and
+	// wheel events are consumed once per Lua read.
+	luaRegister(l, "getMouse", func(l *lua.LState) int {
+		nx, ny, inside, left, right := mouseGet()
+		l.Push(lua.LNumber(nx))
+		l.Push(lua.LNumber(ny))
+		l.Push(lua.LBool(inside))
+		l.Push(lua.LBool(left))
+		l.Push(lua.LBool(right))
+		l.Push(lua.LNumber(mouseState.wheel))
+		l.Push(lua.LBool(mouseState.clicked))
+		l.Push(lua.LBool(mouseState.rclick))
+		mouseState.wheel, mouseState.clicked, mouseState.rclick = 0, false, false
+		return 8
+	})
 	// Mouse API for menu and character-select scripts.
 	luaRegister(l, "getMouseState", func(l *lua.LState) int {
 		// pollEvents already converts SDL window coordinates into the
