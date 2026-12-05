@@ -3029,22 +3029,18 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
-		-- Scroll the character-selection viewport itself with the mouse wheel.
-		-- Do not require teamEnd: in some modes the roster is already active
-		-- while the team menu flag is still false. Scrolling must not move the
-		-- selected character cursor.
-		if not demo and start.mouse ~= nil and start.mouse.wheel ~= 0 then
-			for side = 1, 2 do
-				if not start.p[side].selEnd and not start.p[side].inPalMenu then
-					local direction = start.mouse.wheel > 0 and -1 or 1
-					local oldScroll = selectLayout.getScrollRows()
-					local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
-					if newScroll ~= oldScroll then
-						start.needUpdateDrawList = true
-					end
-					start.mouseWheelConsumed = true
-					break
+		-- Mouse wheel always moves the character-selection viewport.
+		-- Palette selection keeps its own wheel handling while it is open.
+		if not demo and start.mouse ~= nil and start.mouse.inside and start.mouse.wheel ~= 0 then
+			local paletteOpen = start.p[1].inPalMenu or start.p[2].inPalMenu
+			if not paletteOpen then
+				local direction = start.mouse.wheel > 0 and -1 or 1
+				local oldScroll = selectLayout.getScrollRows()
+				local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction)
+				if newScroll ~= oldScroll then
+					start.needUpdateDrawList = true
 				end
+				start.mouseWheelConsumed = true
 			end
 		end
 		for side = 1, 2 do
