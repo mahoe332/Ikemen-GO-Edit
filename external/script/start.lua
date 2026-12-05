@@ -1196,6 +1196,13 @@ function getCellTransform(col, row, paramName, default)
 		or paramName == "xangle" or paramName == "yangle" then
 		return 0
 	end
+	-- Force orthographic projection for the grid itself. A perspective
+	-- projection can make lower rows appear wider even with fixed coordinates.
+	if paramName == "projection" then
+		return "orthographic"
+	elseif paramName == "focallength" then
+		return 2048
+	end
 	local override = getCellOverride(col, row)
 	if override ~= nil then
 		local val = override[paramName]
