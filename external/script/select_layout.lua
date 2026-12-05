@@ -215,13 +215,17 @@ end
 function layout.ensureCursorVisible(motif, row)
     if not layout.enabled or state == nil then return false end
     local firstRow = state.scrollRows
-    if row < firstRow then
-        firstRow = row
-    elseif row >= firstRow + state.visibleRows then
-        firstRow = row - state.visibleRows + 1
+    local lastVisibleRow = firstRow + state.visibleRows - 1
+    -- Keep one row of breathing room: move the viewport as soon as the
+    -- cursor reaches the first or last visible row, not after it leaves.
+    if row <= firstRow and firstRow > 0 then
+        firstRow = math.max(0, row - 1)
+    elseif row >= lastVisibleRow and lastVisibleRow < state.totalRows - 1 then
+        firstRow = math.min(state.totalRows - state.visibleRows, row - state.visibleRows + 2)
     else
         return false
     end
+    if firstRow == state.scrollRows then return false end
     layout.setScrollRows(motif, firstRow)
     return true
 end
