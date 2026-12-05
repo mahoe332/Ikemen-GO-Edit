@@ -3029,6 +3029,14 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
+		-- Read the per-frame wheel state independently from getMouse().
+		-- getMouse() is edge-consuming and may already have been read elsewhere.
+		if getMouseState ~= nil and start.mouse ~= nil then
+			local _, _, _, _, wheelY = getMouseState()
+			if wheelY ~= nil then
+				start.mouse.wheel = wheelY
+			end
+		end
 		-- Mouse wheel always moves the character-selection viewport.
 		-- Palette selection keeps its own wheel handling while it is open.
 		if not demo and start.mouse ~= nil and start.mouse.inside and start.mouse.wheel ~= 0 then
