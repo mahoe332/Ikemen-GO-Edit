@@ -1355,10 +1355,14 @@ end
 
 -- returns t_selChars table out of cell number
 function start.f_selGrid(cell, slot)
+	local csCol = ((cell - 1) % motif.select_info.columns)
+	local csRow = math.floor((cell - 1) / motif.select_info.columns)
+	-- Independent universes share a rectangular engine matrix; padded cells are skipped.
+	if selectLayout.isCellSkipped ~= nil and selectLayout.isCellSkipped(csCol, csRow) then
+		return {skip = 1}
+	end
 	if main.t_selGrid[cell] == nil or #main.t_selGrid[cell].chars == 0 then
-		local csCol = ((cell - 1) % motif.select_info.columns) + 1
-		local csRow = math.floor((cell - 1) / motif.select_info.columns) + 1
-		local cellCfg = motif.select_info.cell[(csCol - 1) .. '-' .. (csRow - 1)]
+		local cellCfg = motif.select_info.cell[csCol .. '-' .. csRow]
 		if cellCfg ~= nil and cellCfg.skip then
 			return {skip = 1}
 		end
