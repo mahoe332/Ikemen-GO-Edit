@@ -2155,27 +2155,24 @@ function layout.loadCharacters()
     end
 
     local function getCharacterRow(path)
-        -- select.def entries point to the character folder, not its .def file.
-        -- Accept older editor exports containing "folder/character.def" and
-        -- normalize them to "folder" before asking Ikemen GO to load the char.
-        local folder = tostring(path):gsub("\\", "/"):gsub("^%s+", ""):gsub("%s+$", "")
-        if folder:lower():match("%.def$") then
-            folder = folder:match("^(.*)/[^/]+%.def$") or folder:gsub("%.def$", "")
-        end
-        folder = folder:gsub("/+$", "")
-        if folder == "" then
+        -- The editor exports the exact .def path relative to chars/.
+        -- Keep that path intact: the engine addChar() API resolves a character
+        -- definition file, while select.def's folder shorthand is a separate format.
+        local defPath = tostring(path):gsub("\\", "/"):gsub("^%s+", ""):gsub("%s+$", "")
+        defPath = defPath:gsub("^/+", ""):gsub("/+", "/")
+        if defPath == "" then
             return nil
         end
 
-        local ref = main.f_findCharRef(folder)
+        local ref = main.f_findCharRef(defPath)
         if ref == nil then
-            local added = main.f_addChar(folder .. ", order = 1", true, true)
+            local added = main.f_addChar(defPath .. ", order = 1", true, true)
             if added then
-                ref = main.f_findCharRef(folder)
+                ref = main.f_findCharRef(defPath)
             end
         end
         if ref == nil then
-            print("[select_layout] Could not load character folder: " .. folder)
+            print("[select_layout] Could not load character definition: " .. defPath)
             return nil
         end
         return ref + 1
