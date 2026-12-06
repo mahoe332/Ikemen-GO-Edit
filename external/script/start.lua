@@ -3032,6 +3032,10 @@ function start.f_selectScreen(demo)
 				start.f_drawPortraits(start.p[side].t_selTemp, side, motif.select_info, 'face', true)
 			end
 		end
+		-- Animate the viewport before rebuilding and drawing the character grid.
+		if selectLayout.updateScroll(motif) then
+			start.needUpdateDrawList = true
+		end
 		-- draw cell art
 		if start.needUpdateDrawList then
 			staticDrawList = start.f_updateDrawList()
