@@ -281,12 +281,12 @@ function parseSystemDefText(source){
   const second=parts.length>1&&Number.isFinite(parts[1])&&parts[1]>0?parts[1]:parts[0];
   return [parts[0],second];
  };
- for(const raw of String(source||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/)){
+ for(const raw of String(source||"").replace(/^\uFEFF/,"").split(/\r?\n/)){
   const line=raw.split(";")[0].trim();
   if(!line)continue;
-  const heading=line.match(/^\\[([^\\]]+)\\]/);
+  const heading=line.match(/^\[([^\]]+)\]/);
   if(heading){section=heading[1].trim().toLowerCase();continue}
-  const pair=line.match(/^([a-z0-9_.]+)\\s*=\\s*(.+)$/i);
+  const pair=line.match(/^([a-z0-9_.]+)\s*=\s*(.+)$/i);
   if(!pair)continue;
   const key=pair[1].trim().toLowerCase(),value=pair[2].trim();
   if(section==="info"&&key==="localcoord")result.localcoord=parsePair(value);
