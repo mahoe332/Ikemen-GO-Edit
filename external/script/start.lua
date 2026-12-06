@@ -3026,6 +3026,8 @@ function start.f_selectScreen(demo)
 		selectLayout.drawPanel()
 		-- draw title
 		textImgDraw(motif.select_info.title.TextSpriteData)
+		-- Draw the headings for the five character universes.
+		selectLayout.drawGroupLabels(motif)
 		-- draw portraits
 		for side = 1, 2 do
 			if #start.p[side].t_selTemp > 0 then
