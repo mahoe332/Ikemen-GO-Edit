@@ -11,29 +11,41 @@
 
 local layout = {
     -- Interruptor geral: false desativa este layout personalizado.
+    -- Ativa/desativa todo este layout personalizado: true = ativo; false = usa o comportamento normal.
     enabled = true,
 
     -- 1. PAINEL: área/caixa que contém a grelha de seleção.
     -- x/y = canto superior esquerdo; widthRatio/heightRatio = fração do ecrã.
     -- clip limita os slots ao painel; background controla fundo/transparência.
     panel = {
+        -- Define a margem de referência do painel; atualmente 'left' significa alinhado à esquerda.
         anchor = "left",
+        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
         x = 0,
+        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
         y = 0,
+        -- Largura do painel como fração da largura do ecrã: 0.33 = 33%, 0.5 = metade.
         widthRatio = 0.3333333333333333,
+        -- Altura do painel como fração da altura do ecrã: 1 = ecrã inteiro, 0.5 = metade.
         heightRatio = 1,
+        -- Quando true, recorta os slots aos limites do painel; false permite desenhar fora dele.
         clip = true,
+        -- Configura o fundo retangular do painel, independente do fundo do screenpack.
         background = {
+            -- Ativa/desativa todo este layout personalizado: true = ativo; false = usa o comportamento normal.
             enabled = true,
+            -- Cor RGB do fundo do painel, com três valores de 0 a 255: vermelho, verde e azul.
             color = {
                 12,
                 16,
                 25
             },
+            -- Transparência do fundo em dois valores do motor: primeiro valor = opacidade, segundo = transparência adicional.
             alpha = {
                 205,
                 50
             },
+            -- Camada de desenho do fundo; valores maiores são desenhados numa camada superior.
             layer = 0
         }
     },
@@ -42,27 +54,38 @@ local layout = {
     -- groupCount = universos; groupGapY = espaço vertical entre universos.
     -- visibleRows = linhas visíveis antes do scroll; gap = espaço entre slots.
     -- slotSize = tamanho fixo opcional; nil calcula automaticamente.
+    -- Dimensões de pré-visualização da grelha dentro do editor visual.
     grid = {
+        -- Número de colunas de slots em cada universo/grupo.
         groupColumns = 9,
+        -- Número de linhas que formam cada universo; deve corresponder às linhas definidas no editor.
         groupRows = 5,
+        -- Quantidade de universos/grupos que o motor deve organizar.
         groupCount = 6,
+        -- Espaço vertical extra entre o fim de um universo e o início do seguinte, em coordenadas do ecrã.
         groupGapY = 52,
+        -- Quantidade de linhas mostradas simultaneamente; se houver mais linhas, é necessário fazer scroll.
         visibleRows = 10,
+        -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
         gap = {
             3,
             3
         },
+        -- Tamanho fixo opcional dos slots {largura, altura}; nil calcula automaticamente para caber no painel.
         slotSize = nil
     },
     -- 3. SLOTS: posição inicial, tamanho e escala das células da grelha.
     -- position = margem interna {X,Y}; size = {largura,altura} ou nil automático.
     -- scale = escala dos elementos internos dos slots.
     slots = {
+        -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
         position = {
             50,
             50
         },
+        -- Tamanho fixo da célula {largura, altura}; nil deixa o motor calcular o tamanho.
         size = nil,
+        -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
         scale = {
             1,
             1
@@ -72,23 +95,28 @@ local layout = {
     -- position = posição absoluta {X,Y}; scale = tamanho {largura,altura}.
     -- flat = true remove inclinação/perspetiva no desenho do motor.
     characterImage = {
+        -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
         position = {
             39.02479338842975,
             30.375606375606374
         },
+        -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
         scale = {
             1,
             1
         },
+        -- Quando true, força a imagem a ficar plana, sem inclinação nem perspetiva 3D.
         flat = true,
     },
     -- 5. NOME: posição global do nome do personagem selecionado.
     -- position = posição absoluta; offset = correção adicional {X,Y}.
     characterName = {
+        -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
         position = {
             38.52892561983471,
             15.475398475398475
         },
+        -- Correção adicional {X, Y} aplicada à posição calculada do nome.
         offset = {
             0,
             0
@@ -96,10 +124,12 @@ local layout = {
     },
     -- 6. CURSOR: deslocamento e tamanho do cursor de seleção.
     cursor = {
+        -- Deslocamento {X, Y} do cursor relativamente à posição normal.
         positionOffset = {
             0,
             0
         },
+        -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
         scale = {
             1,
             1
@@ -111,51 +141,73 @@ local layout = {
     -- timer = temporizador; teamMenu = menu de equipa.
     -- position=nil mantém a posição definida pelo screenpack.
     elements = {
+        -- Configura a imagem secundária do jogador; position=nil mantém a posição do screenpack.
         playerFace = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             },
+            -- Quando true, força a imagem a ficar plana, sem inclinação nem perspetiva 3D.
             flat = true,
         },
+        -- Configura a aparência/tamanho do slot aleatório.
         randomSlot = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             }
         },
+        -- Configura a aparência/tamanho do indicador de slot.
         slotIndicator = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             }
         },
+        -- Configura a posição/escala do título do ecrã.
         title = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             }
         },
+        -- Configura a posição/escala da imagem de apresentação da fase.
         stagePortrait = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             }
         },
+        -- Configura a posição/escala do temporizador.
         timer = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
             }
         },
+        -- Configura a posição/escala do menu de equipa.
         teamMenu = {
+            -- Posição/margem {X, Y}. Em slots é a margem interna do painel; em imagens/nome é a posição absoluta no ecrã.
             position = nil,
+            -- Escala {X, Y}: 1 = tamanho original; 0.5 = metade; 2 = dobro.
             scale = {
                 1,
                 1
@@ -165,6 +217,7 @@ local layout = {
     -- 8. PERSONAGENS: lista efetiva carregada no ecrã.
     -- def = caminho do .def relativo a chars/; universe = universo; slot = posição.
     -- Esta lista pode ser preenchida/exportada pelo editor visual.
+    -- Lista de personagens que serão carregados e colocados nos slots configurados.
     characters = {},
     -- 9. METADADOS DO EDITOR VISUAL (não são a grelha principal do motor).
     -- universes guarda nomes, dimensões, slots e deslocamentos de cada universo.
@@ -172,1960 +225,3347 @@ local layout = {
     -- selectedUniverse = universo aberto no editor.
     -- grid.slotWidth/slotHeight = tamanho de pré-visualização do editor.
     -- positionUnits = "percent" (percentagens) ou "localcoord" (coordenadas nativas).
+    -- Metadados usados pelo editor visual; não substituem as opções principais da grelha do motor.
     editor = {
+        -- Lista de universos apresentada pelo editor visual, incluindo os slots de cada um.
         universes = {
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 1",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 5,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             },
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 2",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 5,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u1s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             },
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 3",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 5,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u2s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             },
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 4",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 5,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u3s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             },
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 5",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 5,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u4s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             },
             {
+                -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 6",
+                -- Número de colunas deste universo na pré-visualização do editor.
                 cols = 9,
+                -- Número de linhas deste universo na pré-visualização do editor.
                 rows = 6,
+                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
                 gap = 52,
                 slots = {
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s0",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s1",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s2",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s3",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s4",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s5",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s6",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s7",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s8",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s9",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s10",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s11",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s12",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s13",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s14",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s15",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s16",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s17",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s18",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s19",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s20",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s21",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s22",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s23",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s24",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s25",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s26",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s27",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s28",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s29",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s30",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s31",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s32",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s33",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s34",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s35",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s36",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s37",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s38",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s39",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s40",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s41",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s42",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s43",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s44",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     },
                     {
+                        -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u5s1796518977602",
+                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
                         x = nil,
+                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
                         y = nil,
+                        -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
+                        -- Altura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         h = nil
                     }
                 }
             }
         },
+        -- Número do universo inicialmente selecionado/aberto no editor visual.
         selectedUniverse = 5,
+        -- Dimensões de pré-visualização da grelha dentro do editor visual.
         grid = {
+            -- Largura de cada slot apenas na pré-visualização do editor.
             slotWidth = 38,
+            -- Altura de cada slot apenas na pré-visualização do editor.
             slotHeight = 38,
+            -- Indica se o tamanho do slot foi definido manualmente no editor.
             slotSizeExplicit = false
         },
+        -- Unidade das posições: 'percent' = percentagem do ecrã; 'localcoord' = coordenadas nativas do screenpack.
         positionUnits = "percent"
     }
 }
