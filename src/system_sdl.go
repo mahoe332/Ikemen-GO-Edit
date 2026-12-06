@@ -402,6 +402,12 @@ func (w *Window) UpdateDebugFPS() {
 }
 
 func (w *Window) pollEvents() {
+	// Track whether this frame received an authoritative pointer position event.
+	mousePositionUpdated := false
+	// Edge-triggered mouse actions and wheel movement are consumed by Lua once per frame.
+	input.mouseLeftPressed = false
+	input.mouseRightPressed = false
+	input.mouseWheelY = 0
 	if sys.keyInput != KeyUnknown && !sys.keyState[sys.keyInput] && sys.keyInputFrame != sys.frameCounter {
 		sys.keyInput = KeyUnknown
 		sys.keyString = ""
@@ -423,6 +429,39 @@ func (w *Window) pollEvents() {
 					rvk.surfaceLost = false
 				}
 			}
+
+		case sdl.MouseMotionEvent:
+			// SDL motion events are the authoritative source for pointer movement.
+			// Keep window-space coordinates separately so a later state poll cannot
+			// overwrite a valid motion event with stale coordinates.
+			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
+			input.mousePositionValid = true
+			mousePositionUpdated = true
+		case sdl.MouseButtonEvent:
+			// Preserve the pointer position and button-down edges from the event queue.
+			input.mouseWindowX, input.mouseWindowY = t.X, t.Y
+			input.mousePositionValid = true
+			mousePositionUpdated = true
+			mouseOnButton(t.Button, t.State == sdl.PRESSED)
+			switch t.Button {
+			case 1: // SDL_BUTTON_LEFT
+				if t.State == sdl.PRESSED {
+					input.mouseLeftPressed = true
+					input.mouseLeftDown = true
+				} else {
+					input.mouseLeftDown = false
+				}
+			case 3: // SDL_BUTTON_RIGHT
+				if t.State == sdl.PRESSED {
+					input.mouseRightPressed = true
+					input.mouseRightDown = true
+				} else {
+					input.mouseRightDown = false
+				}
+			}
+		case sdl.MouseWheelEvent:
+			mouseOnWheel(t.Y)
+			input.mouseWheelY += t.Y
 		case sdl.ControllerAxisEvent:
 			// FIX: Map Instance ID (t.Which) to Array Index
 			if idx := findControllerIndex(t.Which); idx != -1 {
@@ -473,6 +512,55 @@ func (w *Window) pollEvents() {
 			}
 		}
 	}
+
+	// Read button state every frame. For pointer position, prefer the SDL
+	// motion/button event coordinates from this frame. GetMouseState can return
+	// stale coordinates on some Windows/SDL setups and must not overwrite them.
+	stateX, stateY, mouseButtons := sdl.GetMouseState()
+	if !input.mousePositionValid {
+		input.mouseWindowX, input.mouseWindowY = stateX, stateY
+		input.mousePositionValid = true
+	}
+	// Keep the last known position when the pointer is stationary; update it
+	// only when SDL delivers a new position event.
+	_ = mousePositionUpdated
+	mouseX, mouseY := input.mouseWindowX, input.mouseWindowY
+
+	// SDL reports event positions in window coordinates, while the game
+	// scripts use logical game coordinates. Convert through drawable pixels
+	// and the active viewport so DPI scaling and KeepAspect letterboxing do
+	// not offset the pointer from menu rows or character cells.
+	windowWidth, windowHeight := w.Window.GetSize()
+	drawableWidth, drawableHeight := w.GetDrawablePixelSize()
+	if windowWidth > 0 && windowHeight > 0 && drawableWidth > 0 && drawableHeight > 0 {
+		mouseX = int32(float64(mouseX) * float64(drawableWidth) / float64(windowWidth))
+		mouseY = int32(float64(mouseY) * float64(drawableHeight) / float64(windowHeight))
+	}
+	viewportX, viewportY, viewportWidth, viewportHeight := w.GetScaledViewportSize()
+	if viewportWidth > 0 && viewportHeight > 0 && sys.gameWidth > 0 && sys.gameHeight > 0 {
+		// SDL mouse Y starts at the top-left of the window, but the OpenGL
+		// viewport returned above uses a bottom-left origin. Convert the
+		// viewport's Y offset back to top-left coordinates before scaling.
+		viewportTop := int(drawableHeight) - int(viewportY+viewportHeight)
+		logicalX := (float32(mouseX) - float32(viewportX)) * sys.gameWidth / float32(viewportWidth)
+		logicalY := (float32(mouseY) - float32(viewportTop)) * sys.gameHeight / float32(viewportHeight)
+		input.mouseX = int32(math.Round(float64(logicalX)))
+		input.mouseY = int32(math.Round(float64(logicalY)))
+	} else {
+		input.mouseX, input.mouseY = mouseX, mouseY
+	}
+	leftDown := mouseButtons&sdl.ButtonLMask != 0
+	rightDown := mouseButtons&sdl.ButtonRMask != 0
+	// Keep event-based presses and also detect a held button when SDL did not
+	// deliver a button event during this polling cycle.
+	if leftDown && !input.mouseLeftDown {
+		input.mouseLeftPressed = true
+	}
+	if rightDown && !input.mouseRightDown {
+		input.mouseRightPressed = true
+	}
+	input.mouseLeftDown = leftDown
+	input.mouseRightDown = rightDown
 }
 
 func (w *Window) shouldClose() bool {
