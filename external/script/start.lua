@@ -885,10 +885,17 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local v = t_portraits[idx]
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, idx, params, dataField)
 		if not v[skipField] and data ~= nil then
+			local editorPosition = nil
+			if t == motif.select_info and side == 1 and idx == 1 then
+				editorPosition = selectLayout.getPortraitPosition(
+					subname == 'face2' and 'playerFace' or 'characterImage',
+					motif
+				)
+			end
 			main.f_animPosDraw(
 				data,
-				f_portraitsXCalc(side, 1, paramsSide, drawParams, skipOffset, offsetKey),
-				paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2])
+				editorPosition and editorPosition[1] or f_portraitsXCalc(side, 1, paramsSide, drawParams, skipOffset, offsetKey),
+				editorPosition and editorPosition[2] or (paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]))
 			)
 		end
 		-- we're done for this layer in this mode
@@ -914,10 +921,17 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local offsetKey = 'select_info.p' .. pn .. '.face.offset'
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, member, params, dataField)
 		if member <= paramsSide.num and not v[skipField] and data ~= nil then
+			local editorPosition = nil
+			if t == motif.select_info and side == 1 and member == 1 then
+				editorPosition = selectLayout.getPortraitPosition(
+					subname == 'face2' and 'playerFace' or 'characterImage',
+					motif
+				)
+			end
 			main.f_animPosDraw(
 				data,
-				f_portraitsXCalc(side, member, paramsSide, drawParams, skipOffset, offsetKey),
-				paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]) + (member - 1) * paramsSide.spacing[2]
+				editorPosition and editorPosition[1] or f_portraitsXCalc(side, member, paramsSide, drawParams, skipOffset, offsetKey),
+				editorPosition and editorPosition[2] or (paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]) + (member - 1) * paramsSide.spacing[2])
 			)
 		end
 	end
