@@ -27,7 +27,7 @@ local layout = {
     },
     grid = {
         groupColumns = 9,
-        groupRows = 5,
+        groupRows = 6,
         groupCount = 6,
         groupGapY = 52,
         visibleRows = 10,
@@ -2190,15 +2190,33 @@ function layout.loadCharacters()
             defPath = folder .. "/" .. folderName .. ".def"
         end
 
-        local ref = main.f_findCharRef(defPath)
-        if ref == nil then
-            local added = main.f_addChar(defPath .. ", order = 1", true, true)
-            if added then
-                ref = main.f_findCharRef(defPath)
+        -- select.def normally declares the character folder, not the .def
+        -- filename. Convert "Folder/Folder.def" back to "Folder" before
+        -- calling f_addChar(), while retaining the exact path for lookups/logs.
+        local declaration = defPath
+        if defPath:lower():match("%.def$") then
+            local folder = defPath:match("^(.*)/[^/]+%.def$")
+            if folder ~= nil and folder ~= "" then
+                declaration = folder
+            else
+                declaration = defPath:gsub("%.[dD][eE][fF]$", "")
             end
         end
+
+        local ref = main.f_findCharRef(defPath)
         if ref == nil then
-            print("[select_layout] Could not load character definition: " .. defPath)
+            ref = main.f_findCharRef(declaration)
+        end
+        if ref == nil then
+            -- Use the same folder-based declaration as a normal select.def entry.
+            -- Check the ref again even if f_addChar reports false; the character
+            -- may already have been registered while resolving the definition.
+            main.f_addChar(declaration .. ", order = 1", true, true)
+            ref = main.f_findCharRef(declaration) or main.f_findCharRef(defPath)
+        end
+        if ref == nil then
+            print("[select_layout] Could not load character definition: " .. defPath
+                .. " (select.def declaration: " .. declaration .. ")")
             return nil
         end
         return ref + 1
