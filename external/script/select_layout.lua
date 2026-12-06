@@ -2,8 +2,20 @@
 -- All coordinates are expressed in the active screenpack localcoord space.
 -- Edit this file to reorganize the character-selection viewport and its elements.
 
+-- ============================================================================
+-- CONFIGURAÇÃO VISUAL (EDITAR PRINCIPALMENTE ESTA SECÇÃO)
+-- Ordem: painel -> grelha/slots -> imagem -> nome -> cursor -> elementos extra.
+-- Todas as posições usam {X, Y}; escalas usam {largura, altura}.
+-- Com editor.positionUnits = "percent", posições são percentagens do ecrã.
+-- ============================================================================
+
 local layout = {
+    -- Interruptor geral: false desativa este layout personalizado.
     enabled = true,
+
+    -- 1. PAINEL: área/caixa que contém a grelha de seleção.
+    -- x/y = canto superior esquerdo; widthRatio/heightRatio = fração do ecrã.
+    -- clip limita os slots ao painel; background controla fundo/transparência.
     panel = {
         anchor = "left",
         x = 0,
@@ -25,6 +37,11 @@ local layout = {
             layer = 0
         }
     },
+    -- 2. GRELHA: quantidade de slots e organização dos universos.
+    -- groupColumns/groupRows = colunas/linhas em cada universo.
+    -- groupCount = universos; groupGapY = espaço vertical entre universos.
+    -- visibleRows = linhas visíveis antes do scroll; gap = espaço entre slots.
+    -- slotSize = tamanho fixo opcional; nil calcula automaticamente.
     grid = {
         groupColumns = 9,
         groupRows = 5,
@@ -37,6 +54,9 @@ local layout = {
         },
         slotSize = nil
     },
+    -- 3. SLOTS: posição inicial, tamanho e escala das células da grelha.
+    -- position = margem interna {X,Y}; size = {largura,altura} ou nil automático.
+    -- scale = escala dos elementos internos dos slots.
     slots = {
         position = {
             50,
@@ -48,6 +68,9 @@ local layout = {
             1
         }
     },
+    -- 4. IMAGEM PRINCIPAL: retrato grande do personagem selecionado.
+    -- position = posição absoluta {X,Y}; scale = tamanho {largura,altura}.
+    -- flat = true remove inclinação/perspetiva no desenho do motor.
     characterImage = {
         position = {
             39.02479338842975,
@@ -59,6 +82,8 @@ local layout = {
         },
         flat = true,
     },
+    -- 5. NOME: posição global do nome do personagem selecionado.
+    -- position = posição absoluta; offset = correção adicional {X,Y}.
     characterName = {
         position = {
             38.52892561983471,
@@ -69,6 +94,7 @@ local layout = {
             0
         }
     },
+    -- 6. CURSOR: deslocamento e tamanho do cursor de seleção.
     cursor = {
         positionOffset = {
             0,
@@ -79,6 +105,11 @@ local layout = {
             1
         }
     },
+    -- 7. ELEMENTOS ADICIONAIS DO ECRÃ.
+    -- playerFace = imagem secundária; randomSlot = aspeto do slot aleatório.
+    -- slotIndicator = indicador; title = título; stagePortrait = imagem da fase.
+    -- timer = temporizador; teamMenu = menu de equipa.
+    -- position=nil mantém a posição definida pelo screenpack.
     elements = {
         playerFace = {
             position = nil,
@@ -131,8 +162,16 @@ local layout = {
             }
         }
     },
-    -- Character roster exported by the visual editor. Paths are relative to chars/.
+    -- 8. PERSONAGENS: lista efetiva carregada no ecrã.
+    -- def = caminho do .def relativo a chars/; universe = universo; slot = posição.
+    -- Esta lista pode ser preenchida/exportada pelo editor visual.
     characters = {},
+    -- 9. METADADOS DO EDITOR VISUAL (não são a grelha principal do motor).
+    -- universes guarda nomes, dimensões, slots e deslocamentos de cada universo.
+    -- slots[].x/y/w/h = posição/tamanho individual; nil = cálculo automático.
+    -- selectedUniverse = universo aberto no editor.
+    -- grid.slotWidth/slotHeight = tamanho de pré-visualização do editor.
+    -- positionUnits = "percent" (percentagens) ou "localcoord" (coordenadas nativas).
     editor = {
         universes = {
             {
@@ -2091,6 +2130,10 @@ local layout = {
     }
 }
 
+-- ============================================================================
+-- MOTOR INTERNO: funções abaixo aplicam as opções acima. Em geral, não editar.
+-- ============================================================================
+
 local state = nil
 local panelRect = nil
 
@@ -2129,6 +2172,7 @@ end
 
 -- Load the roster exported by the editor. The engine exposes addChar() to Lua,
 -- while main.f_addChar() keeps the screenpack's character metadata in sync.
+-- Lê layout.characters e constrói a ordem real de slots/personagens no motor.
 function layout.loadCharacters()
     -- An empty roster is intentional: build the configured grid using only
     -- dummy slots, so the layout remains available for manual editing.
@@ -2215,6 +2259,7 @@ function layout.loadCharacters()
     return true
 end
 
+-- Aplica painel, dimensões da grelha, retrato, nome, cursor e janelas de desenho.
 function layout.apply(motif, totalCells)
     if not layout.enabled or motif == nil or motif.select_info == nil then
         return nil
@@ -2359,6 +2404,7 @@ function layout.apply(motif, totalCells)
     return state
 end
 
+-- Desenha o fundo do painel de seleção.
 function layout.drawPanel()
     if panelRect ~= nil then
         rectUpdate(panelRect)
@@ -2368,6 +2414,7 @@ end
 
 -- Draw one heading immediately above each five-row universe.
 -- Reuse the screenpack title sprite so headings inherit its font and styling.
+-- Desenha o título de cada universo acima das respetivas linhas.
 function layout.drawGroupLabels(motif)
     if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
         return
@@ -2408,6 +2455,7 @@ end
 -- Return an absolute screen position for a selected-character portrait layer.
 -- "characterImage" controls the primary face; "playerFace" controls the secondary
 -- face layer used by screenpacks that display an additional character sprite.
+-- Devolve a posição absoluta do retrato principal ou da imagem secundária.
 function layout.getPortraitPosition(layer, motif)
     if not layout.enabled or motif == nil or motif.info == nil then
         return nil
@@ -2427,6 +2475,7 @@ end
 
 -- Force portrait layers to render without 3D tilt or perspective.
 -- The setting is enabled by default for the main image and secondary player face.
+-- Aplica o modo plano (sem perspetiva/rotação) à imagem indicada.
 function layout.applyPortraitTransform(anim, layer)
     if not layout.enabled or anim == nil then
         return false
@@ -2452,6 +2501,7 @@ end
 
 -- Extra vertical offset applied once, at the beginning of group two.
 -- row is zero-based, matching the engine's cell coordinates.
+-- Calcula o deslocamento de cada universo na grelha.
 function layout.getCellOffset(col, row)
     if not layout.enabled or state == nil then
         return {0, 0}
@@ -2471,6 +2521,7 @@ local function rowPosition(row)
         + math.floor(row / state.groupRows) * state.groupGapY
 end
 
+-- Define a primeira linha visível da grelha (scroll vertical).
 function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
@@ -2482,6 +2533,7 @@ end
 -- Reapply the target viewport position every frame. Other selection code can
 -- update motif.select_info.pos while processing the cursor; enforcing the
 -- target here keeps the grid from being reset before its draw list is rebuilt.
+-- Anima/aplica o scroll definido por setScrollRows().
 function layout.updateScroll(motif)
     if not layout.enabled or state == nil or motif == nil then return false end
     local current = state.currentPosY or state.targetPosY
@@ -2498,6 +2550,7 @@ function layout.updateScroll(motif)
     return true
 end
 
+-- Ajusta o scroll automaticamente para manter o cursor visível.
 function layout.ensureCursorVisible(motif, row)
     if not layout.enabled or state == nil then return false end
     local firstRow = state.scrollRows
@@ -2520,6 +2573,7 @@ function layout.getScrollRows()
     return state and state.scrollRows or 0
 end
 
+-- Recorta uma animação à área do painel quando panel.clip está ativo.
 function layout.applyWindow(anim)
     if layout.enabled and layout.panel.clip and state ~= nil and anim ~= nil then
         animSetWindow(anim, state.clip[1], state.clip[2], state.clip[3], state.clip[4])
