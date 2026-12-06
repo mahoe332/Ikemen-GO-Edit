@@ -3332,15 +3332,25 @@ function start.f_selectScreen(demo)
 						else
 							name = start.f_getName(start.p[side].t_selTemp[i].ref, side)
 						end
-						textImgReset(motif.select_info['p' .. side].name.TextSpriteData)
-						local nameOffset = selectLayoutState and selectLayoutState.nameOffset or {0, 0}
-						textImgAddPos(
-							motif.select_info['p' .. side].name.TextSpriteData,
-							nameOffset[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
-							nameOffset[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
-						)
-						textImgSetText(motif.select_info['p' .. side].name.TextSpriteData, name)
-						textImgDraw(motif.select_info['p' .. side].name.TextSpriteData)
+						local nameSprite = motif.select_info['p' .. side].name.TextSpriteData
+						textImgReset(nameSprite)
+						local namePosition = selectLayoutState and selectLayoutState.namePosition
+						if type(namePosition) == 'table' then
+							textImgSetPos(
+								nameSprite,
+								namePosition[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
+								namePosition[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
+							)
+						else
+							local nameOffset = selectLayoutState and selectLayoutState.nameOffset or {0, 0}
+							textImgAddPos(
+								nameSprite,
+								nameOffset[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
+								nameOffset[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
+							)
+						end
+						textImgSetText(nameSprite, name)
+						textImgDraw(nameSprite)
 					end
 				end
 			end
