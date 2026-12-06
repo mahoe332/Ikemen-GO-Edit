@@ -56,7 +56,8 @@ local layout = {
         scale = {
             1,
             1
-        }
+        },
+        flat = true,
     },
     characterName = {
         position = {
@@ -84,7 +85,8 @@ local layout = {
             scale = {
                 1,
                 1
-            }
+            },
+            flat = true,
         },
         randomSlot = {
             position = nil,
@@ -2421,6 +2423,27 @@ function layout.getPortraitPosition(layer, motif)
     local screenW = motif.info.localcoord[1]
     local screenH = motif.info.localcoord[2]
     return positionToScreen(position, screenW, screenH)
+end
+
+-- Force portrait layers to render without 3D tilt or perspective.
+-- The setting is enabled by default for the main image and secondary player face.
+function layout.applyPortraitTransform(anim, layer)
+    if not layout.enabled or anim == nil then
+        return false
+    end
+    local element = layout.characterImage
+    if layer == "playerFace" then
+        element = layout.elements and layout.elements.playerFace or nil
+    end
+    if element == nil or element.flat == false then
+        return false
+    end
+    animSetXShear(anim, 0)
+    animSetAngle(anim, 0)
+    animSetXAngle(anim, 0)
+    animSetYAngle(anim, 0)
+    animSetProjection(anim, "orthographic")
+    return true
 end
 
 function layout.getState()
