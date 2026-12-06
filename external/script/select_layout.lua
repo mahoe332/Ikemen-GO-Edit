@@ -210,7 +210,11 @@ function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
-    state.targetPosY = state.basePosY - rowPosition(state.scrollRows)
+    -- Restore the exact immediate position update from the last confirmed
+    -- working scroll implementation (before smooth-scroll was introduced).
+    motif.select_info.pos[2] = state.basePosY - rowPosition(state.scrollRows)
+    state.currentPosY = motif.select_info.pos[2]
+    state.targetPosY = motif.select_info.pos[2]
     return state.scrollRows
 end
 
