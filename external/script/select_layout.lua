@@ -2298,6 +2298,43 @@ function layout.apply(motif, totalCells)
         expandPortraitWindows(si.p1.face2)
     end
 
+    -- The selected-character artwork must remain flat. Some screenpacks set
+    -- xangle/yangle or perspective projection on p1.face, which makes the
+    -- portrait look like a thin, angled card when the editor moves it.
+    -- Normalize every face variant while preserving the screenpack's scale.
+    local function normalizePortraitTransforms(params, scaleX, scaleY)
+        if type(params) ~= "table" then
+            return
+        end
+        if type(params.scale) == "table" then
+            params.scale = {
+                (tonumber(params.scale[1]) or 1) * scaleX,
+                (tonumber(params.scale[2]) or 1) * scaleY,
+            }
+            params.xshear = 0
+            params.angle = 0
+            params.xangle = 0
+            params.yangle = 0
+            params.projection = "orthographic"
+            params.focallength = 2048
+        end
+        for _, value in pairs(params) do
+            if type(value) == "table" then
+                normalizePortraitTransforms(value, scaleX, scaleY)
+            end
+        end
+    end
+    if si.p1 ~= nil then
+        normalizePortraitTransforms(
+            si.p1.face,
+            layout.characterImage.scale[1],
+            layout.characterImage.scale[2]
+        )
+        local playerFaceScale = layout.elements and layout.elements.playerFace
+            and layout.elements.playerFace.scale or {1, 1}
+        normalizePortraitTransforms(si.p1.face2, playerFaceScale[1], playerFaceScale[2])
+    end
+
     local nameOffset = copy2(layout.characterName.offset)
     local namePosition = nil
     if layout.characterName.position ~= nil then
