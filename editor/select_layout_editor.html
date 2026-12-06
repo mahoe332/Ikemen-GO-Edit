@@ -46,7 +46,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <section><h2>Organização do universo</h2><div class="row">
 <label>Colunas<input id="cols" type="number" min="1" max="30"></label><label>Linhas<input id="rows" type="number" min="1" max="30"></label></div>
 <div class="row"><label>Espaço horizontal<input id="gapX" type="number" min="0" max="80"></label><label>Espaço vertical<input id="gapY" type="number" min="0" max="80"></label></div>
-<div class="actions"><button id="addSlot">+ Slot extra</button><button id="removeSlot" class="danger">Apagar slot selecionado</button></div>
+<div class="actions"><button id="addSlot">+ Slot extra</button><button id="clearCharacter" class="danger">Retirar personagem</button><button id="removeSlot" class="danger">Apagar slot selecionado</button></div>
 <p class="small">Slots extra são adicionados no fim da grelha. Aumenta colunas para acrescentar na horizontal ou linhas para acrescentar na vertical.</p></section>
 <section><h2>Slot selecionado</h2><div id="slotInfo" class="small">Nenhum slot selecionado.</div>
 <div class="row"><label>Posição atual<input id="slotIndex" type="number" min="1" readonly></label><label>Trocar com posição<input id="swapIndex" type="number" min="1"></label></div><div class="actions"><button id="swapSlot" class="primary">Trocar posições</button></div>
@@ -120,6 +120,7 @@ $("swapSlot").onclick=()=>{const u=universe(),from=u.slots.findIndex(s=>s.id===d
 $("addUniverse").onclick=()=>{const i=data.universes.length;data.universes.push({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j}))});data.selectedUniverse=i;data.selectedSlot=null;render()};
 $("deleteUniverse").onclick=()=>{if(data.universes.length<=1)return alert("É necessário manter pelo menos um universo.");data.universes.splice(data.selectedUniverse,1);data.selectedUniverse=Math.max(0,data.selectedUniverse-1);data.selectedSlot=null;render()};
 $("addSlot").onclick=()=>{const u=universe();u.slots.push({id:"u"+data.selectedUniverse+"s"+Date.now()});u.rows=Math.ceil(u.slots.length/u.cols);render()};
+$("clearCharacter").onclick=()=>{const s=universe().slots.find(s=>s.id===data.selectedSlot);if(!s)return alert("Seleciona primeiro um slot.");if(!s.character&&!s.folder&&!s.entry)return alert("Este slot já está vazio.");s.character="";s.folder="";s.entry="";selectedLibraryCharacter=null;render();$("status").textContent="Personagem retirado. O slot foi mantido vazio."};
 $("removeSlot").onclick=()=>{const u=universe(),i=u.slots.findIndex(s=>s.id===data.selectedSlot);if(i<0)return;if(!confirm("Apagar o slot selecionado?"))return;u.slots.splice(i,1);u.rows=Math.max(1,Math.ceil(u.slots.length/u.cols));data.selectedSlot=null;render()};
 $("up").onclick=()=>moveUniverse(-1);$("down").onclick=()=>moveUniverse(1);
 function moveUniverse(d){const i=data.selectedUniverse,j=i+d;if(j<0||j>=data.universes.length)return;[data.universes[i],data.universes[j]]=[data.universes[j],data.universes[i]];data.selectedUniverse=j;render()}
