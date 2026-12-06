@@ -22,13 +22,13 @@ local layout = {
         groupColumns = 9, -- 9 slots in each row
         groupRows = 5,    -- 5 rows in each group
         groupCount = 5, -- show five groups (25 rows) for scroll testing
-        groupGapY = 34,   -- extra room for each universe heading
+        groupGapY = 60,   -- larger separation for each universe heading
         visibleRows = 10, -- rows visible at once; additional rows are reached by scrolling
         gap = {3, 3},
         slotSize = nil,
     },
     slots = {
-        position = {12, 30},
+        position = {12, 50},
         size = nil,
         scale = {1, 1},
     },
@@ -192,23 +192,33 @@ end
 function layout.drawGroupLabels(motif)
     if not layout.enabled or state == nil or motif == nil then return end
     local title = motif.select_info and motif.select_info.title
-    if title == nil or title.TextSpriteData == nil or title.pos == nil then return end
+    if title == nil or title.TextSpriteData == nil then return end
     local sprite = title.TextSpriteData
-    local originalText = title.text or ""
-    local headingY
+    local baseX = title.pos and title.pos[1] or 0
+    local baseY = title.pos and title.pos[2] or 0
+    local titleText = title.text
+    local currentMode = gameMode and gameMode() or nil
+    local restoreText = type(titleText) == "table"
+        and (titleText[currentMode] or titleText.default or titleText.arcade)
+        or titleText
+
     for group = 0, layout.grid.groupCount - 1 do
         local firstRow = group * state.groupRows
         local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
             + math.floor(firstRow / state.groupRows) * state.groupGapY
-        headingY = motif.select_info.pos[2] + groupOffset - state.groupGapY - 20
+        local headingY = motif.select_info.pos[2] + groupOffset - 25
         local headingX = state.panel.x + 12
         textImgReset(sprite)
-        textImgAddPos(sprite, headingX - title.pos[1], headingY - title.pos[2])
+        textImgAddPos(sprite, headingX - baseX, headingY - baseY)
         textImgSetText(sprite, "Universo " .. tostring(group + 1))
         textImgDraw(sprite)
     end
-    textImgReset(sprite)
-    textImgSetText(sprite, originalText)
+
+    -- Restore the screenpack's normal mode title for the next frame.
+    if restoreText ~= nil then
+        textImgReset(sprite)
+        textImgSetText(sprite, restoreText)
+    end
 end
 
 function layout.getState()
