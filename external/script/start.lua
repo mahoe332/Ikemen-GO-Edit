@@ -735,6 +735,13 @@ function start.f_resetTempData(t, subname)
 	end
 end
 
+-- Remember the original scale of portrait animations so visual-editor scales
+-- multiply the screenpack scale instead of replacing it.
+start.t_animBaseScale = setmetatable({}, {__mode = 'k'})
+function start.f_getAnimBaseScale(anim)
+	return anim ~= nil and start.t_animBaseScale[anim] or nil
+end
+
 function start.f_animGet(ref, side, member, params, velParams, loop, srcAnim)
 	if not ref then return nil end
 	local velParams = velParams or params
@@ -763,6 +770,7 @@ function start.f_animGet(ref, side, member, params, velParams, loop, srcAnim)
 				animSetFriction(a, velParams.friction[1], velParams.friction[2])
 				animSetPos(a, 0, 0)
 				animSetScale(a, params.scale[1] * xscale, params.scale[2] * yscale)
+				start.t_animBaseScale[a] = {params.scale[1] * xscale, params.scale[2] * yscale}
 				animSetTrans(a, params.trans, params.alpha[1], params.alpha[2])
 				animSetFacing(a, params.facing)
 				animSetXShear(a, params.xshear)
@@ -889,9 +897,15 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 			local editorPosition = nil
 			if t == motif.select_info and side == 1 and idx == 1 then
 				editorPosition = selectLayout.getPortraitPosition(
-					subname == 'face2' and 'playerFace' or 'characterImage',
+					subname == 'face2' and 'characterSprite' or 'characterImage',
 					motif
 				)
+				selectLayout.applyPortraitTransform(data,
+					subname == 'face2' and 'characterSprite' or 'characterImage',
+					start.f_getAnimBaseScale(data))
+				selectLayout.applyPortraitTransform(data,
+					subname == 'face2' and 'characterSprite' or 'characterImage',
+					start.f_getAnimBaseScale(data))
 			end
 			main.f_animPosDraw(
 				data,
