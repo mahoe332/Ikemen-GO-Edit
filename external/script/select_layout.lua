@@ -62,6 +62,21 @@ local function copy2(v)
     return {v[1], v[2]}
 end
 
+-- The HTML editor stores positions as percentages. Hand-written Lua configs
+-- without editor metadata continue to use native screenpack localcoord values.
+local function positionToScreen(position, screenW, screenH)
+    if type(position) ~= "table" then
+        return nil
+    end
+    if layout.editor ~= nil and layout.editor.positionUnits ~= "localcoord" then
+        return {
+            screenW * position[1] / 100,
+            screenH * position[2] / 100,
+        }
+    end
+    return copy2(position)
+end
+
 local function scaleParams(params, sx, sy)
     if type(params) ~= "table" or type(params.scale) ~= "table" then
         return
@@ -130,9 +145,8 @@ function layout.apply(motif, totalCells)
 
     local nameOffset = copy2(layout.characterName.offset)
     if layout.characterName.position ~= nil then
-        -- HTML editor coordinates are percentages of the preview stage.
-        local targetX = screenW * layout.characterName.position[1] / 100
-        local targetY = screenH * layout.characterName.position[2] / 100
+        local target = positionToScreen(layout.characterName.position, screenW, screenH)
+        local targetX, targetY = target[1], target[2]
         for side = 1, 2 do
             local name = si["p" .. side] and si["p" .. side].name
             if name ~= nil and name.pos ~= nil then
@@ -243,10 +257,7 @@ function layout.getPortraitPosition(layer, motif)
     end
     local screenW = motif.info.localcoord[1]
     local screenH = motif.info.localcoord[2]
-    return {
-        screenW * position[1] / 100,
-        screenH * position[2] / 100,
-    }
+    return positionToScreen(position, screenW, screenH)
 end
 
 function layout.getState()
