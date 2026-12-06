@@ -129,7 +129,7 @@ local layout = {
             }
         }
     },
-    editor = {
+    -- Character roster exported by the visual editor. Paths are relative to chars/.\n    characters = {},\n    editor = {
         universes = {
             {
                 name = "Universo 1",
@@ -2121,6 +2121,71 @@ local function scaleParams(params, sx, sy)
         return
     end
     params.scale = {params.scale[1] * sx, params.scale[2] * sy}
+end
+
+-- Load the roster exported by the editor. The engine exposes addChar() to Lua,
+-- while main.f_addChar() keeps the screenpack's character metadata in sync.
+function layout.loadCharacters()
+    if type(layout.characters) ~= "table" or #layout.characters == 0 then
+        return false
+    end
+    if type(main) ~= "table" or type(main.f_addChar) ~= "function"
+        or type(main.f_findCharRef) ~= "function" then
+        print("[select_layout] Character roster could not be loaded: main character API unavailable.")
+        return false
+    end
+
+    local cols = math.max(1, tonumber(layout.grid.groupColumns) or 9)
+    local rows = math.max(1, tonumber(layout.grid.groupRows) or 5)
+    local groups = math.max(1, tonumber(layout.grid.groupCount) or 1)
+    local byPosition = {}
+
+    for _, item in ipairs(layout.characters) do
+        if type(item) == "table" and type(item.def) == "string" and item.def ~= "" then
+            local group = math.max(1, math.floor(tonumber(item.universe) or 1))
+            local slot = math.max(1, math.floor(tonumber(item.slot) or 1))
+            groups = math.max(groups, group)
+            local key = group .. ":" .. slot
+            if byPosition[key] == nil then
+                byPosition[key] = item.def:gsub("\\", "/")
+            end
+        end
+    end
+
+    local function getCharacterRow(def)
+        local ref = main.f_findCharRef(def)
+        if ref == nil then
+            main.f_addChar(def .. ", order = 1", true, true)
+            ref = main.f_findCharRef(def)
+        end
+        if ref == nil then
+            print("[select_layout] Could not load character DEF: " .. def)
+            return nil
+        end
+        return ref + 1
+    end
+
+    local newGrid = {}
+    for group = 1, groups do
+        for slot = 1, cols * rows do
+            local def = byPosition[group .. ":" .. slot]
+            local row
+            if def ~= nil then
+                row = getCharacterRow(def)
+            end
+            if row == nil then
+                main.f_addChar("dummyslot", false, true)
+                row = #main.t_selChars
+            end
+            newGrid[#newGrid + 1] = {chars = {row}, slot = 1}
+        end
+    end
+
+    -- Keep all previously loaded engine references intact, but expose only
+    -- the roster and slot order configured in this file to the select screen.
+    main.t_selGrid = newGrid
+    print("[select_layout] Loaded " .. tostring(#layout.characters) .. " configured character entries.")
+    return true
 end
 
 function layout.apply(motif, totalCells)
