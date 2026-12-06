@@ -2155,6 +2155,17 @@ function main.f_default()
 	hook.run("main.f_default")
 end
 
+-- Remap P1 only when a valid physical input controller was detected.
+-- getLastInputController() returns -1 when keyboard/mouse input was last used
+-- or no controller has generated input; remapInput does not accept that value.
+local function remapLastInputController()
+	local controller = getLastInputController()
+	if controller ~= nil and controller > 0 then
+		remapInput(1, controller)
+		remapInput(controller, 1)
+	end
+end
+
 -- Associative elements table storing functions controlling behaviour of each
 -- menu item (modes configuration). Can be appended via external module.
 main.t_itemname = {
@@ -2205,8 +2216,7 @@ main.t_itemname = {
 			main.teamarcade = true
 		end
 		main.f_setCredits()
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('arcade')
 		hook.run("main.t_itemname", t, item)
 		if start.challenger == 0 then
@@ -2227,8 +2237,7 @@ main.t_itemname = {
 		main.teamMenu[1].single = true
 		main.teamMenu[2].single = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.bonus)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('bonus')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2257,8 +2266,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.freebattle)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('freebattle')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2466,8 +2474,7 @@ main.t_itemname = {
 				break
 			end
 		end
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode(t[item].itemname)
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2511,8 +2518,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.survival)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('survival')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2634,8 +2640,7 @@ main.t_itemname = {
 		main.teamMenu[2].turns = true
 		main.f_setCredits()
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.timeattack)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('timeattack')
 		hook.run("main.t_itemname", t, item)
 		return start.f_selectMode
@@ -2663,8 +2668,7 @@ main.t_itemname = {
 		main.matchWins.single = {0, 0}
 		main.matchWins.tag = {0, 0}
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.training)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('training')
 		setHomeTeam(1)
 		hook.run("main.t_itemname", t, item)
@@ -2748,8 +2752,7 @@ main.t_itemname = {
 		main.teamMenu[2].tag = true
 		main.teamMenu[2].turns = true
 		textImgSetText(motif.select_info.title.TextSpriteData, motif.select_info.title.text.watch)
-		remapInput(1, getLastInputController())
-		remapInput(getLastInputController(), 1)
+		remapLastInputController()
 		setGameMode('watch')
 		setHomeTeam(1)
 		hook.run("main.t_itemname", t, item)
@@ -2928,9 +2931,9 @@ function main.f_createMenu(tbl, bool_bgreset, bool_main, bool_f1, bool_del)
 					introWaitCycles = 0
 				end
 				local cancelInputTime = getInputTime(-1, motif[main.group].menu.cancel.key)
-				if esc() or cancelInputTime > 0 then
+				if main.mouseCancel or esc() or cancelInputTime > 0 then
 					-- Only a fresh press (or Esc) backs out or moves to Exit.
-					local fresh = esc() or cancelInputTime == 1
+					local fresh = main.mouseCancel or esc() or cancelInputTime == 1
 					if fresh then
 						if not bool_main then
 							sndPlay(motif.Snd, motif[main.group].cancel.snd[1], motif[main.group].cancel.snd[2])
@@ -2988,7 +2991,7 @@ function main.f_createMenu(tbl, bool_bgreset, bool_main, bool_f1, bool_del)
 					tbl.items = main.f_editIP(item, t)
 				elseif main.f_hiscoreDisplay(t[item].itemname) then
 					demoFrameCounter = 0
-				elseif getInput(-1, motif[main.group].menu.done.key) then
+				elseif main.mouseConfirm or getInput(-1, motif[main.group].menu.done.key) then
 					demoFrameCounter = 0
 					local f = t[item].itemname
 					if f == 'back' then
@@ -3851,7 +3854,10 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		sec.menuTweenData = {
 			currentPos = 0,
 			targetPos = 0,
-			slideOffset = 0
+			slideOffset = 0,
+			mouseX = nil,
+			mouseY = nil,
+			hoverLocked = false
 		}
 	end
 	local item_before = item
@@ -3870,6 +3876,66 @@ function main.f_menuCommonCalc(t, item, cursorPosY, moveTxt, sec, cursorParams, 
 		end
 	end
 	-- movement: forcedDir: 1 = next (down), -1 = previous (up), 0/nil = no forced move
+	-- Mouse hover uses the actual box-cursor rectangle and the visible row
+	-- slot. This matches the geometry rendered by f_menuCommonDraw, including
+	-- horizontal spacing and menus that have been scrolled.
+	local nx, ny, inside, mouseLeft, mouseRight, mouseWheel, mouseClick, mouseRClick = getMouse()
+	local mouseX, mouseY = nx * motif.info.localcoord[1], ny * motif.info.localcoord[2]
+	local mouseMoved = sec.menuTweenData.mouseX ~= nil
+		and (math.abs(nx - sec.menuTweenData.mouseX) > 0.0001
+			or math.abs(ny - sec.menuTweenData.mouseY) > 0.0001)
+	-- A wheel action temporarily owns menu selection. Hover resumes only
+	-- after actual pointer movement, not merely on the next frame.
+	if mouseWheel ~= 0 then
+		sec.menuTweenData.hoverLocked = true
+	end
+	if mouseMoved then
+		sec.menuTweenData.hoverLocked = false
+	end
+	sec.menuTweenData.mouseX = nx
+	sec.menuTweenData.mouseY = ny
+	main.mouseConfirm = false
+	main.mouseCancel = mouseRClick
+	local coords = m.boxcursor and m.boxcursor.coords or {0, 0, 0, 0}
+	local boxWidth = (coords[3] or 0) - (coords[1] or 0) + 1
+	local boxHeight = (coords[4] or 0) - (coords[2] or 0) + 1
+	local firstVisible = math.max(1, item - cursorPosY + 1)
+	local lastVisible = math.min(#t, firstVisible + visible - 1)
+	if inside and not sec.menuTweenData.hoverLocked then
+		for i = firstVisible, lastVisible do
+			if not t[i].itemname:match("^spacer%d*$") then
+				local rowOffset = i - firstVisible
+				local left = m.pos[1] + (coords[1] or 0) + rowOffset * m.item.spacing[1]
+				local top = m.pos[2] + (coords[2] or 0) + rowOffset * m.item.spacing[2]
+				local width = boxWidth
+				local height = boxHeight
+				-- Some screenpacks hide the box cursor but leave its rectangle
+				-- empty. Use a generous row hitbox in that case.
+				if width < 8 then
+					left = m.pos[1] - 64 + rowOffset * m.item.spacing[1]
+					width = 384
+				end
+				if height < 8 then
+					top = m.pos[2] + rowOffset * m.item.spacing[2] - moveTxt
+					height = math.max(20, math.abs(m.item.spacing[2]))
+					top = top - height * 0.5
+				end
+				if mouseX >= left and mouseX <= left + width
+					and mouseY >= top and mouseY <= top + height then
+					local newCursorPosY = math.min(visible, math.max(1, i - firstVisible + 1))
+					if item ~= i then
+						item = i
+						cursorPosY = newCursorPosY
+					end
+					main.mouseConfirm = mouseClick
+					break
+				end
+			end
+		end
+	end
+	if mouseWheel ~= 0 then
+		forcedDir = mouseWheel > 0 and -1 or 1
+	end
 	local moveDir = 0
 	if forcedDir ~= nil then
 		moveDir = forcedDir

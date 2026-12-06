@@ -20,6 +20,14 @@ type ControllerState struct {
 type Input struct {
 	controllers     [MaxPlayerNo]*sdl.GameController
 	controllerstate [MaxPlayerNo]*ControllerState
+
+	// Mouse state is sampled once per SDL event-poll cycle.
+	mouseX, mouseY int32
+	mouseWindowX, mouseWindowY int32
+	mousePositionValid bool
+	mouseLeftDown, mouseRightDown bool
+	mouseLeftPressed, mouseRightPressed bool
+	mouseWheelY int32
 }
 
 type Key = sdl.Keycode

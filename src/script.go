@@ -3169,6 +3169,36 @@ func systemScriptInit(l *lua.LState) {
 		l.Push(lua.LString(data))
 		return 1
 	})
+	// getMouse() -> nx, ny, inside, left, right, wheel, clicked, rclicked
+	// Pointer coordinates are normalized to the active viewport. Click and
+	// wheel events are consumed once per Lua read.
+	luaRegister(l, "getMouse", func(l *lua.LState) int {
+		nx, ny, inside, left, right := mouseGet()
+		l.Push(lua.LNumber(nx))
+		l.Push(lua.LNumber(ny))
+		l.Push(lua.LBool(inside))
+		l.Push(lua.LBool(left))
+		l.Push(lua.LBool(right))
+		l.Push(lua.LNumber(mouseState.wheel))
+		l.Push(lua.LBool(mouseState.clicked))
+		l.Push(lua.LBool(mouseState.rclick))
+		mouseState.wheel, mouseState.clicked, mouseState.rclick = 0, false, false
+		return 8
+	})
+	// Mouse API for menu and character-select scripts.
+	luaRegister(l, "getMouseState", func(l *lua.LState) int {
+		// pollEvents already converts SDL window coordinates into the
+		// active logical game viewport, including DPI and aspect-ratio offsets.
+		x, y := float64(input.mouseX), float64(input.mouseY)
+		l.Push(lua.LNumber(x))
+		l.Push(lua.LNumber(y))
+		l.Push(lua.LBool(input.mouseLeftPressed))
+		l.Push(lua.LBool(input.mouseRightPressed))
+		l.Push(lua.LNumber(input.mouseWheelY))
+		l.Push(lua.LBool(input.mouseLeftDown))
+		l.Push(lua.LBool(input.mouseRightDown))
+		return 7
+	})
 	luaRegister(l, "getInput", func(l *lua.LState) int {
 		var players []int
 		// Collect player numbers (1-based) from arg #1
