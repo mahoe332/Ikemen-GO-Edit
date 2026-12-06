@@ -153,6 +153,8 @@ function layout.apply(motif, totalCells)
         visibleRows = visibleRows,
         basePosY = panelY + padY,
         scrollRows = 0,
+        targetPosY = panelY + padY,
+        currentPosY = panelY + padY,
     }
 
     -- A real translucent panel, independent from the screenpack background.
@@ -208,8 +210,26 @@ function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
-    motif.select_info.pos[2] = state.basePosY - rowPosition(state.scrollRows)
+    state.targetPosY = state.basePosY - rowPosition(state.scrollRows)
     return state.scrollRows
+end
+
+-- Smoothly animate the viewport toward the requested row. The logical scroll
+-- position changes immediately; only the rendered grid position is eased.
+function layout.updateScroll(motif)
+    if not layout.enabled or state == nil or motif == nil then return false end
+    local current = state.currentPosY or state.targetPosY
+    local target = state.targetPosY or current
+    local difference = target - current
+    if math.abs(difference) < 0.15 then
+        if current == target then return false end
+        current = target
+    else
+        current = current + difference * 0.24
+    end
+    state.currentPosY = current
+    motif.select_info.pos[2] = current
+    return true
 end
 
 function layout.ensureCursorVisible(motif, row)
