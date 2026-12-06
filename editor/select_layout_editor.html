@@ -180,8 +180,8 @@ function exportLua(){
  cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
  cfg.characters=[];
  data.universes.forEach((u,ui)=>u.slots.forEach((slot,si)=>{
-  const def=String(slot.entry||slot.folder||"").replace(/^\/+|\/+$/g,"");
-  if(def)cfg.characters.push({def,universe:ui+1,slot:si+1,name:slot.character||def.split("/").pop().replace(/\.def$/i,"")});
+  const folder=String(slot.folder||slot.entry||"").replace(/^\/+|\/+$/g,"").replace(/\/[^/]+\.def$/i,"");
+  if(folder)cfg.characters.push({def:folder,universe:ui+1,slot:si+1,name:slot.character||folder.split("/").pop()});
  }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
@@ -202,7 +202,7 @@ function renderLibrary(){
  importedCharacters.forEach(item=>{const el=document.createElement("div");el.className="char-item"+(selectedLibraryCharacter?.entry===item.entry?" active":"");el.draggable=true;el.innerHTML="<strong>"+escapeHtml(item.character)+"</strong><small>"+escapeHtml(item.entry)+"</small>";el.onclick=()=>{selectedLibraryCharacter=item;renderLibrary();$("status").textContent="Selecionado: "+item.character+". Clica num slot para o colocar."};el.ondragstart=e=>{e.dataTransfer.setData("application/json",JSON.stringify(item));e.dataTransfer.effectAllowed="copy"};list.append(el)});
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function placeCharacter(slot,item){slot.character=item.character;slot.folder=item.entry;slot.entry=item.entry;data.selectedSlot=slot.id;selectedLibraryCharacter=null;render();$("status").textContent=item.character+" colocado no slot "+(universe().slots.indexOf(slot)+1)+"."}
+function placeCharacter(slot,item){slot.character=item.character;slot.folder=item.folder||item.entry;slot.entry=item.folder||item.entry;data.selectedSlot=slot.id;selectedLibraryCharacter=null;render();$("status").textContent=item.character+" colocado no slot "+(universe().slots.indexOf(slot)+1)+"."}
 function importChars(files){
  const folders=new Map();
  for(const file of files){
@@ -244,7 +244,7 @@ function importChars(files){
 }
 $("clearLibrary").onclick=()=>{importedCharacters=[];selectedLibraryCharacter=null;renderLibrary();$("status").textContent="Biblioteca limpa."};
 $("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};
-$("exportSelectDef").onclick=()=>{const chars=universe().slots.filter(s=>s.entry||s.folder).map(s=>(s.entry||s.folder)+", order = 1");if(!chars.length)return alert("Este universo ainda não tem personagens importados.");const blob=new Blob(["; Entradas geradas a partir dos ficheiros .def\n"+chars.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="select_def_personagens.txt";a.click();URL.revokeObjectURL(url);$("status").textContent="Entradas exportadas. Copia-as para a secção [Characters] do select.def."};
+$("exportSelectDef").onclick=()=>{const chars=universe().slots.filter(s=>s.entry||s.folder).map(s=>(s.folder||s.entry||"").replace(/\/[^/]+\.def$/i,"")+", order = 1");if(!chars.length)return alert("Este universo ainda não tem personagens importados.");const blob=new Blob(["; Entradas geradas a partir dos ficheiros .def\n"+chars.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="select_def_personagens.txt";a.click();URL.revokeObjectURL(url);$("status").textContent="Entradas exportadas. Copia-as para a secção [Characters] do select.def."};
 $("importLua").onclick=()=>$("luaFile").click();
 $("luaFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseLuaConfig(await file.text());fromLua(parsed);$("status").textContent="select_layout.lua importado. Configuração carregada."}catch(err){alert("Não foi possível importar o Lua: "+err.message)}e.target.value=""};
 $("export").onclick=()=>{try{exportLua()}catch(err){alert(err.message)}};
