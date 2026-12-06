@@ -8,51 +8,2083 @@ local layout = {
         anchor = "left",
         x = 0,
         y = 0,
-        widthRatio = 1 / 3,
+        widthRatio = 0.3333333333333333,
         heightRatio = 1,
         clip = true,
         background = {
             enabled = true,
-            color = {12, 16, 25},
-            alpha = {205, 50},
-            layer = 0,
-        },
+            color = {
+                12,
+                16,
+                25
+            },
+            alpha = {
+                205,
+                50
+            },
+            layer = 0
+        }
     },
     grid = {
-        groupColumns = 9, -- 9 slots in each row
-        groupRows = 5,    -- 5 rows in each group
-        groupCount = 5, -- show five groups (25 rows) for scroll testing
-        groupGapY = 40,  -- moderate separation between five-row universes
-        visibleRows = 10, -- rows visible at once; additional rows are reached by scrolling
-        gap = {3, 3},
-        slotSize = nil,
+        groupColumns = 9,
+        groupRows = 5,
+        groupCount = 6,
+        groupGapY = 52,
+        visibleRows = 10,
+        gap = {
+            3,
+            3
+        },
+        slotSize = nil
     },
     slots = {
-        position = {12, 50},
+        position = {
+            50,
+            50
+        },
         size = nil,
-        scale = {1, 1},
+        scale = {
+            1,
+            1
+        }
     },
     characterImage = {
-        position = nil, -- nil = preserve the screenpack's portrait offset
-        scale = {1, 1},
+        position = {
+            39.02479338842975,
+            30.375606375606374
+        },
+        scale = {
+            1,
+            1
+        }
     },
     characterName = {
-        position = nil,
-        offset = {0, 0},
+        position = {
+            38.52892561983471,
+            15.475398475398475
+        },
+        offset = {
+            0,
+            0
+        }
     },
     cursor = {
-        positionOffset = {0, 0},
-        scale = {1, 1},
+        positionOffset = {
+            0,
+            0
+        },
+        scale = {
+            1,
+            1
+        }
     },
     elements = {
-        playerFace = {position = nil, scale = {1, 1}},
-        randomSlot = {position = nil, scale = {1, 1}},
-        slotIndicator = {position = nil, scale = {1, 1}},
-        title = {position = nil, scale = {1, 1}},
-        stagePortrait = {position = nil, scale = {1, 1}},
-        timer = {position = nil, scale = {1, 1}},
-        teamMenu = {position = nil, scale = {1, 1}},
+        playerFace = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        randomSlot = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        slotIndicator = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        title = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        stagePortrait = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        timer = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        },
+        teamMenu = {
+            position = nil,
+            scale = {
+                1,
+                1
+            }
+        }
     },
+    editor = {
+        universes = {
+            {
+                name = "Universo 1",
+                cols = 9,
+                rows = 5,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u0s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u0s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            },
+            {
+                name = "Universo 2",
+                cols = 9,
+                rows = 5,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u1s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u1s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            },
+            {
+                name = "Universo 3",
+                cols = 9,
+                rows = 5,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u2s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u2s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            },
+            {
+                name = "Universo 4",
+                cols = 9,
+                rows = 5,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u3s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u3s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            },
+            {
+                name = "Universo 5",
+                cols = 9,
+                rows = 5,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u4s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u4s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            },
+            {
+                name = "Universo 6",
+                cols = 9,
+                rows = 6,
+                gap = 52,
+                slots = {
+                    {
+                        id = "u5s0",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s1",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s2",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s3",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s4",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s5",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s6",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s7",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s8",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s9",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s10",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s11",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s12",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s13",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s14",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s15",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s16",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s17",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s18",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s19",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s20",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s21",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s22",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s23",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s24",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s25",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s26",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s27",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s28",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s29",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s30",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s31",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s32",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s33",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s34",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s35",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s36",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s37",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s38",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s39",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s40",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s41",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s42",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s43",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s44",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    },
+                    {
+                        id = "u5s1796518977602",
+                        x = nil,
+                        y = nil,
+                        w = nil,
+                        h = nil
+                    }
+                }
+            }
+        },
+        selectedUniverse = 5,
+        grid = {
+            slotWidth = 38,
+            slotHeight = 38,
+            slotSizeExplicit = false
+        },
+        positionUnits = "percent"
+    }
 }
 
 local state = nil
