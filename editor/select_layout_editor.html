@@ -178,8 +178,8 @@ function exportLua(){
  cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
  cfg.characters=[];
  data.universes.forEach((u,ui)=>u.slots.forEach((slot,si)=>{
-  const def=String(slot.entry||slot.folder||"").replace(/^\\/+|\\/+$/g,"");
-  if(def)cfg.characters.push({def,universe:ui+1,slot:si+1,name:slot.character||def.split("/").pop().replace(/\\.def$/i,"")});
+  const def=String(slot.entry||slot.folder||"").replace(/^\/+|\/+$/g,"");
+  if(def)cfg.characters.push({def,universe:ui+1,slot:si+1,name:slot.character||def.split("/").pop().replace(/\.def$/i,"")});
  }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
