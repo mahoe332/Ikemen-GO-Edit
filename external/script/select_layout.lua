@@ -32,7 +32,7 @@ local layout = {
         clip = true,
         -- Configura o fundo retangular do painel, independente do fundo do screenpack.
         background = {
-            -- Ativa/desativa todo este layout personalizado: true = ativo; false = usa o comportamento normal.
+            -- Ativa ou desativa apenas o retângulo de fundo deste painel.
             enabled = true,
             -- Cor RGB do fundo do painel, com três valores de 0 a 255: vermelho, verde e azul.
             color = {
@@ -54,7 +54,6 @@ local layout = {
     -- groupCount = universos; groupGapY = espaço vertical entre universos.
     -- visibleRows = linhas visíveis antes do scroll; gap = espaço entre slots.
     -- slotSize = tamanho fixo opcional; nil calcula automaticamente.
-    -- Dimensões de pré-visualização da grelha dentro do editor visual.
     grid = {
         -- Número de colunas de slots em cada universo/grupo.
         groupColumns = 9,
@@ -232,19 +231,19 @@ local layout = {
             {
                 -- Nome mostrado no editor para identificar este universo ou elemento.
                 name = "Universo 1",
-                -- Número de colunas deste universo na pré-visualização do editor.
+                -- Quantidade de colunas deste universo na área de pré-visualização do editor.
                 cols = 9,
-                -- Número de linhas deste universo na pré-visualização do editor.
+                -- Quantidade de linhas deste universo na área de pré-visualização do editor.
                 rows = 5,
-                -- Espaço entre slots: primeiro valor = distância horizontal X; segundo = distância vertical Y.
+                -- Distância vertical entre este universo e o seguinte na pré-visualização.
                 gap = 52,
                 slots = {
                     {
                         -- Identificador único do slot no editor; não altera o nome nem o caminho do personagem.
                         id = "u0s0",
-                        -- Posição horizontal X em coordenadas do ecrã; aumenta para a direita.
+                        -- Posição horizontal personalizada deste slot na pré-visualização; nil usa a posição automática.
                         x = nil,
-                        -- Posição vertical Y em coordenadas do ecrã; aumenta para baixo.
+                        -- Posição vertical personalizada deste slot na pré-visualização; nil usa a posição automática.
                         y = nil,
                         -- Largura individual do slot na pré-visualização; nil usa o tamanho calculado.
                         w = nil,
@@ -3556,7 +3555,7 @@ local layout = {
         },
         -- Número do universo inicialmente selecionado/aberto no editor visual.
         selectedUniverse = 5,
-        -- Dimensões de pré-visualização da grelha dentro do editor visual.
+        -- Opções de tamanho da grelha mostrada na pré-visualização do editor (não altera a grelha do motor).
         grid = {
             -- Largura de cada slot apenas na pré-visualização do editor.
             slotWidth = 38,
