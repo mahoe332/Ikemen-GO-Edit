@@ -38,8 +38,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </head>
 <body>
 <header><h1>Ikemen GO — Editor de seleção</h1><div class="actions">
-<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Ler pasta chars</button><button id="exportSelectDef">Exportar select.def (opcional)</button><button class="primary" id="export">Exportar configuração</button>
-<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden></div></header>
+<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Ler pasta chars</button><button id="importSelectDef">Importar select.def</button><button id="exportSelectDef">Exportar select.def (opcional)</button><button class="primary" id="export">Exportar configuração</button>
+<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden><input id="selectDefFile" type="file" accept=".def,text/plain" hidden></div></header>
 <main>
 <aside>
 <section><h2>Universos</h2><div id="universes"></div><div class="actions" style="margin-top:9px"><button id="addUniverse" class="primary">+ Universo</button><button id="deleteUniverse" class="danger">Apagar universo</button></div><p class="small">Seleciona um universo para editar. Usa as setas para mudar a ordem.</p></section>
@@ -197,6 +197,48 @@ function exportLua(){
  $("status").textContent="select_layout.lua exportado com "+(cfg.characters.length)+" personagem(ns). Substitui o ficheiro em external/script; não precisas de editar select.def.";
 }
 
+function parseSelectDefCharacters(source){
+ const lines=String(source||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/);
+ let inCharacters=false,inSlotBlock=false;
+ const found=[];
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line||line.startsWith(";"))continue;
+  const section=line.match(/^\\[([^\\]]+)\\]/);
+  if(section){if(inCharacters)break;inCharacters=section[1].trim().toLowerCase()==="characters";continue}
+  if(!inCharacters)continue;
+  if(/^slot\\s*\\{/i.test(line)){inSlotBlock=true;continue}
+  if(inSlotBlock){if(line==="}")inSlotBlock=false;continue}
+  if(line==="{"||line==="}")continue;
+  const name=line.split(",")[0].trim();
+  if(!name||/^randomselect$/i.test(name)||/^slot$/i.test(name))continue;
+  if(/^(?:exclude|order|map|music|stage)\\s*=/i.test(name))continue;
+  found.push(name.replace(/\\\\/g,"/").replace(/^\\/+|\\/+$/g,""));
+ }
+ return found;
+}
+function importSelectDefText(source){
+ const names=parseSelectDefCharacters(source);
+ if(!names.length)throw new Error("Não encontrei personagens na secção [Characters] do select.def.");
+ const unique=Array.from(new Map(names.map(name=>[name.toLowerCase(),name])).values());
+ importedCharacters=unique.map(name=>{
+  const normalized=name.replace(/\\\\/g,"/");
+  const display=normalized.split("/").pop().replace(/\\.def$/i,"");
+  return {character:display,folder:normalized.replace(/\\/[^/]+\\.def$/i,""),entry:normalized};
+ });
+ const allSlots=data.universes.flatMap((u,ui)=>u.slots.map((slot,si)=>({u,ui,slot,si})));
+ if(!allSlots.length)throw new Error("A grelha não tem slots para preencher.");
+ allSlots.forEach((item,index)=>{
+  const name=names[index%names.length];
+  const normalized=name.replace(/\\\\/g,"/");
+  item.slot.character=normalized.split("/").pop().replace(/\\.def$/i,"");
+  item.slot.folder=normalized.replace(/\\/[^/]+\\.def$/i,"");
+  item.slot.entry=normalized;
+ });
+ selectedLibraryCharacter=null;
+ render();renderLibrary();
+ $("status").textContent="select.def importado: "+names.length+" entradas. "+allSlots.length+" slots preenchidos automaticamente; podes substituir cada um pela biblioteca à direita.";
+}
 function renderLibrary(){
  const list=$("charList");list.innerHTML="";$("libraryCount").textContent=importedCharacters.length+" personagem(ns) encontrados";
  if(!importedCharacters.length){list.innerHTML='<div class="library-empty">Nenhum personagem carregado.</div>';return}
@@ -244,7 +286,7 @@ function importChars(files){
  $("status").textContent=importedCharacters.length+" personagem(ns) encontrados"+(ambiguous?" — "+ambiguous+" ficheiro(s) auxiliar(es) ignorado(s)": "")+". Estão na biblioteca à direita; nenhum foi adicionado à grelha.";
 }
 $("clearLibrary").onclick=()=>{importedCharacters=[];selectedLibraryCharacter=null;renderLibrary();$("status").textContent="Biblioteca limpa."};
-$("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};
+$("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};$("importSelectDef").onclick=()=>$("selectDefFile").click();$("selectDefFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{importSelectDefText(await file.text())}catch(err){alert("Não foi possível importar o select.def: "+err.message)}e.target.value="";};
 $("exportSelectDef").onclick=()=>{const chars=universe().slots.filter(s=>s.entry||s.folder).map(s=>(s.folder||s.entry||"").replace(/\/[^/]+\.def$/i,"")+", order = 1");if(!chars.length)return alert("Este universo ainda não tem personagens importados.");const blob=new Blob(["; Entradas geradas a partir dos ficheiros .def\n"+chars.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="select_def_personagens.txt";a.click();URL.revokeObjectURL(url);$("status").textContent="Entradas exportadas. Copia-as para a secção [Characters] do select.def."};
 $("importLua").onclick=()=>$("luaFile").click();
 $("luaFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseLuaConfig(await file.text());fromLua(parsed);$("status").textContent="select_layout.lua importado. Configuração carregada."}catch(err){alert("Não foi possível importar o Lua: "+err.message)}e.target.value=""};
