@@ -203,7 +203,7 @@ function renderLibrary(){
  importedCharacters.forEach(item=>{const el=document.createElement("div");el.className="char-item"+(selectedLibraryCharacter?.entry===item.entry?" active":"");el.draggable=true;el.innerHTML="<strong>"+escapeHtml(item.character)+"</strong><small>"+escapeHtml(item.entry)+"</small>";el.onclick=()=>{selectedLibraryCharacter=item;renderLibrary();$("status").textContent="Selecionado: "+item.character+". Clica num slot para o colocar."};el.ondragstart=e=>{e.dataTransfer.setData("application/json",JSON.stringify(item));e.dataTransfer.effectAllowed="copy"};list.append(el)});
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function placeCharacter(slot,item){slot.character=item.character;slot.folder=item.folder||String(item.entry||"").replace(/\\/g,"/").replace(/\\/[^/]+\\.def$/i,"");slot.entry=String(item.entry||item.folder||"").replace(/\\/g,"/");data.selectedSlot=slot.id;selectedLibraryCharacter=null;render();$("status").textContent=item.character+" colocado no slot "+(universe().slots.indexOf(slot)+1)+"."}
+function placeCharacter(slot,item){slot.character=item.character;const entry=String(item.entry||item.folder||"").replace(/\\/g,"/");slot.folder=item.folder||entry.replace(/\/[^/]+\.def$/i,"");slot.entry=entry;data.selectedSlot=slot.id;selectedLibraryCharacter=null;render();$("status").textContent=item.character+" colocado no slot "+(universe().slots.indexOf(slot)+1)+"."}
 function importChars(files){
  const folders=new Map();
  for(const file of files){
