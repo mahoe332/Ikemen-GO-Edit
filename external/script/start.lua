@@ -2667,6 +2667,10 @@ function start.f_updateDrawList()
 							}
 						end
 					end
+					-- Slot portrait adjustment is independent from the grid geometry.
+					if not loadingPortrait then
+						selectLayout.applySlotPortraitTransform(item, motif)
+					end
 					table.insert(drawList, item)
 					local grid = main.t_selGrid[cellIndex]
 					local hasMultipleChars = grid ~= nil and #grid.chars > 1
