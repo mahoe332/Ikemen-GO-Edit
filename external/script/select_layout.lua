@@ -2177,21 +2177,24 @@ function layout.apply(motif, totalCells)
     }
 
     local clip = {panelX, panelY, panelX + panelW, panelY + panelH}
-    si.portrait.window = clip
+    -- Character portraits may be positioned anywhere on the screen by the editor.
+    -- Do not clip them to the left-hand slot panel.
+    local portraitWindow = {0, 0, screenW, screenH}
+    si.portrait.window = portraitWindow
     if si.portrait.loading ~= nil then
-        si.portrait.loading.window = clip
+        si.portrait.loading.window = portraitWindow
     end
 
     local nameOffset = copy2(layout.characterName.offset)
+    local namePosition = nil
     if layout.characterName.position ~= nil then
-        local target = positionToScreen(layout.characterName.position, screenW, screenH)
-        if target ~= nil then
-            local targetX, targetY = target[1], target[2]
+        namePosition = positionToScreen(layout.characterName.position, screenW, screenH)
+        if namePosition ~= nil then
             for side = 1, 2 do
                 local name = si["p" .. side] and si["p" .. side].name
-                if name ~= nil and name.pos ~= nil then
-                    nameOffset[1] = targetX - name.pos[1]
-                    nameOffset[2] = targetY - name.pos[2]
+                if name ~= nil and type(name.pos) == "table" then
+                    nameOffset[1] = namePosition[1] - name.pos[1]
+                    nameOffset[2] = namePosition[2] - name.pos[2]
                     break
                 end
             end
@@ -2204,6 +2207,7 @@ function layout.apply(motif, totalCells)
         screenH = screenH,
         clip = clip,
         nameOffset = nameOffset,
+        namePosition = namePosition,
         cursorOffset = copy2(layout.cursor.positionOffset),
         cursorScale = {sx * layout.cursor.scale[1], sy * layout.cursor.scale[2]},
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
