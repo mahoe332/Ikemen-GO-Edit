@@ -145,6 +145,7 @@ function fromLua(parsed){
  const ci=c.characterImage||{},cn=c.characterName||{};
  if(Array.isArray(ci.position)){data.elements.portrait.x=ci.position[1];data.elements.portrait.y=ci.position[2]}
  if(Array.isArray(cn.position)){data.elements.name.x=cn.position[1];data.elements.name.y=cn.position[2]}
+ if(c.editor&&Array.isArray(c.editor.universes)&&c.editor.universes.length){data.universes=c.editor.universes;data.selectedUniverse=Math.max(0,Math.min(data.universes.length-1,c.editor.selectedUniverse||0));if(c.editor.grid){data.grid.slotW=c.editor.grid.slotWidth??data.grid.slotW;data.grid.slotH=c.editor.grid.slotHeight??data.grid.slotH;data.grid.slotSizeExplicit=!!c.editor.grid.slotSizeExplicit}}
  importedLuaSource=parsed.source;importedLuaConfig=parsed.config;render();
 }
 function luaSerialize(v,indent=0){
