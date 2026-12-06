@@ -22,7 +22,7 @@ local layout = {
         groupColumns = 9, -- 9 slots in each row
         groupRows = 5,    -- 5 rows in each group
         groupCount = 5, -- show five groups (25 rows) for scroll testing
-        groupGapY = 110,  -- wide separation so each universe heading has clear space
+        groupGapY = 220,  -- larger visible separation between five-row universes
         visibleRows = 10, -- rows visible at once; additional rows are reached by scrolling
         gap = {3, 3},
         slotSize = nil,
@@ -194,15 +194,14 @@ function layout.drawGroupLabels(motif)
         return
     end
 
-    -- Use the player-name sprite: unlike the screenpack's main title, this
-    -- sprite has a configured position and is reset again before names draw.
+    -- The player-name sprite supplies the screenpack's configured font.
+    -- Set its position explicitly: name.pos is not present in every motif.
     local name = motif.select_info.p1 and motif.select_info.p1.name
-    if name == nil or name.TextSpriteData == nil or name.pos == nil then
+    if name == nil or name.TextSpriteData == nil then
         return
     end
 
     local sprite = name.TextSpriteData
-    local baseX, baseY = name.pos[1], name.pos[2]
     local headingX = state.panel.x + 12
 
     for group = 0, layout.grid.groupCount - 1 do
@@ -211,11 +210,16 @@ function layout.drawGroupLabels(motif)
             + math.floor(firstRow / state.groupRows) * state.groupGapY
         local headingY = motif.select_info.pos[2] + groupOffset - 28
 
-        textImgReset(sprite)
-        textImgAddPos(sprite, headingX - baseX, headingY - baseY)
+        -- Reset only mutable text/position, then set an absolute position.
+        textImgReset(sprite, {"pos", "text"})
+        textImgSetPos(sprite, headingX, headingY)
         textImgSetText(sprite, "Universo " .. tostring(group + 1))
         textImgDraw(sprite)
     end
+
+    -- The normal character-name drawing resets this sprite later in the frame.
+    -- Restore it here as well, so no heading state leaks into other draw calls.
+    textImgReset(sprite, {"pos", "text"})
 end
 
 function layout.getState()
