@@ -75,10 +75,10 @@ panel.style.width=data.grid.width+"%";
 let yOffset=0;
 data.universes.forEach((u,ui)=>{
 const group=document.createElement("div");
-group.style.position="absolute";group.style.left="0";group.style.top=(data.grid.y+yOffset)+"px";
+group.style.position="relative";group.style.marginTop=(ui===0?data.grid.y:0)+"px";group.style.marginBottom=u.gap+"px";group.style.left="0";
 const head=document.createElement("div");head.className="heading";head.textContent=u.name;
-head.style.left=data.grid.x+"px";head.style.top="-18px";head.dataset.element="heading";group.append(head);
-const grid=document.createElement("div");grid.style.position="absolute";grid.style.left=data.grid.x+"px";grid.style.top="0";
+head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";group.append(head);
+const grid=document.createElement("div");grid.style.position="relative";grid.style.left=data.grid.x+"px";grid.style.top="0";
 grid.style.display="grid";grid.style.gridTemplateColumns="repeat("+u.cols+","+data.grid.slotW+"px)";
 grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";
 u.slots.forEach((s,si)=>{
@@ -103,7 +103,7 @@ $("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}}
 function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
 bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
 bindNum("rows",v=>{universe().rows=Math.max(1,v);const n=universe().cols*universe().rows;while(universe().slots.length<n)universe().slots.push({id:"u"+data.selectedUniverse+"s"+crypto.randomUUID().slice(0,8)});while(universe().slots.length>n)universe().slots.pop()});
-bindNum("gapX",v=>data.grid.gapX=Math.max(0,v));bindNum("gapY",v=>data.grid.gapY=Math.max(0,v));bindNum("slotWidth",v=>data.grid.slotW=Math.max(4,v));bindNum("slotHeight",v=>data.grid.slotH=Math.max(4,v));bindNum("gridX",v=>data.grid.x=v);bindNum("gridY",v=>data.grid.y=v);bindNum("universeGap",v=>universe().gap=Math.max(0,v));
+bindNum("gapX",v=>data.grid.gapX=Math.max(0,v));bindNum("gapY",v=>data.grid.gapY=Math.max(0,v));bindNum("slotWidth",v=>data.grid.slotW=Math.max(4,v));bindNum("slotHeight",v=>data.grid.slotH=Math.max(4,v));bindNum("gridX",v=>data.grid.x=v);bindNum("gridY",v=>data.grid.y=v);bindNum("universeGap",v=>{universe().gap=Math.max(0,v);data.grid.groupGap=universe().gap});
 $("universeName").addEventListener("change",e=>{universe().name=e.target.value;renderStage()});
 for(const [id,key] of [["slotW","w"],["slotH","h"]])$(id).addEventListener("change",e=>{const s=universe().slots.find(x=>x.id===data.selectedSlot);if(s){s[key]=+e.target.value;renderStage()}});
 $("swapSlot").onclick=()=>{const u=universe(),from=u.slots.findIndex(s=>s.id===data.selectedSlot),to=Number($("swapIndex").value)-1;if(from<0)return alert("Seleciona primeiro um slot.");if(!Number.isInteger(to)||to<0||to>=u.slots.length)return alert("A posição indicada não existe neste universo.");[u.slots[from],u.slots[to]]=[u.slots[to],u.slots[from]];data.selectedSlot=u.slots[to].id;render()};
