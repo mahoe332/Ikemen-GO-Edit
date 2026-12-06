@@ -20,7 +20,7 @@ input,select{width:100%;min-width:0;background:#0e1520;border:1px solid var(--li
 input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}
 #universes{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding-right:5px}.uitem{display:flex;gap:5px;align-items:center}.uitem button:first-child{flex:1;text-align:left}.uitem.active button:first-child{border-color:var(--accent);background:#20364c}
 .stage-wrap{min-width:0;display:flex;flex-direction:column;gap:10px}.stage-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-#stage{position:relative;width:100%;height:min(78vh,850px);min-height:500px;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#29384d,#111824 68%);border:1px solid #53627a;border-radius:8px;touch-action:none}
+#stage-viewport{position:relative;width:100%;height:min(78vh,850px);min-height:500px;overflow:hidden;display:flex;align-items:center;justify-content:center}\n#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:top left;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#29384d,#111824 68%);border:1px solid #53627a;border-radius:8px;touch-action:none}
 #panel{position:absolute;left:0;top:0;width:34%;height:100%;background:rgba(12,16,25,.78);border-right:1px solid #46566d;overflow-y:auto;overflow-x:hidden;scrollbar-color:#60758f #172131}
 #grid{position:absolute;left:12px;top:50px;display:grid;gap:3px;align-content:start}
 .slot{border:1px solid #71839b;background:linear-gradient(145deg,#34445a,#1b2635);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#cbd7e7;font-size:10px;position:relative;cursor:grab;user-select:none}
@@ -31,7 +31,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 #charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
 #charsprite:before{content:"";position:absolute;inset:15% 24%;border:2px solid #a9c5e8;border-radius:48% 48% 20% 20%;opacity:.55}
 #status{color:var(--muted);font-size:12px}
-@media(max-width:900px){main{grid-template-columns:1fr}aside{max-height:none}#stage{height:650px}}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{max-height:none}#stage-viewport{height:min(72vh,720px);min-height:420px}}
 </style>
 </head>
 <body>
@@ -56,8 +56,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <div id="elementControls"></div></section>
 <section><h2>Universo selecionado</h2><div class="row"><button id="up">↑ Subir</button><button id="down">↓ Descer</button></div><div class="row"><label>Espaço antes do universo<input id="universeGap" type="number" min="0" max="300"></label><label>Nome<input id="universeName" type="text"></label></div></section>
 </aside>
-<div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização</strong><span id="status">Arrasta os elementos para os reposicionar.</span></div>
-<div id="stage"><div id="panel"><div id="grid"></div></div><div id="portrait">Imagem / portrait<br>do personagem</div><div id="charname">Nome do personagem</div><div id="charsprite">Sprite de apresentação<br>(fora do slot)</div></div>
+<div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização — 1280 × 720</strong><span id="status">Proporção igual à resolução localcoord do Ikemen.</span></div>
+<div id="stage-viewport"><div id="stage"><div id="panel"><div id="grid"></div></div><div id="portrait">Imagem / portrait<br>do personagem</div><div id="charname">Nome do personagem</div><div id="charsprite">Sprite de apresentação<br>(fora do slot)</div></div></div>
 <div class="small">Pré-visualização ilustrativa. Os elementos e slots podem ser arrastados. A exportação guarda os dados editáveis em JSON e gera um bloco Lua de referência; a ligação completa ao motor será feita na etapa de integração.</div></div>
 </main>
 <script>
@@ -100,10 +100,10 @@ el.onpointerdown=ev=>startDrag(ev,el,key,e)
 }
 panel.scrollTop=savedPanelScrollTop;
 }
-function render(){renderUniverses();syncControls();renderStage()}
-function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};$("stage").setPointerCapture?.(ev.pointerId)}
+function fitStage(){const viewport=$("stage-viewport"),stage=$("stage");if(!viewport||!stage)return;const scale=Math.min(viewport.clientWidth/1280,viewport.clientHeight/720);stage.style.transform="scale("+scale+")";stage.style.left=((viewport.clientWidth-1280*scale)/2)+"px";stage.style.top=((viewport.clientHeight-720*scale)/2)+"px"}\nwindow.addEventListener("resize",fitStage);\nfunction render(){fitStage();renderUniverses();syncControls();renderStage()}
+function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,el,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};$("stage").setPointerCapture?.(ev.pointerId)}
 function startUniverseDrag(ev,ui,el){ev.preventDefault();ev.stopPropagation();const u=data.universes[ui],stage=$("stage").getBoundingClientRect();drag={type:"universe",ui,startX:ev.clientX,startY:ev.clientY,origX:finiteOr(u.offsetX,0),origY:finiteOr(u.offsetY,0),stage};$("stage").setPointerCapture?.(ev.pointerId)}
-$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="universe"){const u=data.universes[drag.ui];u.offsetX=finiteOr(drag.origX,0)+dx/drag.stage.width*100;u.offsetY=finiteOr(drag.origY,0)+dy/drag.stage.height*100}else if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{drag.obj.x=Math.max(0,Math.min(100,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(100,drag.origY+dy/drag.stage.height*100))}renderStage()});
+$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="universe"){const u=data.universes[drag.ui];u.offsetX=finiteOr(drag.origX,0)+dx/drag.stage.width*100;u.offsetY=finiteOr(drag.origY,0)+dy/drag.stage.height*100}else if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{const maxX=Math.max(0,(1280-drag.el.offsetWidth)/1280*100),maxY=Math.max(0,(720-drag.el.offsetHeight)/720*100);drag.obj.x=Math.max(0,Math.min(maxX,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(maxY,drag.origY+dy/drag.stage.height*100))}renderStage()});
 $("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}});
 function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
 bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
