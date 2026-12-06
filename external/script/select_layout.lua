@@ -2097,16 +2097,23 @@ end
 -- The HTML editor stores positions as percentages. Hand-written Lua configs
 -- without editor metadata continue to use native screenpack localcoord values.
 local function positionToScreen(position, screenW, screenH)
-    if type(position) ~= "table" then
+    -- Ignore incomplete editor coordinates instead of multiplying by nil.
+    if type(position) ~= "table"
+        or type(position[1]) ~= "number"
+        or type(position[2]) ~= "number" then
         return nil
     end
+
     if layout.editor ~= nil and layout.editor.positionUnits ~= "localcoord" then
+        if type(screenW) ~= "number" or type(screenH) ~= "number" then
+            return nil
+        end
         return {
             screenW * position[1] / 100,
             screenH * position[2] / 100,
         }
     end
-    return copy2(position)
+    return {position[1], position[2]}
 end
 
 local function scaleParams(params, sx, sy)
@@ -2178,13 +2185,15 @@ function layout.apply(motif, totalCells)
     local nameOffset = copy2(layout.characterName.offset)
     if layout.characterName.position ~= nil then
         local target = positionToScreen(layout.characterName.position, screenW, screenH)
-        local targetX, targetY = target[1], target[2]
-        for side = 1, 2 do
-            local name = si["p" .. side] and si["p" .. side].name
-            if name ~= nil and name.pos ~= nil then
-                nameOffset[1] = targetX - name.pos[1]
-                nameOffset[2] = targetY - name.pos[2]
-                break
+        if target ~= nil then
+            local targetX, targetY = target[1], target[2]
+            for side = 1, 2 do
+                local name = si["p" .. side] and si["p" .. side].name
+                if name ~= nil and name.pos ~= nil then
+                    nameOffset[1] = targetX - name.pos[1]
+                    nameOffset[2] = targetY - name.pos[2]
+                    break
+                end
             end
         end
     end
