@@ -2185,6 +2185,29 @@ function layout.apply(motif, totalCells)
         si.portrait.loading.window = portraitWindow
     end
 
+    -- The screenpack may define a narrow window for the large P1 portrait
+    -- (for example 0,46,476,629). The editor positions that portrait in
+    -- absolute screen coordinates, so the old window can clip it completely.
+    -- Expand every configured P1 face variant, including loading/random/done,
+    -- and the optional secondary face, to the full localcoord screen.
+    local function expandPortraitWindows(params)
+        if type(params) ~= "table" then
+            return
+        end
+        if type(params.window) == "table" then
+            params.window = portraitWindow
+        end
+        for _, value in pairs(params) do
+            if type(value) == "table" then
+                expandPortraitWindows(value)
+            end
+        end
+    end
+    if si.p1 ~= nil then
+        expandPortraitWindows(si.p1.face)
+        expandPortraitWindows(si.p1.face2)
+    end
+
     local nameOffset = copy2(layout.characterName.offset)
     local namePosition = nil
     if layout.characterName.position ~= nil then
