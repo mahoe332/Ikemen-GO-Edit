@@ -2286,10 +2286,9 @@ function layout.apply(motif, totalCells)
     -- The editor's characterImage position is an absolute screen position,
     -- not an offset from every character cell. The selected face is positioned
     -- in start.lua through getPortraitPosition() below.
-    si.portrait.scale = {
-        si.portrait.scale[1] * sx * layout.characterImage.scale[1],
-        si.portrait.scale[2] * sy * layout.characterImage.scale[2],
-    }
+    -- Do not scale si.portrait here: it is the image inside each slot.
+    -- characterImage.scale is applied only to the selected large portrait by
+    -- applyPortraitTransform(), keeping the slot artwork independent.
 
     local clip = {panelX, panelY, panelX + panelW, panelY + panelH}
     -- Character portraits may be positioned anywhere on the screen by the editor.
