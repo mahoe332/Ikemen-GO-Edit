@@ -210,11 +210,7 @@ function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
-    -- Restore the exact immediate position update from the last confirmed
-    -- working scroll implementation (before smooth-scroll was introduced).
-    motif.select_info.pos[2] = state.basePosY - rowPosition(state.scrollRows)
-    state.currentPosY = motif.select_info.pos[2]
-    state.targetPosY = motif.select_info.pos[2]
+    state.targetPosY = state.basePosY - rowPosition(state.scrollRows)
     return state.scrollRows
 end
 
@@ -222,14 +218,19 @@ end
 -- update motif.select_info.pos while processing the cursor; enforcing the
 -- target here keeps the grid from being reset before its draw list is rebuilt.
 function layout.updateScroll(motif)
-    if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
-        return false
+    if not layout.enabled or state == nil or motif == nil then return false end
+    local current = state.currentPosY or state.targetPosY
+    local target = state.targetPosY or current
+    local difference = target - current
+    if math.abs(difference) < 0.15 then
+        if current == target then return false end
+        current = target
+    else
+        current = current + difference * 0.24
     end
-    local target = state.targetPosY or state.basePosY
-    local changed = motif.select_info.pos[2] ~= target
-    state.currentPosY = target
-    motif.select_info.pos[2] = target
-    return changed
+    state.currentPosY = current
+    motif.select_info.pos[2] = current
+    return true
 end
 
 function layout.ensureCursorVisible(motif, row)
