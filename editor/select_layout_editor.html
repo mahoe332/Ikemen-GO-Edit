@@ -62,7 +62,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
+const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
 let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null;
 function universe(){return data.universes[data.selectedUniverse]}
 function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render()};line.append(b);box.append(line)})}
@@ -103,7 +103,7 @@ $("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}}
 function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
 bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
 bindNum("rows",v=>{universe().rows=Math.max(1,v);const n=universe().cols*universe().rows;while(universe().slots.length<n)universe().slots.push({id:"u"+data.selectedUniverse+"s"+crypto.randomUUID().slice(0,8)});while(universe().slots.length>n)universe().slots.pop()});
-bindNum("gapX",v=>data.grid.gapX=Math.max(0,v));bindNum("gapY",v=>data.grid.gapY=Math.max(0,v));bindNum("slotWidth",v=>data.grid.slotW=Math.max(4,v));bindNum("slotHeight",v=>data.grid.slotH=Math.max(4,v));bindNum("gridX",v=>data.grid.x=v);bindNum("gridY",v=>data.grid.y=v);bindNum("universeGap",v=>{universe().gap=Math.max(0,v);data.grid.groupGap=universe().gap});
+bindNum("gapX",v=>data.grid.gapX=Math.max(0,v));bindNum("gapY",v=>data.grid.gapY=Math.max(0,v));bindNum("slotWidth",v=>{data.grid.slotW=Math.max(4,v);data.grid.slotSizeExplicit=true});bindNum("slotHeight",v=>{data.grid.slotH=Math.max(4,v);data.grid.slotSizeExplicit=true});bindNum("gridX",v=>data.grid.x=v);bindNum("gridY",v=>data.grid.y=v);bindNum("universeGap",v=>{universe().gap=Math.max(0,v);data.grid.groupGap=universe().gap});
 $("universeName").addEventListener("change",e=>{universe().name=e.target.value;renderStage()});
 for(const [id,key] of [["slotW","w"],["slotH","h"]])$(id).addEventListener("change",e=>{const s=universe().slots.find(x=>x.id===data.selectedSlot);if(s){s[key]=+e.target.value;renderStage()}});
 $("swapSlot").onclick=()=>{const u=universe(),from=u.slots.findIndex(s=>s.id===data.selectedSlot),to=Number($("swapIndex").value)-1;if(from<0)return alert("Seleciona primeiro um slot.");if(!Number.isInteger(to)||to<0||to>=u.slots.length)return alert("A posição indicada não existe neste universo.");[u.slots[from],u.slots[to]]=[u.slots[to],u.slots[from]];data.selectedSlot=u.slots[to].id;render()};
@@ -140,7 +140,7 @@ function parseLuaConfig(source){
 }
 function fromLua(parsed){
  const c=parsed.config,g=c.grid||{},s=c.slots||{},gap=g.gap||[3,3],pos=s.position||[12,50],sz=s.size||g.slotSize||[38,38],universeCount=Math.max(1,g.groupCount||5),rows=Math.max(1,g.groupRows||5),cols=Math.max(1,g.groupColumns||9);
- data=defaultState();data.grid={x:pos[1]??12,y:pos[2]??50,width:Math.round((c.panel?.widthRatio??(1/3))*100),slotW:sz[1]??38,slotH:sz[2]??38,gapX:gap[1]??3,gapY:gap[2]??3,groupGap:g.groupGapY??52};
+ data=defaultState();data.grid={x:pos[1]??12,y:pos[2]??50,width:Math.round((c.panel?.widthRatio??(1/3))*100),slotW:sz[1]??38,slotH:sz[2]??38,slotSizeExplicit:Array.isArray(s.size)||Array.isArray(g.slotSize),gapX:gap[1]??3,gapY:gap[2]??3,groupGap:g.groupGapY??52};
  data.universes=Array.from({length:universeCount},(_,i)=>({name:"Universo "+(i+1),cols,rows,gap:g.groupGapY??52,slots:Array.from({length:cols*rows},(_,j)=>({id:"u"+i+"s"+j}))}));
  const ci=c.characterImage||{},cn=c.characterName||{};
  if(Array.isArray(ci.position)){data.elements.portrait.x=ci.position[1];data.elements.portrait.y=ci.position[2]}
@@ -161,7 +161,8 @@ function exportLua(){
  const first=data.universes[0]||{cols:9,rows:5};
  g.groupColumns=first.cols;g.groupRows=first.rows;g.groupCount=data.universes.length;g.groupGapY=data.grid.groupGap;
  g.gap=[data.grid.gapX,data.grid.gapY];
- s.position=[data.grid.x,data.grid.y];s.size=[data.grid.slotW,data.grid.slotH];
+ s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
+ cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[data.elements.portrait.x,data.elements.portrait.y];
  cfg.characterName=cfg.characterName||{};cfg.characterName.position=[data.elements.name.x,data.elements.name.y];
