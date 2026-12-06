@@ -49,13 +49,14 @@ local layout = {
         }
     },
     characterImage = {
+        -- Position and size of the large selected-character portrait.
         position = {
-            39.02479338842975,
-            30.375606375606374
+            29.3,
+            36.5
         },
         scale = {
-            1,
-            1
+            0.7,
+            0.7
         }
     },
     characterName = {
@@ -2261,9 +2262,11 @@ function layout.apply(motif, totalCells)
     -- The editor's characterImage position is an absolute screen position,
     -- not an offset from every character cell. The selected face is positioned
     -- in start.lua through getPortraitPosition() below.
+    -- Keep the small portraits inside selection slots independent from
+    -- characterImage.scale, which controls only the large selected portrait.
     si.portrait.scale = {
-        si.portrait.scale[1] * sx * layout.characterImage.scale[1],
-        si.portrait.scale[2] * sy * layout.characterImage.scale[2],
+        si.portrait.scale[1] * sx,
+        si.portrait.scale[2] * sy,
     }
 
     local clip = {panelX, panelY, panelX + panelW, panelY + panelH}
