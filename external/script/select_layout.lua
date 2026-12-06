@@ -2127,61 +2127,90 @@ end
 
 -- Load the roster exported by the editor. The engine exposes addChar() to Lua,
 -- while main.f_addChar() keeps the screenpack's character metadata in sync.
-function layout.loadCharacters()
-    -- An empty roster is intentional: build the configured grid using only
-    -- dummy slots, so the layout remains available for manual editing.
-    if type(layout.characters) ~= "table" then
-        layout.characters = {}
+-- Build one rectangular engine matrix from independently-sized universes.
+local function buildUniverseMetrics()
+    local definitions = layout.editor and layout.editor.universes
+    if type(definitions) ~= "table" or #definitions == 0 then
+        definitions = {}
+        local count = math.max(1, tonumber(layout.grid.groupCount) or 1)
+        for i = 1, count do
+            definitions[i] = {name = "Universo " .. tostring(i), cols = layout.grid.groupColumns or 9,
+                rows = layout.grid.groupRows or 5, gap = layout.grid.groupGapY or 0}
+        end
     end
+    local maxCols, totalRows, gapTotal = 1, 0, 0
+    local metrics, rowMap, rowGapOffsets, byPosition = {}, {}, {}, {}
+    for _, item in ipairs(layout.characters or {}) do
+        if type(item) == "table" and type(item.def) == "string" and item.def ~= "" then
+            local group = math.max(1, math.floor(tonumber(item.universe) or 1))
+            local slot = math.max(1, math.floor(tonumber(item.slot) or 1))
+            local key = group .. ":" .. slot
+            byPosition[key] = byPosition[key] or item.def:gsub("\\", "/")
+        end
+    end
+    for index, universe in ipairs(definitions) do
+        local cols = math.max(1, math.floor(tonumber(universe.cols) or layout.grid.groupColumns or 9))
+        local configuredRows = math.max(1, math.floor(tonumber(universe.rows) or layout.grid.groupRows or 5))
+        local slots = type(universe.slots) == "table" and universe.slots or nil
+        local capacity = slots and #slots or (cols * configuredRows)
+        for slotIndex, slot in ipairs(slots or {}) do
+            if type(slot) == "table" then
+                local entry = slot.entry or slot.folder or slot.character
+                if type(entry) == "string" and entry ~= "" then
+                    byPosition[index .. ":" .. slotIndex] = byPosition[index .. ":" .. slotIndex] or entry
+                end
+            end
+        end
+        for key in pairs(byPosition) do
+            local groupText, slotText = key:match("^(%d+):(%d+)$")
+            if tonumber(groupText) == index then capacity = math.max(capacity, tonumber(slotText) or 0) end
+        end
+        local rows = math.max(configuredRows, math.ceil(capacity / cols))
+        maxCols = math.max(maxCols, cols)
+        local item = {
+            index = index, config = universe, name = universe.name or ("Universo " .. tostring(index)),
+            cols = cols, rows = rows, capacity = capacity, startRow = totalRows,
+            gap = math.max(0, tonumber(universe.gap) or tonumber(layout.grid.groupGapY) or 0),
+            offsetX = tonumber(universe.offsetX) or 0, offsetY = tonumber(universe.offsetY) or 0,
+            align = universe.align or "left",
+        }
+        metrics[#metrics + 1] = item
+        for localRow = 0, rows - 1 do
+            rowMap[totalRows + localRow + 1] = {universe = item, localRow = localRow}
+            rowGapOffsets[totalRows + localRow + 1] = gapTotal
+        end
+        totalRows = totalRows + rows
+        if index < #definitions then gapTotal = gapTotal + item.gap end
+    end
+    rowGapOffsets[totalRows + 1] = gapTotal
+    return {universes = metrics, rowMap = rowMap, rowGapOffsets = rowGapOffsets,
+        maxCols = maxCols, totalRows = totalRows, byPosition = byPosition}
+end
+
+function layout.loadCharacters()
+    if type(layout.characters) ~= "table" then layout.characters = {} end
     if type(main) ~= "table" or type(main.f_addChar) ~= "function"
         or type(main.f_findCharRef) ~= "function" then
         print("[select_layout] Character roster could not be loaded: main character API unavailable.")
         return false
     end
-
-    local cols = math.max(1, tonumber(layout.grid.groupColumns) or 9)
-    local rows = math.max(1, tonumber(layout.grid.groupRows) or 5)
-    local groups = math.max(1, tonumber(layout.grid.groupCount) or 1)
-    local byPosition = {}
-
-    for _, item in ipairs(layout.characters) do
-        if type(item) == "table" and type(item.def) == "string" and item.def ~= "" then
-            local group = math.max(1, math.floor(tonumber(item.universe) or 1))
-            local slot = math.max(1, math.floor(tonumber(item.slot) or 1))
-            groups = math.max(groups, group)
-            local key = group .. ":" .. slot
-            if byPosition[key] == nil then
-                byPosition[key] = item.def:gsub("\\", "/")
-            end
-        end
-    end
-
+    local metrics = buildUniverseMetrics()
+    layout._gridMetrics = metrics
+    local newGrid = {}
     local function getCharacterRow(path)
-        -- The editor exports the exact .def path relative to chars/.
-        -- Keep that path intact: the engine addChar() API resolves a character
-        -- definition file, while select.def's folder shorthand is a separate format.
         local defPath = tostring(path):gsub("\\", "/"):gsub("^%s+", ""):gsub("%s+$", "")
         defPath = defPath:gsub("^/+", ""):gsub("/+", "/")
-        if defPath == "" then
-            return nil
-        end
-        -- Older editor exports stored only the folder (e.g. Future_Gohan_JUS).
-        -- Convert that select.def-style declaration to the actual DEF path expected by addChar().
+        if defPath == "" then return nil end
         if not defPath:lower():match("%.def$") then
             local folder = defPath:gsub("/+$", "")
             local folderName = folder:match("([^/]+)$")
-            if folderName == nil or folderName == "" then
-                return nil
-            end
+            if folderName == nil or folderName == "" then return nil end
             defPath = folder .. "/" .. folderName .. ".def"
         end
-
         local ref = main.f_findCharRef(defPath)
         if ref == nil then
-            local added = main.f_addChar(defPath .. ", order = 1", true, true)
-            if added then
-                ref = main.f_findCharRef(defPath)
-            end
+            main.f_addChar(defPath .. ", order = 1", true, true)
+            ref = main.f_findCharRef(defPath)
         end
         if ref == nil then
             print("[select_layout] Could not load character definition: " .. defPath)
@@ -2189,27 +2218,28 @@ function layout.loadCharacters()
         end
         return ref + 1
     end
-
-    local newGrid = {}
-    for group = 1, groups do
-        for slot = 1, cols * rows do
-            local def = byPosition[group .. ":" .. slot]
-            local row
-            if def ~= nil then
-                row = getCharacterRow(def)
+    for _, universe in ipairs(metrics.universes) do
+        for localRow = 0, universe.rows - 1 do
+            for col = 1, metrics.maxCols do
+                local localSlot = localRow * universe.cols + col
+                if col <= universe.cols and localSlot <= universe.capacity then
+                    local def = metrics.byPosition[universe.index .. ":" .. localSlot]
+                    local row
+                    if def ~= nil then row = getCharacterRow(def) end
+                    if row == nil then
+                        main.f_addChar("dummyslot", false, true)
+                        row = #main.t_selChars
+                    end
+                    newGrid[#newGrid + 1] = {chars = {row}, slot = 1}
+                else
+                    newGrid[#newGrid + 1] = {chars = {}}
+                end
             end
-            if row == nil then
-                main.f_addChar("dummyslot", false, true)
-                row = #main.t_selChars
-            end
-            newGrid[#newGrid + 1] = {chars = {row}, slot = 1}
         end
     end
-
-    -- Keep all previously loaded engine references intact, but expose only
-    -- the roster and slot order configured in this file to the select screen.
     main.t_selGrid = newGrid
-    print("[select_layout] Loaded " .. tostring(#layout.characters) .. " configured character entries.")
+    print("[select_layout] Loaded " .. tostring(#layout.characters) .. " configured character entries across "
+        .. tostring(#metrics.universes) .. " independent universes.")
     return true
 end
 
@@ -2223,27 +2253,22 @@ function layout.apply(motif, totalCells)
     local panelX, panelY = layout.panel.x, layout.panel.y
     local panelW = math.floor(screenW * layout.panel.widthRatio + 0.5)
     local panelH = math.floor(screenH * layout.panel.heightRatio + 0.5)
-    -- Keep 9 columns and add complete 5-row groups as the roster grows.
-    local cols = layout.grid.groupColumns
-    local minRows = layout.grid.groupRows * layout.grid.groupCount
-    local neededRows = math.ceil(math.max(0, totalCells or 0) / cols)
-    local groupRows = math.max(layout.grid.groupCount, math.ceil(neededRows / layout.grid.groupRows))
-    local rows = math.max(minRows, groupRows * layout.grid.groupRows)
-    local visibleRows = math.min(rows, layout.grid.visibleRows)
-    si.columns = cols
-    si.rows = rows
+    local metrics = layout._gridMetrics or buildUniverseMetrics()
+    local cols, rows = metrics.maxCols, metrics.totalRows
+    local visibleRows = math.min(rows, math.max(1, tonumber(layout.grid.visibleRows) or rows))
+    si.columns, si.rows = cols, rows
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
+    local padRightX = layout.slots.rightPadding or padX
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
-    local groupGapY = layout.grid.groupGapY
-
+    local visibleGroupGap = metrics.rowGapOffsets[visibleRows] or 0
     local slotW, slotH
     if layout.slots.size ~= nil then
         slotW, slotH = layout.slots.size[1], layout.slots.size[2]
     elseif layout.grid.slotSize ~= nil then
         slotW, slotH = layout.grid.slotSize[1], layout.grid.slotSize[2]
     else
-        slotW = math.max(1, (panelW - padX * 2 - gapX * (cols - 1)) / cols)
-        slotH = math.max(1, (panelH - padY * 2 - gapY * (visibleRows - 1) - math.floor((visibleRows - 1) / layout.grid.groupRows) * groupGapY) / visibleRows)
+        slotW = math.max(1, (panelW - padX - padRightX - gapX * (cols - 1)) / cols)
+        slotH = math.max(1, (panelH - padY * 2 - gapY * (visibleRows - 1) - visibleGroupGap) / visibleRows)
     end
 
     local oldW, oldH = math.max(1, si.cell.size[1]), math.max(1, si.cell.size[2])
@@ -2316,22 +2341,16 @@ function layout.apply(motif, totalCells)
 
     state = {
         panel = {x = panelX, y = panelY, width = panelW, height = panelH},
-        screenW = screenW,
-        screenH = screenH,
-        clip = clip,
-        nameOffset = nameOffset,
-        namePosition = namePosition,
+        screenW = screenW, screenH = screenH, clip = clip,
+        nameOffset = nameOffset, namePosition = namePosition,
         cursorOffset = copy2(layout.cursor.positionOffset),
         cursorScale = {sx * layout.cursor.scale[1], sy * layout.cursor.scale[2]},
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
-        groupRows = layout.grid.groupRows,
-        groupGapY = groupGapY,
-        totalRows = rows,
-        visibleRows = visibleRows,
-        basePosY = panelY + padY,
-        scrollRows = 0,
-        targetPosY = panelY + padY,
-        currentPosY = panelY + padY,
+        universes = metrics.universes, rowMap = metrics.rowMap,
+        rowGapOffsets = metrics.rowGapOffsets, maxCols = cols,
+        totalRows = rows, visibleRows = visibleRows,
+        basePosY = panelY + padY, scrollRows = 0,
+        targetPosY = panelY + padY, currentPosY = panelY + padY,
     }
 
     -- A real translucent panel, independent from the screenpack background.
@@ -2367,45 +2386,32 @@ end
 -- Draw one heading immediately above each five-row universe.
 -- Reuse the screenpack title sprite so headings inherit its font and styling.
 function layout.drawGroupLabels(motif)
-    if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
-        return
-    end
-
-    -- The player-name sprite supplies the screenpack's configured font.
-    -- Set its position explicitly: name.pos is not present in every motif.
+    if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then return end
     local name = motif.select_info.p1 and motif.select_info.p1.name
-    if name == nil or name.TextSpriteData == nil then
-        return
-    end
-
+    if name == nil or name.TextSpriteData == nil then return end
     local sprite = name.TextSpriteData
-    local headingX = state.panel.x + 12
-
-    for group = 0, layout.grid.groupCount - 1 do
-        local firstRow = group * state.groupRows
+    local padX = layout.slots.position[1]
+    for _, universe in ipairs(state.universes or {}) do
+        local firstRow = universe.startRow
         local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
-            + math.floor(firstRow / state.groupRows) * state.groupGapY
-        local universe = layout.editor and layout.editor.universes and layout.editor.universes[group + 1]
-        local offsetX = universe and type(universe.offsetX) == "number" and universe.offsetX or 0
-        local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
-        local headingY = motif.select_info.pos[2] + groupOffset - 28 + offsetY * state.screenH / 100
-
-        -- Reset only mutable text/position, then set an absolute position.
+            + (state.rowGapOffsets[firstRow + 1] or 0)
+        local alignOffset = 0
+        if universe.align == "center" then
+            alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX) / 2
+        elseif universe.align == "right" then
+            alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX)
+        end
+        local headingX = state.panel.x + padX + alignOffset + universe.offsetX * state.screenW / 100
+        local headingY = motif.select_info.pos[2] + groupOffset - 28 + universe.offsetY * state.screenH / 100
         textImgReset(sprite, {"pos", "text", "scale"})
-        textImgSetPos(sprite, headingX + offsetX * state.screenW / 100, headingY)
+        textImgSetPos(sprite, headingX, headingY)
         textImgSetScale(sprite, 0.5, 0.5)
-        textImgSetText(sprite, "Universo " .. tostring(group + 1))
+        textImgSetText(sprite, universe.name or ("Universo " .. tostring(universe.index)))
         textImgDraw(sprite)
     end
-
-    -- The normal character-name drawing resets this sprite later in the frame.
-    -- Restore it here as well, so no heading state leaks into other draw calls.
     textImgReset(sprite, {"pos", "text", "scale"})
 end
 
--- Return an absolute screen position for a selected-character portrait layer.
--- "characterImage" controls the primary face; "playerFace" controls the secondary
--- face layer used by screenpacks that display an additional character sprite.
 function layout.getPortraitPosition(layer, motif)
     if not layout.enabled or motif == nil or motif.info == nil then
         return nil
@@ -2430,22 +2436,36 @@ end
 -- Extra vertical offset applied once, at the beginning of group two.
 -- row is zero-based, matching the engine's cell coordinates.
 function layout.getCellOffset(col, row)
-    if not layout.enabled or state == nil then
-        return {0, 0}
+    if not layout.enabled or state == nil then return {0, 0} end
+    local rowInfo = state.rowMap and state.rowMap[row + 1]
+    if rowInfo == nil then return {0, 0} end
+    local universe = rowInfo.universe
+    local alignOffset = 0
+    if universe.align == "center" then
+        alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX) / 2
+    elseif universe.align == "right" then
+        alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX)
     end
-    local groupIndex = math.floor(row / state.groupRows)
-    local universe = layout.editor and layout.editor.universes and layout.editor.universes[groupIndex + 1]
-    local offsetX = universe and type(universe.offsetX) == "number" and universe.offsetX or 0
-    local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
     return {
-        offsetX * state.screenW / 100,
-        groupIndex * state.groupGapY + offsetY * state.screenH / 100,
+        alignOffset + universe.offsetX * state.screenW / 100,
+        (state.rowGapOffsets[row + 1] or 0) + universe.offsetY * state.screenH / 100,
     }
+end
+
+function layout.isCellSkipped(col, row)
+    if not layout.enabled then return false end
+    local metrics = layout._gridMetrics
+    local rowInfo = metrics and metrics.rowMap and metrics.rowMap[row + 1]
+    if rowInfo == nil then return true end
+    local universe = rowInfo.universe
+    if col < 0 or col >= universe.cols then return true end
+    local localSlot = rowInfo.localRow * universe.cols + col + 1
+    return localSlot > universe.capacity
 end
 
 local function rowPosition(row)
     return row * (state.slots.height + state.slots.gapY)
-        + math.floor(row / state.groupRows) * state.groupGapY
+        + (state.rowGapOffsets[row + 1] or 0)
 end
 
 function layout.setScrollRows(motif, firstRow)
