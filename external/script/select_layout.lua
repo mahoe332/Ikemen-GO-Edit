@@ -198,7 +198,9 @@ function layout.drawGroupLabels(motif)
     local headingY
     for group = 0, layout.grid.groupCount - 1 do
         local firstRow = group * state.groupRows
-        headingY = motif.select_info.pos[2] + rowPosition(firstRow) - state.groupGapY - 20
+        local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
+            + math.floor(firstRow / state.groupRows) * state.groupGapY
+        headingY = motif.select_info.pos[2] + groupOffset - state.groupGapY - 20
         local headingX = state.panel.x + 12
         textImgReset(sprite)
         textImgAddPos(sprite, headingX - title.pos[1], headingY - title.pos[2])
