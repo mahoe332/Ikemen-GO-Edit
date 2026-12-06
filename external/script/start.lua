@@ -3015,6 +3015,10 @@ function start.f_selectScreen(demo)
 		main.f_preloadTick(4)
 		refreshActiveFacePortraits()
 		counter = counter + 1
+		-- Advance the smooth viewport animation before rebuilding/drawing cells.
+		if selectLayout.updateScroll(motif) then
+			start.needUpdateDrawList = true
+		end
 		-- draw clearcolor
 		clearColor(motif.selectbgdef.bgclearcolor[1], motif.selectbgdef.bgclearcolor[2], motif.selectbgdef.bgclearcolor[3])
 		-- draw layerno = 0 backgrounds
