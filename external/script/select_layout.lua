@@ -2128,8 +2128,10 @@ end
 -- Load the roster exported by the editor. The engine exposes addChar() to Lua,
 -- while main.f_addChar() keeps the screenpack's character metadata in sync.
 function layout.loadCharacters()
-    if type(layout.characters) ~= "table" or #layout.characters == 0 then
-        return false
+    -- An empty roster is intentional: build the configured grid using only
+    -- dummy slots, so the layout remains available for manual editing.
+    if type(layout.characters) ~= "table" then
+        layout.characters = {}
     end
     if type(main) ~= "table" or type(main.f_addChar) ~= "function"
         or type(main.f_findCharRef) ~= "function" then
