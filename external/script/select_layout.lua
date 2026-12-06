@@ -129,7 +129,9 @@ local layout = {
             }
         }
     },
-    -- Character roster exported by the visual editor. Paths are relative to chars/.\n    characters = {},\n    editor = {
+    -- Character roster exported by the visual editor. Paths are relative to chars/.
+    characters = {},
+    editor = {
         universes = {
             {
                 name = "Universo 1",
