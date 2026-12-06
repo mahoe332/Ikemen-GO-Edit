@@ -2200,6 +2200,8 @@ function layout.apply(motif, totalCells)
 
     state = {
         panel = {x = panelX, y = panelY, width = panelW, height = panelH},
+        screenW = screenW,
+        screenH = screenH,
         clip = clip,
         nameOffset = nameOffset,
         cursorOffset = copy2(layout.cursor.positionOffset),
@@ -2266,11 +2268,14 @@ function layout.drawGroupLabels(motif)
         local firstRow = group * state.groupRows
         local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
             + math.floor(firstRow / state.groupRows) * state.groupGapY
-        local headingY = motif.select_info.pos[2] + groupOffset - 28
+        local universe = layout.editor and layout.editor.universes and layout.editor.universes[group + 1]
+        local offsetX = universe and type(universe.offsetX) == "number" and universe.offsetX or 0
+        local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
+        local headingY = motif.select_info.pos[2] + groupOffset - 28 + offsetY * state.screenH / 100
 
         -- Reset only mutable text/position, then set an absolute position.
         textImgReset(sprite, {"pos", "text", "scale"})
-        textImgSetPos(sprite, headingX, headingY)
+        textImgSetPos(sprite, headingX + offsetX * state.screenW / 100, headingY)
         textImgSetScale(sprite, 0.5, 0.5)
         textImgSetText(sprite, "Universo " .. tostring(group + 1))
         textImgDraw(sprite)
@@ -2312,7 +2317,13 @@ function layout.getCellOffset(col, row)
         return {0, 0}
     end
     local groupIndex = math.floor(row / state.groupRows)
-    return {0, groupIndex * state.groupGapY}
+    local universe = layout.editor and layout.editor.universes and layout.editor.universes[groupIndex + 1]
+    local offsetX = universe and type(universe.offsetX) == "number" and universe.offsetX or 0
+    local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
+    return {
+        offsetX * state.screenW / 100,
+        groupIndex * state.groupGapY + offsetY * state.screenH / 100,
+    }
 end
 
 local function rowPosition(row)
