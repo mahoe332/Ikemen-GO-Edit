@@ -1,5 +1,10 @@
 local start = {}
 
+-- Centralized character-select layout (viewport, slots, portraits and names).
+local selectLayout = require('external.script.select_layout')
+selectLayout.loadCharacters()
+local selectLayoutState = selectLayout.apply(motif, type(main.t_selGrid) == 'table' and #main.t_selGrid or 0)
+
 -- team side specific data storage
 start.p = {{}, {}}
 -- cell data storage
@@ -881,10 +886,18 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local v = t_portraits[idx]
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, idx, params, dataField)
 		if not v[skipField] and data ~= nil then
+			selectLayout.applyPortraitTransform(data, subname == 'face2' and 'playerFace' or 'characterImage')
+			local editorPosition = nil
+			if t == motif.select_info and side == 1 and idx == 1 then
+				editorPosition = selectLayout.getPortraitPosition(
+					subname == 'face2' and 'playerFace' or 'characterImage',
+					motif
+				)
+			end
 			main.f_animPosDraw(
 				data,
-				f_portraitsXCalc(side, 1, paramsSide, drawParams, skipOffset, offsetKey),
-				paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2])
+				editorPosition and editorPosition[1] or f_portraitsXCalc(side, 1, paramsSide, drawParams, skipOffset, offsetKey),
+				editorPosition and editorPosition[2] or (paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]))
 			)
 		end
 		-- we're done for this layer in this mode
@@ -910,10 +923,18 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local offsetKey = 'select_info.p' .. pn .. '.face.offset'
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, member, params, dataField)
 		if member <= paramsSide.num and not v[skipField] and data ~= nil then
+			selectLayout.applyPortraitTransform(data, subname == 'face2' and 'playerFace' or 'characterImage')
+			local editorPosition = nil
+			if t == motif.select_info and side == 1 and member == 1 then
+				editorPosition = selectLayout.getPortraitPosition(
+					subname == 'face2' and 'playerFace' or 'characterImage',
+					motif
+				)
+			end
 			main.f_animPosDraw(
 				data,
-				f_portraitsXCalc(side, member, paramsSide, drawParams, skipOffset, offsetKey),
-				paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]) + (member - 1) * paramsSide.spacing[2]
+				editorPosition and editorPosition[1] or f_portraitsXCalc(side, member, paramsSide, drawParams, skipOffset, offsetKey),
+				editorPosition and editorPosition[2] or (paramsSide.pos[2] + (skipOffset and 0 or drawParams.offset[2]) + (member - 1) * paramsSide.spacing[2])
 			)
 		end
 	end
@@ -1004,17 +1025,25 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 	local tmpX = selX
 	local tmpY = selY
 	local found = false
-	if getInput(cmd, motif.select_info.cell.up.key) or dir == 'U' then
+	if getInput(cmd, motif.select_info.cell.up.key) or dir == 'U' or dir == 'WU' then
 		for i = 1, motif.select_info.rows do
 			selY = selY - 1
 			if selY < 0 then
-				if motif.select_info.wrapping or dir ~= nil then
+				if dir == 'WU' then
+					return tmpX, tmpY
+				elseif motif.select_info.wrapping or dir == 'U' then
 					selY = motif.select_info.rows - 1
 				else
 					selY = tmpY
 				end
 			end
-			if dir ~= nil then
+			if dir == 'WU' or dir == 'WD' then
+				-- Mouse wheel is strictly vertical: keep the current column.
+				local cell = start.t_grid[selY + 1][selX + 1]
+				found = cell ~= nil and cell.char ~= nil and cell.skip ~= 1
+					and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					and cell.hidden ~= 2
+			elseif dir ~= nil then
 				found, selX = start.f_searchEmptyBoxes(selX, selY, side, -1)
 			elseif (start.t_grid[selY + 1][selX + 1].char ~= nil or motif.select_info.moveoveremptyboxes) and start.t_grid[selY + 1][selX + 1].skip ~= 1 and (gameOption('Options.Team.Duplicates') or start.t_grid[selY + 1][selX + 1].char == 'randomselect' or not t_reservedChars[side][start.t_grid[selY + 1][selX + 1].char_ref]) and start.t_grid[selY + 1][selX + 1].hidden ~= 2 then
 				break
@@ -1025,17 +1054,25 @@ function start.f_cellMovement(selX, selY, cmd, side, snd, dir)
 				break
 			end
 		end
-	elseif getInput(cmd, motif.select_info.cell.down.key) or dir == 'D' then
+	elseif getInput(cmd, motif.select_info.cell.down.key) or dir == 'D' or dir == 'WD' then
 		for i = 1, motif.select_info.rows do
 			selY = selY + 1
 			if selY >= motif.select_info.rows then
-				if motif.select_info.wrapping or dir ~= nil then
+				if dir == 'WD' then
+					return tmpX, tmpY
+				elseif motif.select_info.wrapping or dir == 'D' then
 					selY = 0
 				else
 					selY = tmpY
 				end
 			end
-			if dir ~= nil then
+			if dir == 'WU' or dir == 'WD' then
+				-- Mouse wheel is strictly vertical: keep the current column.
+				local cell = start.t_grid[selY + 1][selX + 1]
+				found = cell ~= nil and cell.char ~= nil and cell.skip ~= 1
+					and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					and cell.hidden ~= 2
+			elseif dir ~= nil then
 				found, selX = start.f_searchEmptyBoxes(selX, selY, side, 1)
 			elseif (start.t_grid[selY + 1][selX + 1].char ~= nil or motif.select_info.moveoveremptyboxes) and start.t_grid[selY + 1][selX + 1].skip ~= 1 and (gameOption('Options.Team.Duplicates') or start.t_grid[selY + 1][selX + 1].char == 'randomselect' or not t_reservedChars[side][start.t_grid[selY + 1][selX + 1].char_ref]) and start.t_grid[selY + 1][selX + 1].hidden ~= 2 then
 				break
@@ -1170,26 +1207,14 @@ function getCellFacing(default, col, row)
 end
 
 function getCellOffset(col, row)
-	local override = getCellOverride(col, row)
-	if override ~= nil and override.offset ~= nil then
-		return override.offset
-	end
-	return {0, 0}
+	-- Keep every row on the same vertical column guides.
+	-- The layout module adds one fixed gap before the second group.
+	return selectLayout.getCellOffset(col, row)
 end
 
 function getCellSpacing(col, row)
-	local override = getCellOverride(col, row)
-	if override ~= nil and override.spacing ~= nil then
-		if override.spacing[1] ~= 0 then
-			if override.spacing[2] == 0 then
-				return {override.spacing[1], override.spacing[1]}
-			end
-			return override.spacing
-		end
-		if override.spacing[2] ~= 0 then
-			return override.spacing
-		end
-	end
+	-- Use one horizontal/vertical spacing value for the entire roster.
+	-- Ignore row-specific cell spacing so columns remain perfectly aligned.
 	return motif.select_info.cell.spacing
 end
 
@@ -1202,6 +1227,20 @@ function getCellSkip(col, row)
 end
 
 function getCellTransform(col, row, paramName, default)
+	-- Keep every cell at the same size and on the same flat plane.
+	-- Per-cell scale, shear and rotation can make the roster look tapered.
+	if paramName == "scale" then
+		return default
+	elseif paramName == "xshear" or paramName == "angle"
+		or paramName == "xangle" or paramName == "yangle" then
+		return 0
+	end
+	-- Use orthographic projection so depth cannot change cell dimensions.
+	if paramName == "projection" then
+		return "orthographic"
+	elseif paramName == "focallength" then
+		return 2048
+	end
 	local override = getCellOverride(col, row)
 	if override ~= nil then
 		local val = override[paramName]
@@ -1293,17 +1332,20 @@ function start.f_drawCursor(pn, x, y, param, done)
 		cx, cy = x, y
 	end
 	local a = params.AnimData
+	selectLayout.applyWindow(a)
+	local layoutState = selectLayout.getState()
+	local cursorOffset = layoutState and layoutState.cursorOffset or {0, 0}
 	local facing = getCellFacing(params.facing, cx, cy)
 	animSetFacing(a, facing)
 	local scale = getCellTransform(cx, cy, "scale", params.scale)
-	animSetScale(a, scale[1], scale[2])
+	animSetScale(a, scale[1] * (layoutState and layoutState.cursorScale[1] or 1), scale[2] * (layoutState and layoutState.cursorScale[2] or 1))
 	animSetXShear(a, getCellTransform(cx, cy, "xshear", params.xshear))
 	animSetAngle(a, getCellTransform(cx, cy, "angle", params.angle))
 	animSetXAngle(a, getCellTransform(cx, cy, "xangle", params.xangle))
 	animSetYAngle(a, getCellTransform(cx, cy, "yangle", params.yangle))
 	animSetProjection(a, getCellTransform(cx, cy, "projection", params.projection))
 	animSetFocalLength(a, getCellTransform(cx, cy, "focallength", params.focallength))
-	main.f_animPosDraw(a, cd.currentPos[1], cd.currentPos[2], facing)
+	main.f_animPosDraw(a, cd.currentPos[1] + cursorOffset[1], cd.currentPos[2] + cursorOffset[2], facing)
 end
 
 -- snaps the cursor instantly to its target cell
@@ -1512,6 +1554,36 @@ function start.f_randomChar(pn)
 	return result
 end
 
+-- Match the mouse pointer against the same cell rectangles used by the
+-- original working mouse edition. SDL coordinates are normalized to the
+-- active viewport, then mapped to the screenpack's local coordinate space.
+function start.f_mouseCell()
+	local m = start.mouse
+	if m == nil or not m.inside then
+		return nil
+	end
+	local lc = motif.info.localcoord
+	local mx, my = m.nx * lc[1], m.ny * lc[2]
+	local si = motif.select_info
+	local w, h = si.cell.size[1], si.cell.size[2]
+	for y = 0, si.rows - 1 do
+		local row = start.t_grid[y + 1]
+		if row ~= nil then
+			for x = 0, si.columns - 1 do
+				local c = row[x + 1]
+				if c ~= nil and c.x ~= nil and c.char ~= nil then
+					local cx, cy = si.pos[1] + c.x, si.pos[2] + c.y
+					if mx >= cx and mx < cx + w and my >= cy and my < cy + h then
+						return x, y
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+
 -- Moves the slot to the next or previous character that is not hidden, wrapping around.
 local function slotCycle(cell, dir)
 	local grid = main.t_selGrid[cell]
@@ -1538,6 +1610,11 @@ function start.f_slotSelected(cell, side, cmd, player, x, y)
 		return false, false
 	end
 	local grid = main.t_selGrid[cell]
+	-- The visual grid can contain empty cells beyond the roster data.
+	-- Ignore those cells safely instead of indexing grid.chars on nil.
+	if type(grid) ~= 'table' or type(grid.chars) ~= 'table' then
+		return false, false
+	end
 	if #grid.chars > 0 then
 		local original_slot = grid.slot
 		local selected = false
@@ -2590,6 +2667,9 @@ function start.f_updateDrawList()
 		end
 	end
 
+	for _, item in ipairs(drawList) do
+		selectLayout.applyWindow(item.anim)
+	end
 	return drawList
 end
 
@@ -2937,17 +3017,28 @@ function start.f_selectScreen(demo)
 		main.f_preloadTick(4)
 		refreshActiveFacePortraits()
 		counter = counter + 1
+		-- Advance the smooth viewport animation before rebuilding/drawing cells.
+		if selectLayout.updateScroll(motif) then
+			start.needUpdateDrawList = true
+		end
 		-- draw clearcolor
 		clearColor(motif.selectbgdef.bgclearcolor[1], motif.selectbgdef.bgclearcolor[2], motif.selectbgdef.bgclearcolor[3])
 		-- draw layerno = 0 backgrounds
 		bgDraw(motif.selectbgdef.BGDef, 0)
+		selectLayout.drawPanel()
 		-- draw title
 		textImgDraw(motif.select_info.title.TextSpriteData)
+		-- Draw the headings for the five character universes.
+		selectLayout.drawGroupLabels(motif)
 		-- draw portraits
 		for side = 1, 2 do
 			if #start.p[side].t_selTemp > 0 then
 				start.f_drawPortraits(start.p[side].t_selTemp, side, motif.select_info, 'face', true)
 			end
+		end
+		-- Animate the viewport before rebuilding and drawing the character grid.
+		if selectLayout.updateScroll(motif) then
+			start.needUpdateDrawList = true
 		end
 		-- draw cell art
 		if start.needUpdateDrawList then
@@ -2965,6 +3056,71 @@ function start.f_selectScreen(demo)
 			blinkCount = 0
 		end
 		local screenDelayInterrupted = false
+		-- Read the live SDL pointer through the normalized API used by
+		-- the previously working mouse edition.
+		if getMouse ~= nil then
+			local nx, ny, inside, left, right, wheel, click, rclick = getMouse()
+			start.mouse = {
+				nx = nx, ny = ny, inside = inside,
+				left = left, right = right, wheel = wheel,
+				click = click, rclick = rclick
+			}
+		else
+			start.mouse = nil
+		end
+		start.mouseConfirm = false
+		start.mouseClickConsumed = false
+		start.mouseWheelConsumed = false
+		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
+		-- Read the per-frame wheel state independently from getMouse().
+		-- getMouse() is edge-consuming and may already have been read elsewhere.
+		if getMouseState ~= nil and start.mouse ~= nil then
+			local _, _, _, _, wheelY = getMouseState()
+			if wheelY ~= nil then
+				start.mouse.wheel = wheelY
+			end
+		end
+		-- The wheel navigates characters; the viewport follows the cursor
+		-- only when it reaches the first or last visible row.
+		if not demo and start.mouse ~= nil and start.mouse.inside then
+			if start.mouse.wheel ~= 0 then
+				start.mouseWheelLock = true
+				start.mouseWheelLockX, start.mouseWheelLockY = start.mouse.nx, start.mouse.ny
+			elseif start.mouseWheelLock
+				and (math.abs(start.mouse.nx - (start.mouseWheelLockX or start.mouse.nx)) > 0.002
+				or math.abs(start.mouse.ny - (start.mouseWheelLockY or start.mouse.ny)) > 0.002) then
+				start.mouseWheelLock = false
+			end
+		end
+		-- When the wheel is not over an active character slot, scroll the
+		-- viewport independently. This preserves the previously working
+		-- free-scroll behavior, including before character selection starts.
+		if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
+			and start.mouse.inside and start.mouse.wheel ~= 0
+			and not (start.p[1].inPalMenu or start.p[2].inPalMenu) then
+			local hoverX, hoverY = start.f_mouseCell()
+			local hoverCell = hoverX ~= nil and start.t_grid[hoverY + 1][hoverX + 1] or nil
+			local overSlot = hoverCell ~= nil and hoverCell.char ~= nil
+				and hoverCell.skip ~= 1 and hoverCell.hidden ~= 2
+			local selectionActive = false
+			for side = 1, 2 do
+				if start.p[side].teamEnd and not start.p[side].selEnd
+					and not start.p[side].inPalMenu then
+					selectionActive = true
+					break
+				end
+			end
+			if not overSlot or not selectionActive then
+				local direction = start.mouse.wheel > 0 and -1 or 1
+				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
+				local oldScroll = selectLayout.getScrollRows()
+				local newScroll = selectLayout.setScrollRows(motif, oldScroll + direction * steps)
+				if newScroll ~= oldScroll then
+					start.needUpdateDrawList = true
+				end
+				start.mouseWheelConsumed = true
+			end
+		end
 		for side = 1, 2 do
 			if not start.p[side].teamEnd then
 				start.f_teamMenu(side, t_teamMenu[side])
@@ -2984,7 +3140,8 @@ function start.f_selectScreen(demo)
 					if activeMember and (not demo or not start.escFlag) then
 						local choice = demo and stepDemoCursor(demo, v.player, counter)
 						v.selectState, drawUpdateFlag = start.f_selectMenu(side, v.cmd, v.player, member, v.selectState, choice)
-						if not demo and not start.p[side].inPalMenu and getInput(v.cmd, motif.select_info.cancel.key) then
+						if not demo and not start.p[side].inPalMenu and (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) then
+							start.mouseCancel = false
 							local selected = main.f_tableLength(start.p[side].t_selected)
 							if cancelSelectMember(side, k) then
 								timerSelect = motif.select_info.timer.displaytime
@@ -3107,7 +3264,8 @@ function start.f_selectScreen(demo)
 			for side = 2, 1, -1 do
 				if start.p[side].selEnd and start.p[side].teamEnd then
 					for k, v in ipairs(start.p[side].t_selCmd) do
-						if getInput(v.cmd, motif.select_info.cancel.key) and cancelSelectMember(side, k) then
+						if (start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key)) and cancelSelectMember(side, k) then
+							start.mouseCancel = false
 							timerSelect = motif.select_info.timer.displaytime
 							sndPlay(motif.Snd, motif.select_info.cancel.snd[1], motif.select_info.cancel.snd[2])
 							break
@@ -3117,7 +3275,8 @@ function start.f_selectScreen(demo)
 			end
 		elseif not demo and not start.escFlag and start.p[1].selEnd and start.p[2].selEnd and start.p[1].teamEnd and start.p[2].teamEnd then
 			local cancelHandled = false
-			if main.stageMenu and stageEnd and getInput(-1, motif.select_info.cancel.key) then
+			if main.stageMenu and stageEnd and (start.mouseCancel or getInput(-1, motif.select_info.cancel.key)) then
+				start.mouseCancel = false
 				stageEnd = false
 				stageTextData = motif.select_info.stage.active.TextSpriteData
 				timerSelect = motif.select_info.timer.displaytime
@@ -3126,8 +3285,9 @@ function start.f_selectScreen(demo)
 			else
 				for side = 2, 1, -1 do
 					for k, v in ipairs(start.p[side].t_selCmd) do
-						if getInput(v.cmd, motif.select_info.cancel.key) then
+						if start.mouseCancel or getInput(v.cmd, motif.select_info.cancel.key) then
 							if cancelSelectMember(side, k) or cancelPreviousSide(side) then
+								start.mouseCancel = false
 								timerSelect = motif.select_info.timer.displaytime
 								if main.stageMenu then
 									timerReset = false
@@ -3160,14 +3320,25 @@ function start.f_selectScreen(demo)
 						else
 							name = start.f_getName(start.p[side].t_selTemp[i].ref, side)
 						end
-						textImgReset(motif.select_info['p' .. side].name.TextSpriteData)
-						textImgAddPos(
-							motif.select_info['p' .. side].name.TextSpriteData,
-							(i - 1) * motif.select_info['p' .. side].name.spacing[1],
-							(i - 1) * motif.select_info['p' .. side].name.spacing[2]
-						)
-						textImgSetText(motif.select_info['p' .. side].name.TextSpriteData, name)
-						textImgDraw(motif.select_info['p' .. side].name.TextSpriteData)
+						local nameSprite = motif.select_info['p' .. side].name.TextSpriteData
+						textImgReset(nameSprite)
+						local namePosition = selectLayoutState and selectLayoutState.namePosition
+						if type(namePosition) == 'table' then
+							textImgSetPos(
+								nameSprite,
+								namePosition[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
+								namePosition[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
+							)
+						else
+							local nameOffset = selectLayoutState and selectLayoutState.nameOffset or {0, 0}
+							textImgAddPos(
+								nameSprite,
+								nameOffset[1] + (i - 1) * motif.select_info['p' .. side].name.spacing[1],
+								nameOffset[2] + (i - 1) * motif.select_info['p' .. side].name.spacing[2]
+							)
+						end
+						textImgSetText(nameSprite, name)
+						textImgDraw(nameSprite)
 					end
 				end
 			end
@@ -3333,6 +3504,33 @@ function start.f_teamMenu(side, t)
 		if start.p[side].teamMenu > #t then
 			start.p[side].teamMenu = 1
 		end
+		local mouseTeamConfirm = false
+		local teammenu = motif.select_info['p' .. side].teammenu
+		local teamItemCfg = teammenu.item
+		local teamBasePos = teammenu.pos or teamItemCfg.pos
+		local itemOffset = teammenu.pos ~= nil and (teamItemCfg.offset or {0, 0}) or {0, 0}
+		if start.mouse ~= nil and start.mouse.inside and type(teamBasePos) == 'table' then
+			local mx = start.mouse.nx * motif.info.localcoord[1]
+			local my = start.mouse.ny * motif.info.localcoord[2]
+			local spacingX, spacingY = teamItemCfg.spacing[1], teamItemCfg.spacing[2]
+			for i = 1, #t do
+				local x = teamBasePos[1] + (itemOffset[1] or 0) + (i - 1) * spacingX
+				local y = teamBasePos[2] + (itemOffset[2] or 0) + (i - 1) * spacingY
+				local halfW = math.max(48, math.abs(spacingX) * 0.5)
+				local halfH = math.max(18, math.abs(spacingY) * 0.5)
+				if math.abs(mx - x) <= halfW and math.abs(my - y) <= halfH then
+					if start.p[side].teamMenu ~= i then
+						sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.move.snd[1], motif.select_info['p' .. side].teammenu.move.snd[2])
+					end
+					start.p[side].teamMenu = i
+					if start.mouse.click and not start.mouseClickConsumed then
+						mouseTeamConfirm = true
+						start.mouseClickConsumed = true
+					end
+					break
+				end
+			end
+		end
 		if #t > 1 and getInput(t_cmd, motif.select_info['p' .. side].teammenu.previous.key) then
 			if start.p[side].teamMenu > 1 then
 				sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.move.snd[1], motif.select_info['p' .. side].teammenu.move.snd[2])
@@ -3392,7 +3590,8 @@ function start.f_teamMenu(side, t)
 			end
 		end
 		-- Cancel is only a hard exit on the first team's root menu.
-		if not start.escFlag and getInput(t_cmd, motif.select_info['p' .. side].teammenu.cancel.key) then
+		if not start.escFlag and (start.mouseCancel or getInput(t_cmd, motif.select_info['p' .. side].teammenu.cancel.key)) then
+			start.mouseCancel = false
 			local backed = cancelPreviousSide(side)
 			sndPlay(motif.Snd, motif.select_info.cancel.snd[1], motif.select_info.cancel.snd[2])
 			if backed then
@@ -3503,7 +3702,7 @@ function start.f_teamMenu(side, t)
 			end
 		end
 		-- Confirmed team selection
-		if getInput(t_cmd, motif.select_info['p' .. side].teammenu.done.key) or timerSelect == -1 then
+		if mouseTeamConfirm or getInput(t_cmd, motif.select_info['p' .. side].teammenu.done.key) or timerSelect == -1 then
 			timerSelect = motif.select_info.timer.displaytime
 			start.p[1].screenDelay, start.p[2].screenDelay = 0, 0
 			sndPlay(motif.Snd, motif.select_info['p' .. side].teammenu.done.snd[1], motif.select_info['p' .. side].teammenu.done.snd[2])
@@ -3700,6 +3899,13 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 	start.p[side].inPalMenu = true
 	local menu = motif.select_info['p' .. side].palmenu
 	local confirm, nextPalette
+	local mouseWheel = (not demo and start.mouse ~= nil and not start.mouseWheelConsumed)
+		and start.mouse.wheel or 0
+	local mouseConfirm = not demo and start.mouse ~= nil
+		and start.mouse.click and not start.mouseClickConsumed
+	if mouseConfirm then
+		start.mouseClickConsumed = true
+	end
 	if demo then
 		if demo.nextPaletteFrame == nil then
 			local targetIdx = 1
@@ -3726,7 +3932,7 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 
 	-- accept selection
 	local autoConfirm = #validPals <= 1
-	if autoConfirm or confirm or (not demo and (getInput(cmd, menu.done.key) or timerSelect == -1)) then
+	if autoConfirm or confirm or mouseConfirm or (not demo and (getInput(cmd, menu.done.key) or timerSelect == -1)) then
 		local pal = demo and demo.pick.pal or ((curIdx == maxIdx) and (start.c[player].randPalPreview or start.f_randomPal(charRef, validPals)) or validPals[curIdx])
 		st.pal, st.currentIdx = pal, curIdx
 
@@ -3765,8 +3971,9 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 		if not autoConfirm then
 			sndPlay(motif.Snd, menu.done.snd[1], menu.done.snd[2])
 		end
-	-- next palette
-	elseif nextPalette or (not demo and getInput(cmd, menu.next.key)) then
+	-- next palette (mouse wheel down)
+	elseif nextPalette or (not demo and getInput(cmd, menu.next.key)) or mouseWheel < 0 then
+		if mouseWheel ~= 0 then start.mouseWheelConsumed = true end
 		local lastIdx = demo and #validPals or maxIdx
 		curIdx = (curIdx == lastIdx) and 1 or curIdx + 1
 		st.currentIdx = curIdx
@@ -3774,8 +3981,9 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 			applyPalette(st, validPals[curIdx])
 		end
 		sndPlay(motif.Snd, menu.value.snd[1], menu.value.snd[2])
-	-- previous palette
-	elseif not demo and getInput(cmd, menu.previous.key) then
+	-- previous palette (mouse wheel up)
+	elseif not demo and (getInput(cmd, menu.previous.key) or mouseWheel > 0) then
+		if mouseWheel ~= 0 then start.mouseWheelConsumed = true end
 		curIdx = (curIdx == 1) and maxIdx or curIdx - 1
 		st.currentIdx = curIdx
 		if curIdx < maxIdx then
@@ -3783,7 +3991,8 @@ function start.f_palMenu(side, cmd, player, member, selectState, demo)
 		end
 		sndPlay(motif.Snd, menu.value.snd[1], menu.value.snd[2])
 	-- cancel
-	elseif not demo and getInput(cmd, menu.cancel.key) then
+	elseif not demo and (start.mouseCancel or getInput(cmd, menu.cancel.key)) then
+		start.mouseCancel = false
 		resetSelectMember(side, member, charRef)
 		selectState = 0
 		sndPlay(motif.Snd, menu.cancel.snd[1], menu.cancel.snd[2])
@@ -3857,9 +4066,82 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 					start.p[side].t_cursor[member] = nil
 				end
 			end
+			-- Keep the cursor in its current column while the wheel moves
+			-- through available characters. The viewport follows at its edges.
+			local previousCursorRow = start.c[player].selY
+			local wheelDirection = 0
+			if not demo and not start.mouseWheelConsumed and start.mouse ~= nil
+				and start.mouse.wheel ~= 0 and not start.p[side].inPalMenu then
+				wheelDirection = start.mouse.wheel > 0 and -1 or 1
+				local steps = math.min(math.abs(start.mouse.wheel), motif.select_info.rows)
+				local hoverX, hoverY = start.f_mouseCell()
+				local hoverCell = hoverX ~= nil and start.t_grid[hoverY + 1][hoverX + 1] or nil
+				local overSlot = hoverCell ~= nil and hoverCell.char ~= nil
+					and hoverCell.skip ~= 1 and hoverCell.hidden ~= 2
+				if overSlot then
+					-- Mouse hover normally keeps the cursor synchronized before
+					-- the wheel event; use the cursor itself for subsequent notches.
+					local fixedX = start.c[player].selX
+					for _ = 1, steps do
+						local targetY = start.c[player].selY + wheelDirection
+						if targetY < 0 or targetY >= motif.select_info.rows then break end
+						local foundY = targetY
+						local found = false
+						while foundY >= 0 and foundY < motif.select_info.rows do
+							local candidate = start.t_grid[foundY + 1][fixedX + 1]
+							if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+								and candidate.hidden ~= 2
+								and (gameOption('Options.Team.Duplicates')
+									or candidate.char == 'randomselect'
+									or not t_reservedChars[side][candidate.char_ref]) then
+								start.c[player].selY = foundY
+								found = true
+								break
+							end
+							foundY = foundY + wheelDirection
+						end
+						if not found then break end
+					end
+					start.c[player].selX = fixedX
+					-- Move the viewport as soon as the cursor crosses its
+					-- visible edge, including when the wheel changes selection.
+					if selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
+						start.needUpdateDrawList = true
+					end
+				end
+				start.mouseWheelConsumed = true
+			end
+			-- Hover over a valid character cell updates the cursor immediately.
+			-- After wheel navigation, wait for actual pointer movement before
+			-- allowing hover to take control again.
+			start.mouseConfirm = false
+			if not demo and not start.mouseWheelLock and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
+				local hx, hy = start.f_mouseCell()
+				if hx ~= nil then
+					local cell = start.t_grid[hy + 1][hx + 1]
+					local free = cell.skip ~= 1 and cell.hidden ~= 2
+						and (gameOption('Options.Team.Duplicates') or cell.char == 'randomselect' or not t_reservedChars[side][cell.char_ref])
+					if free then
+						if hx ~= start.c[player].selX or hy ~= start.c[player].selY then
+							sndPlay(motif.Snd, start.f_getCursorData(player).cursor.move.snd[1], start.f_getCursorData(player).cursor.move.snd[2])
+						end
+						start.c[player].selX, start.c[player].selY = hx, hy
+						start.mouseConfirm = start.mouse.click and not start.mouseClickConsumed
+						if start.mouseConfirm then
+							start.mouseClickConsumed = true
+						end
+					end
+				end
+			end
 			-- calculate current position
 			if not demo then
-				start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				if wheelDirection == 0 then
+					start.c[player].selX, start.c[player].selY = start.f_cellMovement(start.c[player].selX, start.c[player].selY, cmd, side, start.f_getCursorData(player).cursor.move.snd)
+				end
+				if start.c[player].selY ~= previousCursorRow
+					and selectLayout.ensureCursorVisible(motif, start.c[player].selY) then
+					start.needUpdateDrawList = true
+				end
 			end
 			start.c[player].cell = start.c[player].selX + motif.select_info.columns * start.c[player].selY
 			local demoAtTarget = demo and demo.step == #demo.path
@@ -3867,6 +4149,13 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			main.f_preloadSetCharHighlight(player, start.c[player].selRef)
 			-- temp data not existing yet
 			if start.p[side].t_selTemp[member] == nil then
+				if start.mouseConfirm then
+					start.mouseConfirmPending = {
+						player = player,
+						x = start.c[player].selX,
+						y = start.c[player].selY
+					}
+				end
 				t_portraitPriority[side] = member
 				table.insert(start.p[side].t_selTemp, {
 					ref = start.c[player].selRef,
@@ -3881,6 +4170,19 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			else
 				local updateAnim = false
 				local slotSelected, slotChanged = start.f_slotSelected(start.c[player].cell + 1, side, cmd, player, start.c[player].selX, start.c[player].selY)
+				local pendingMouse = start.mouseConfirmPending
+				local pendingMatches = pendingMouse ~= nil and pendingMouse.player == player
+					and pendingMouse.x == start.c[player].selX and pendingMouse.y == start.c[player].selY
+				if pendingMouse ~= nil and pendingMouse.player == player and not pendingMatches then
+					start.mouseConfirmPending = nil
+				end
+				if start.mouseConfirm or pendingMatches then
+					slotSelected = true
+					start.mouseConfirm = false
+					if pendingMatches then
+						start.mouseConfirmPending = nil
+					end
+				end
 				local timerExpired = not demo and motif.select_info.timer.count ~= -1 and timerSelect == -1
 				needUpdateDrawList = slotChanged
 				local velCopy = false
@@ -4244,6 +4546,10 @@ function start.f_stageMenu()
 		end
 	end
 	local selected, handled = start.f_stageSlotSelected(main.t_selectableStageSlots[stageListNo])
+	if not selected and start.mouse ~= nil and start.mouse.click and not start.mouseClickConsumed then
+		selected, handled = true, true
+		start.mouseClickConsumed = true
+	end
 	local ref = start.f_stageMenuRef()
 	if ref ~= nil then
 		main.f_preloadBoostStage(ref)
