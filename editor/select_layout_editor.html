@@ -115,7 +115,6 @@ $("up").onclick=()=>moveUniverse(-1);$("down").onclick=()=>moveUniverse(1);
 function moveUniverse(d){const i=data.selectedUniverse,j=i+d;if(j<0||j>=data.universes.length)return;[data.universes[i],data.universes[j]]=[data.universes[j],data.universes[i]];data.selectedUniverse=j;render()}
 $("new").onclick=()=>{if(confirm("Repor a configuração de exemplo?")){data=defaultState();render()}};
 $("import").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{data=JSON.parse(await f.text());render()}catch(err){alert("JSON inválido: "+err.message)}e.target.value=""};
-old export
 
 function parseLuaConfig(source){
  const start=source.indexOf("local layout");
