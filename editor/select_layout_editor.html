@@ -171,9 +171,7 @@ function exportLua(){
  if(!importedLuaSource||!importedLuaConfig)throw new Error("Importa primeiro o teu select_layout.lua.");
  const cfg=structuredClone(importedLuaConfig),g=cfg.grid||(cfg.grid={}),s=cfg.slots||(cfg.slots={});
  const first=data.universes[0]||{cols:9,rows:5};
- const rowFrequency=new Map();
- for(const u of data.universes){const n=Math.max(1,Math.floor(finiteOr(u.rows,5)));rowFrequency.set(n,(rowFrequency.get(n)||0)+1);}
- const rowsPerUniverse=[...rowFrequency.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0]?.[0]||5;
+ const rowsPerUniverse=Math.max(1,...data.universes.map(u=>Math.max(1,Math.floor(finiteOr(u.rows,5)))));
  g.groupColumns=first.cols;g.groupRows=rowsPerUniverse;g.groupCount=data.universes.length;g.groupGapY=data.grid.groupGap;
  g.gap=[data.grid.gapX,data.grid.gapY];
  s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
