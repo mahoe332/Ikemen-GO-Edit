@@ -31,6 +31,12 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 #charname{position:absolute;left:42%;top:17%;font-size:20px;font-weight:700;color:white;text-shadow:0 2px 4px #000;cursor:move}
 #charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
 #charsprite:before{content:"";position:absolute;inset:15% 24%;border:2px solid #a9c5e8;border-radius:48% 48% 20% 20%;opacity:.55}
+.element-control{padding:9px 10px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#111a27}
+.element-control strong{display:block;margin-bottom:8px;font-size:13px;color:var(--text)}
+.element-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.element-fields label{font-size:11px;color:var(--muted)}
+.element-fields input{width:100%;margin-top:4px;box-sizing:border-box}
+.element-control .hint{display:block;margin-top:7px;color:var(--muted);font-size:10px}
 #status{color:var(--muted);font-size:12px}
 #library{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 90px);overflow:auto;position:sticky;top:14px;align-self:start}#charList{display:flex;flex-direction:column;gap:5px;max-height:70vh;overflow:auto}.char-item{padding:8px 9px;border:1px solid var(--line);border-radius:7px;background:#111a27;cursor:grab;user-select:none}.char-item:hover,.char-item.active{border-color:var(--accent);background:#20364c}.char-item small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}.slot.drop-target{outline:2px dashed #70b7ff;outline-offset:2px}.library-empty{color:var(--muted);font-size:12px;padding:10px;border:1px dashed var(--line);border-radius:7px}
 @media(max-width:1150px){main{grid-template-columns:280px minmax(0,1fr)}#library{grid-column:1/-1;position:static;max-height:320px}#charList{max-height:220px}}@media(max-width:900px){main{grid-template-columns:1fr}aside{max-height:none}#stage-viewport{height:min(72vh,720px);min-height:420px}}
@@ -54,7 +60,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <p class="small">Seleciona um slot e indica a posição com que o queres trocar. Exemplo: posição 1 com posição 30. O slot permanece alinhado na grelha.</p></section>
 <section><h2>Tamanho e posição da grelha</h2><div class="row"><label>Largura dos slots<input id="slotWidth" type="number" min="4"></label><label>Altura dos slots<input id="slotHeight" type="number" min="4"></label></div>
 <div class="row"><label>Início X<input id="gridX" type="number"></label><label>Início Y<input id="gridY" type="number"></label></div></section>
-<section><h2>Elementos do personagem</h2><p class="small">Arrasta cada elemento na pré-visualização ou ajusta as coordenadas.</p>
+<section><h2>Imagem, sprite e nome</h2><p class="small">Arrasta os elementos na pré-visualização ou ajusta posição e escala. As escalas são independentes: 100% mantém o tamanho original.</p>
 <div id="elementControls"></div></section>
 <section><h2>Universo selecionado</h2><div class="row"><button id="up">↑ Subir</button><button id="down">↓ Descer</button></div><div class="row"><label>Espaço antes do universo<input id="universeGap" type="number" min="0" max="300"></label><label>Nome<input id="universeName" type="text"></label></div></section>
 </aside>
@@ -65,12 +71,42 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
+const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,scaleX:100,scaleY:100,label:"Retrato grande"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,scaleX:100,scaleY:100,label:"Sprite de corpo inteiro"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
 let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null, importedCharacters=[], selectedLibraryCharacter=null;
 const finiteOr=(value,fallback)=>value===null||value===undefined||value===""?fallback:(Number.isFinite(Number(value))?Number(value):fallback);
 function universe(){return data.universes[data.selectedUniverse]}
 function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render();const target=$("panel").querySelector("#universe-preview-"+i);if(target)$("panel").scrollTop=target.offsetTop};line.append(b);box.append(line)})}
-function renderElementControls(){const box=$("elementControls");box.innerHTML="";for(const [key,e] of Object.entries(data.elements)){const label=document.createElement("label");label.textContent=e.label+" — X / Y (%)";const row=document.createElement("div");row.className="row";for(const axis of ["x","y"]){const inp=document.createElement("input");inp.type="number";inp.value=e[axis];inp.addEventListener("change",()=>{e[axis]=+inp.value;renderStage()});row.append(inp)}label.append(row);box.append(label)}}
+function renderElementControls(){
+ const box=$("elementControls");box.innerHTML="";
+ const definitions=[
+  {key:"portrait",title:"Imagem grande (retrato)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["scaleX","Escala horizontal (%)"],["scaleY","Escala vertical (%)"]],hint:"Controla o retrato grande apresentado ao selecionar o personagem."},
+  {key:"sprite",title:"Personagem (sprite de corpo inteiro)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["scaleX","Escala horizontal (%)"],["scaleY","Escala vertical (%)"]],hint:"Controla a imagem/sprite separado do retrato grande."},
+  {key:"name",title:"Nome do personagem",fields:[["x","Posição X (%)"],["y","Posição Y (%)"]],hint:"Ajusta o nome separadamente das duas imagens."}
+ ];
+ for(const item of definitions){
+  const e=data.elements[item.key];if(!e)continue;
+  const card=document.createElement("div");card.className="element-control";
+  const title=document.createElement("strong");title.textContent=item.title;card.append(title);
+  const fields=document.createElement("div");fields.className="element-fields";
+  for(const [prop,labelText] of item.fields){
+   const label=document.createElement("label");label.textContent=labelText;
+   const input=document.createElement("input");input.type="number";input.step="1";
+   input.value=finiteOr(e[prop],prop.startsWith("scale")?100:0);
+   if(prop.startsWith("scale")){input.min="1";input.max="500"}
+   else{input.min="0";input.max="100"}
+   input.addEventListener("change",()=>{
+    const value=Number(input.value);
+    if(!Number.isFinite(value))return;
+    e[prop]=prop.startsWith("scale")?Math.max(1,Math.min(500,value)):Math.max(0,Math.min(100,value));
+    input.value=e[prop];renderStage();
+   });
+   label.append(input);fields.append(label);
+  }
+  card.append(fields);
+  const hint=document.createElement("span");hint.className="hint";hint.textContent=item.hint;card.append(hint);
+  box.append(card);
+ }
+}
 function syncControls(){const u=universe();$("cols").value=u.cols;$("rows").value=u.rows;$("gapX").value=data.grid.gapX;$("gapY").value=data.grid.gapY;$("slotWidth").value=data.grid.slotW;$("slotHeight").value=data.grid.slotH;$("gridX").value=data.grid.x;$("gridY").value=data.grid.y;$("universeGap").value=u.gap;$("universeName").value=u.name;
 const s=u.slots.find(x=>x.id===data.selectedSlot);const si=u.slots.indexOf(s);$("slotInfo").textContent=s?"Selecionado: posição "+(si+1)+" ("+s.id+")":"Nenhum slot selecionado.";$("slotIndex").value=s?si+1:"";$("swapIndex").value="";$("slotW").value=s?.w??data.grid.slotW;$("slotH").value=s?.h??data.grid.slotH;renderElementControls()}
 function renderStage(){
@@ -98,7 +134,7 @@ yOffset+=u.rows*(data.grid.slotH+data.grid.gapY)+u.gap;
 });
 for(const [key,id] of [["portrait","portrait"],["name","charname"],["sprite","charsprite"]]){
 const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";
-if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";
+if(e.w)el.style.width=(e.w*(key==="name"?1:finiteOr(e.scaleX,100)/100))+"px";if(e.h)el.style.height=(e.h*(key==="name"?1:finiteOr(e.scaleY,100)/100))+"px";
 el.onpointerdown=ev=>startDrag(ev,el,key,e)
 }
 panel.scrollTop=savedPanelScrollTop;
@@ -155,9 +191,11 @@ function fromLua(parsed){
  data.universes=Array.from({length:universeCount},(_,i)=>({name:"Universo "+(i+1),cols,rows,gap:g.groupGapY??52,slots:Array.from({length:cols*rows},(_,j)=>({id:"u"+i+"s"+j}))}));
  const ci=c.characterImage||{},cn=c.characterName||{};
  if(Array.isArray(ci.position)){data.elements.portrait.x=finiteOr(ci.position[1],data.elements.portrait.x);data.elements.portrait.y=finiteOr(ci.position[2],data.elements.portrait.y)}
+ if(Array.isArray(ci.scale)){data.elements.portrait.scaleX=finiteOr(ci.scale[1],1)*100;data.elements.portrait.scaleY=finiteOr(ci.scale[2],1)*100}
  if(Array.isArray(cn.position)){data.elements.name.x=finiteOr(cn.position[1],data.elements.name.x);data.elements.name.y=finiteOr(cn.position[2],data.elements.name.y)}
  const playerFace=c.elements&&c.elements.playerFace;
- if(playerFace&&Array.isArray(playerFace.position)){data.elements.sprite.x=finiteOr(playerFace.position[1],data.elements.sprite.x);data.elements.sprite.y=finiteOr(playerFace.position[2],data.elements.sprite.y)}
+ if(Array.isArray(playerFace?.position)){data.elements.sprite.x=finiteOr(playerFace.position[1],data.elements.sprite.x);data.elements.sprite.y=finiteOr(playerFace.position[2],data.elements.sprite.y)}
+ if(Array.isArray(playerFace?.scale)){data.elements.sprite.scaleX=finiteOr(playerFace.scale[1],1)*100;data.elements.sprite.scaleY=finiteOr(playerFace.scale[2],1)*100}
  if(c.editor&&Array.isArray(c.editor.universes)&&c.editor.universes.length){data.universes=c.editor.universes;data.selectedUniverse=Math.max(0,Math.min(data.universes.length-1,c.editor.selectedUniverse||0));if(c.editor.grid){data.grid.slotW=c.editor.grid.slotWidth??data.grid.slotW;data.grid.slotH=c.editor.grid.slotHeight??data.grid.slotH;data.grid.slotSizeExplicit=!!c.editor.grid.slotSizeExplicit}}
  importedLuaSource=parsed.source;importedLuaConfig=parsed.config;render();
 }
@@ -187,9 +225,11 @@ function exportLua(){
  }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
+ cfg.characterImage.scale=[finiteOr(data.elements.portrait.scaleX,100)/100,finiteOr(data.elements.portrait.scaleY,100)/100];
  cfg.characterName=cfg.characterName||{};cfg.characterName.position=[finiteOr(data.elements.name.x,38.52892561983471),finiteOr(data.elements.name.y,15.475398475398475)];
  cfg.elements=cfg.elements||{};cfg.elements.playerFace=cfg.elements.playerFace||{};
  cfg.elements.playerFace.position=[finiteOr(data.elements.sprite.x,67),finiteOr(data.elements.sprite.y,27)];
+ cfg.elements.playerFace.scale=[finiteOr(data.elements.sprite.scaleX,100)/100,finiteOr(data.elements.sprite.scaleY,100)/100];
  cfg.editor.positionUnits="percent";
  const a=importedLuaSource.indexOf("{",importedLuaSource.indexOf("=",importedLuaSource.indexOf("local layout")));
  const parsed=parseLuaConfig(importedLuaSource),b=parsed.range[1];
