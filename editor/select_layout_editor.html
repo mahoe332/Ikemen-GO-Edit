@@ -25,7 +25,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 #grid{position:absolute;left:12px;top:50px;display:grid;gap:3px;align-content:start}
 .slot{border:1px solid #71839b;background:linear-gradient(145deg,#34445a,#1b2635);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#cbd7e7;font-size:10px;position:relative;cursor:grab;user-select:none}
 .slot.selected{outline:2px solid #ffd36a;outline-offset:1px}.slot .num{opacity:.7}.slot.deleted{display:none}
-.heading{position:absolute;left:12px;color:#e8edf5;font-weight:650;font-size:12px;white-space:nowrap;cursor:grab;text-shadow:0 1px 3px #000}
+.heading{position:relative;left:12px;color:#e8edf5;font-weight:650;font-size:12px;white-space:nowrap;cursor:grab;user-select:none;text-shadow:0 1px 3px #000}.heading:active{cursor:grabbing}.slot{overflow:hidden}
 #portrait{position:absolute;left:42%;top:24%;width:190px;height:250px;border:2px solid #a7bdd8;background:linear-gradient(145deg,#526b88,#1b2b40);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#fff;cursor:move}
 #charname{position:absolute;left:42%;top:17%;font-size:20px;font-weight:700;color:white;text-shadow:0 2px 4px #000;cursor:move}
 #charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
@@ -36,8 +36,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </head>
 <body>
 <header><h1>Ikemen GO — Editor de seleção</h1><div class="actions">
-<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button class="primary" id="export">Exportar configuração</button>
-<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden></div></header>
+<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Importar pasta chars</button><button id="exportSelectDef">Exportar entradas select.def</button><button class="primary" id="export">Exportar configuração</button>
+<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden></div></header>
 <main>
 <aside>
 <section><h2>Universos</h2><div id="universes"></div><div class="actions" style="margin-top:9px"><button id="addUniverse" class="primary">+ Universo</button><button id="deleteUniverse" class="danger">Apagar universo</button></div><p class="small">Seleciona um universo para editar. Usa as setas para mudar a ordem.</p></section>
@@ -63,7 +63,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <script>
 const $=id=>document.getElementById(id);
 const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
-let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null;
+let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null, importedCharacters=[];
+const finiteOr=(value,fallback)=>Number.isFinite(Number(value))?Number(value):fallback;
 function universe(){return data.universes[data.selectedUniverse]}
 function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render();const target=$("panel").querySelector("#universe-preview-"+i);if(target)$("panel").scrollTop=target.offsetTop};line.append(b);box.append(line)})}
 function renderElementControls(){const box=$("elementControls");box.innerHTML="";for(const [key,e] of Object.entries(data.elements)){const label=document.createElement("label");label.textContent=e.label+" — X / Y (%)";const row=document.createElement("div");row.className="row";for(const axis of ["x","y"]){const inp=document.createElement("input");inp.type="number";inp.value=e[axis];inp.addEventListener("change",()=>{e[axis]=+inp.value;renderStage()});row.append(inp)}label.append(row);box.append(label)}}
@@ -75,15 +76,15 @@ panel.style.width=data.grid.width+"%";
 let yOffset=0;
 data.universes.forEach((u,ui)=>{
 const group=document.createElement("div");group.id="universe-preview-"+ui;
-group.style.position="relative";group.style.marginTop=(ui===0?data.grid.y:0)+"px";group.style.marginBottom=u.gap+"px";group.style.left="0";
+group.style.position="relative";group.style.width="max-content";group.style.marginTop=(ui===0?data.grid.y:0)+"px";group.style.marginBottom=u.gap+"px";group.style.transform="translate("+(finiteOr(u.offsetX,0)*$("stage").clientWidth/100)+"px,"+(finiteOr(u.offsetY,0)*$("stage").clientHeight/100)+"px)";
 const head=document.createElement("div");head.className="heading";head.textContent=u.name;
-head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";group.append(head);
+head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";head.title="Arrasta para mover todo este universo";head.onpointerdown=ev=>startUniverseDrag(ev,ui,head);group.append(head);
 const grid=document.createElement("div");grid.style.position="relative";grid.style.left=data.grid.x+"px";grid.style.top="0";
 grid.style.display="grid";grid.style.gridTemplateColumns="repeat("+u.cols+","+data.grid.slotW+"px)";
 grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";
 u.slots.forEach((s,si)=>{
 const el=document.createElement("div");el.className="slot"+(s.id===data.selectedSlot&&ui===data.selectedUniverse?" selected":"");
-el.textContent=si+1;el.style.width=(s.w??data.grid.slotW)+"px";el.style.height=(s.h??data.grid.slotH)+"px";
+el.textContent=s.character||String(si+1);el.title=s.folder||s.character||("Slot "+(si+1));el.style.width=(s.w??data.grid.slotW)+"px";el.style.height=(s.h??data.grid.slotH)+"px";
 el.dataset.slot=s.id;el.dataset.universe=ui;
 el.onclick=e=>{e.stopPropagation();data.selectedUniverse=ui;data.selectedSlot=s.id;syncControls();renderStage()};grid.append(el)
 });
@@ -97,8 +98,9 @@ el.onpointerdown=ev=>startDrag(ev,el,key,e)
 }
 }
 function render(){renderUniverses();syncControls();renderStage()}
-function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};el.setPointerCapture?.(ev.pointerId)}
-$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{drag.obj.x=Math.max(0,Math.min(100,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(100,drag.origY+dy/drag.stage.height*100))}renderStage()});
+function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};$("stage").setPointerCapture?.(ev.pointerId)}
+function startUniverseDrag(ev,ui,el){ev.preventDefault();ev.stopPropagation();const u=data.universes[ui],stage=$("stage").getBoundingClientRect();drag={type:"universe",ui,startX:ev.clientX,startY:ev.clientY,origX:finiteOr(u.offsetX,0),origY:finiteOr(u.offsetY,0),stage};$("stage").setPointerCapture?.(ev.pointerId)}
+$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="universe"){const u=data.universes[drag.ui];u.offsetX=finiteOr(drag.origX,0)+dx/drag.stage.width*100;u.offsetY=finiteOr(drag.origY,0)+dy/drag.stage.height*100}else if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{drag.obj.x=Math.max(0,Math.min(100,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(100,drag.origY+dy/drag.stage.height*100))}renderStage()});
 $("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}});
 function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
 bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
@@ -134,7 +136,7 @@ function parseLuaConfig(source){
  let p=0;
  function ws(){while(p<tableText.length){if(/\s|,|;/.test(tableText[p])){p++;continue}if(tableText[p]==="-"&&tableText[p+1]==="-"){while(p<tableText.length&&tableText[p]!=="\n")p++;continue}break}}
  function string(){const q=tableText[p++];let out="";while(p<tableText.length){let ch=tableText[p++];if(ch===q)return out;if(ch==="\\"){const n=tableText[p++];out+=n==="n"?"\n":n==="t"?"\t":n}else out+=ch}throw new Error("Texto Lua incompleto")}
- function value(){ws();const ch=tableText[p];if(ch==="{")return table();if(ch==='"'||ch==="'")return string();const rest=tableText.slice(p);const m=rest.match(/^(true|false|nil)\b/);if(m){p+=m[0].length;return m[0]==="nil"?null:m[0]==="true"}const n=rest.match(/^-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?/);if(n){p+=n[0].length;const parts=n[0].split("/");return parts.length===2?Number(parts[0])/Number(parts[1]):Number(parts[0])}throw new Error("Valor Lua não suportado perto de: "+rest.slice(0,30))}
+ function value(){ws();const ch=tableText[p];if(ch==="{")return table();if(ch==='"'||ch==="'")return string();const rest=tableText.slice(p);const bad=rest.match(/^(?:NaN|nan|inf|infinity)\b/i);if(bad){p+=bad[0].length;return null}const m=rest.match(/^(true|false|nil)\b/);if(m){p+=m[0].length;return m[0]==="nil"?null:m[0]==="true"}const n=rest.match(/^-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?/);if(n){p+=n[0].length;const parts=n[0].split("/");return parts.length===2?Number(parts[0])/Number(parts[1]):Number(parts[0])}throw new Error("Valor Lua não suportado perto de: "+rest.slice(0,30))}
  function table(){p++;const obj={},arr=[];let hasKeys=false;while(true){ws();if(tableText[p]==="}"){p++;break}let key=null,save=p;const km=tableText.slice(p).match(/^([A-Za-z_]\w*)\s*=/);const bracket=tableText.slice(p).match(/^\[\s*(['"])(.*?)\1\s*\]\s*=/);if(km){key=km[1];p+=km[0].length;hasKeys=true}else if(bracket){key=bracket[2];p+=bracket[0].length;hasKeys=true}else p=save;const v=value();if(key!==null)obj[key]=v;else arr.push(v);ws()}if(hasKeys){arr.forEach((v,i)=>obj[i+1]=v);return obj}return arr}
  const parsed=value();if(!parsed||typeof parsed!=="object")throw new Error("A configuração não é uma tabela Lua.");return {config:parsed,range:[open,end],source};
 }
@@ -143,17 +145,18 @@ function fromLua(parsed){
  data=defaultState();data.grid={x:pos[1]??12,y:pos[2]??50,width:Math.round((c.panel?.widthRatio??(1/3))*100),slotW:sz[1]??38,slotH:sz[2]??38,slotSizeExplicit:Array.isArray(s.size)||Array.isArray(g.slotSize),gapX:gap[1]??3,gapY:gap[2]??3,groupGap:g.groupGapY??52};
  data.universes=Array.from({length:universeCount},(_,i)=>({name:"Universo "+(i+1),cols,rows,gap:g.groupGapY??52,slots:Array.from({length:cols*rows},(_,j)=>({id:"u"+i+"s"+j}))}));
  const ci=c.characterImage||{},cn=c.characterName||{};
- if(Array.isArray(ci.position)){data.elements.portrait.x=ci.position[1];data.elements.portrait.y=ci.position[2]}
- if(Array.isArray(cn.position)){data.elements.name.x=cn.position[1];data.elements.name.y=cn.position[2]}
+ if(Array.isArray(ci.position)){data.elements.portrait.x=finiteOr(ci.position[1],data.elements.portrait.x);data.elements.portrait.y=finiteOr(ci.position[2],data.elements.portrait.y)}
+ if(Array.isArray(cn.position)){data.elements.name.x=finiteOr(cn.position[1],data.elements.name.x);data.elements.name.y=finiteOr(cn.position[2],data.elements.name.y)}
  const playerFace=c.elements&&c.elements.playerFace;
- if(playerFace&&Array.isArray(playerFace.position)){data.elements.sprite.x=playerFace.position[1];data.elements.sprite.y=playerFace.position[2]}
+ if(playerFace&&Array.isArray(playerFace.position)){data.elements.sprite.x=finiteOr(playerFace.position[1],data.elements.sprite.x);data.elements.sprite.y=finiteOr(playerFace.position[2],data.elements.sprite.y)}
  if(c.editor&&Array.isArray(c.editor.universes)&&c.editor.universes.length){data.universes=c.editor.universes;data.selectedUniverse=Math.max(0,Math.min(data.universes.length-1,c.editor.selectedUniverse||0));if(c.editor.grid){data.grid.slotW=c.editor.grid.slotWidth??data.grid.slotW;data.grid.slotH=c.editor.grid.slotHeight??data.grid.slotH;data.grid.slotSizeExplicit=!!c.editor.grid.slotSizeExplicit}}
  importedLuaSource=parsed.source;importedLuaConfig=parsed.config;render();
 }
 function luaSerialize(v,indent=0){
  const pad=" ".repeat(indent),next=" ".repeat(indent+4);
  if(v===null||v===undefined)return "nil";
- if(typeof v==="boolean"||typeof v==="number")return String(v);
+ if(typeof v==="number")return Number.isFinite(v)?String(v):"nil";
+ if(typeof v==="boolean")return String(v);
  if(typeof v==="string")return JSON.stringify(v);
  if(Array.isArray(v))return "{"+(v.length?"\n"+v.map(x=>next+luaSerialize(x,indent+4)).join(",\n")+"\n"+pad:"")+"}";
  const entries=Object.entries(v);return "{"+(entries.length?"\n"+entries.map(([k,x])=>next+( /^[A-Za-z_]\w*$/.test(k) ? k : "["+JSON.stringify(k)+"]")+" = "+luaSerialize(x,indent+4)).join(",\n")+"\n"+pad:"")+"}";
@@ -167,10 +170,10 @@ function exportLua(){
  s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
  cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
- cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[data.elements.portrait.x,data.elements.portrait.y];
- cfg.characterName=cfg.characterName||{};cfg.characterName.position=[data.elements.name.x,data.elements.name.y];
+ cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
+ cfg.characterName=cfg.characterName||{};cfg.characterName.position=[finiteOr(data.elements.name.x,38.52892561983471),finiteOr(data.elements.name.y,15.475398475398475)];
  cfg.elements=cfg.elements||{};cfg.elements.playerFace=cfg.elements.playerFace||{};
- cfg.elements.playerFace.position=[data.elements.sprite.x,data.elements.sprite.y];
+ cfg.elements.playerFace.position=[finiteOr(data.elements.sprite.x,67),finiteOr(data.elements.sprite.y,27)];
  cfg.editor.positionUnits="percent";
  const a=importedLuaSource.indexOf("{",importedLuaSource.indexOf("=",importedLuaSource.indexOf("local layout")));
  const parsed=parseLuaConfig(importedLuaSource),b=parsed.range[1];
@@ -179,6 +182,9 @@ function exportLua(){
  $("status").textContent="select_layout.lua exportado. Confirma as limitações indicadas antes de usar no jogo.";
 }
 
+function importChars(files){const found=new Map();for(const file of files){const parts=(file.webkitRelativePath||file.name).split("/").filter(Boolean);if(parts.length<3||parts[parts.length-1].toLowerCase()!=="char.def")continue;const folder=parts[1];if(folder)found.set(folder,{character:folder,folder});}if(!found.size){alert("Não encontrei char.def. Seleciona a pasta chars que contém as pastas dos personagens.");return;}const u=universe(),existing=new Set(u.slots.map(s=>String(s.folder||"").toLowerCase()));let added=0;for(const item of found.values()){if(existing.has(item.folder.toLowerCase()))continue;u.slots.push({id:"char_"+Date.now().toString(36)+"_"+added,x:null,y:null,w:null,h:null,character:item.character,folder:item.folder});added++;}u.rows=Math.max(1,Math.ceil(u.slots.length/u.cols));importedCharacters=Array.from(found.values());render();$("status").textContent=added+" personagem(ns) adicionados ao Universo "+(data.selectedUniverse+1)+".";}
+$("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};
+$("exportSelectDef").onclick=()=>{const chars=universe().slots.filter(s=>s.folder).map(s=>s.folder+", order = 1");if(!chars.length)return alert("Este universo ainda não tem personagens importados.");const blob=new Blob(["; Entradas geradas a partir das pastas de personagens\\n"+chars.join("\\n")+"\\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="select_def_personagens.txt";a.click();URL.revokeObjectURL(url);$("status").textContent="Copia as entradas exportadas para a secção [Characters] do select.def."};
 $("importLua").onclick=()=>$("luaFile").click();
 $("luaFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseLuaConfig(await file.text());fromLua(parsed);$("status").textContent="select_layout.lua importado. Configuração carregada."}catch(err){alert("Não foi possível importar o Lua: "+err.message)}e.target.value=""};
 $("export").onclick=()=>{try{exportLua()}catch(err){alert(err.message)}};
