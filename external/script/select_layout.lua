@@ -49,10 +49,10 @@ local layout = {
         }
     },
     characterImage = {
-        -- Position and size of the large selected-character portrait.
+        -- Base values from the user's working Gohan configuration.
         position = {
-            29.3,
-            36.5
+            36.5,
+            24
         },
         scale = {
             0.7,
@@ -61,8 +61,8 @@ local layout = {
     },
     characterName = {
         position = {
-            38.52892561983471,
-            15.475398475398475
+            36.27474594685035,
+            64.27206815298169
         },
         offset = {
             0,
@@ -81,7 +81,10 @@ local layout = {
     },
     elements = {
         playerFace = {
-            position = nil,
+            position = {
+                67,
+                27
+            },
             scale = {
                 1,
                 1
@@ -131,7 +134,14 @@ local layout = {
         }
     },
     -- Character roster exported by the visual editor. Paths are relative to chars/.
-    characters = {},
+    characters = {
+        {
+            def = "Future_Gohan_JUS/Future_Gohan_JUS.def",
+            universe = 1,
+            slot = 1,
+            name = "Future_Gohan_JUS.def"
+        }
+    },
     editor = {
         universes = {
             {
@@ -145,7 +155,10 @@ local layout = {
                         x = nil,
                         y = nil,
                         w = nil,
-                        h = nil
+                        h = nil,
+                        character = "Future_Gohan_JUS.def",
+                        folder = "Future_Gohan_JUS",
+                        entry = "Future_Gohan_JUS/Future_Gohan_JUS.def"
                     },
                     {
                         id = "u0s1",
