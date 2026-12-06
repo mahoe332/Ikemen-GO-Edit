@@ -69,10 +69,34 @@ function renderUniverses(){const box=$("universes");box.innerHTML="";data.univer
 function renderElementControls(){const box=$("elementControls");box.innerHTML="";for(const [key,e] of Object.entries(data.elements)){const label=document.createElement("label");label.textContent=e.label+" — X / Y (%)";const row=document.createElement("div");row.className="row";for(const axis of ["x","y"]){const inp=document.createElement("input");inp.type="number";inp.value=e[axis];inp.addEventListener("change",()=>{e[axis]=+inp.value;renderStage()});row.append(inp)}label.append(row);box.append(label)}}
 function syncControls(){const u=universe();$("cols").value=u.cols;$("rows").value=u.rows;$("gapX").value=data.grid.gapX;$("gapY").value=data.grid.gapY;$("slotWidth").value=data.grid.slotW;$("slotHeight").value=data.grid.slotH;$("gridX").value=data.grid.x;$("gridY").value=data.grid.y;$("universeGap").value=u.gap;$("universeName").value=u.name;
 const s=u.slots.find(x=>x.id===data.selectedSlot);$("slotInfo").textContent=s?"Selecionado: "+s.id:"Nenhum slot selecionado.";$("slotX").value=s?.x??"";$("slotY").value=s?.y??"";$("slotW").value=s?.w??data.grid.slotW;$("slotH").value=s?.h??data.grid.slotH;renderElementControls()}
-function renderStage(){const grid=$("grid"),panel=$("panel"),stage=$("stage");panel.style.width=data.grid.width+"%";grid.style.left=data.grid.x+"px";grid.style.top=data.grid.y+"px";grid.style.gridTemplateColumns="repeat("+universe().cols+","+data.grid.slotW+"px)";grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";grid.innerHTML="";
-let yOffset=0;data.universes.forEach((u,ui)=>{if(ui===data.selectedUniverse){const head=document.createElement("div");head.className="heading";head.textContent=u.name;head.style.top=(data.grid.y-18+yOffset)+"px";head.style.left=data.grid.x+"px";head.dataset.element="heading";panel.append(head)}
-u.slots.forEach((s,si)=>{const el=document.createElement("div");el.className="slot"+(s.id===data.selectedSlot&&ui===data.selectedUniverse?" selected":"");el.textContent=si+1;el.style.width=(s.w??data.grid.slotW)+"px";el.style.height=(s.h??data.grid.slotH)+"px";el.dataset.slot=s.id;el.dataset.universe=ui;if(s.x!=null||s.y!=null){el.style.position="absolute";el.style.left=(s.x??data.grid.x)+"px";el.style.top=(s.y??(data.grid.y+yOffset+Math.floor(si/u.cols)*(data.grid.slotH+data.grid.gapY)))+"px"}el.onclick=e=>{e.stopPropagation();data.selectedUniverse=ui;data.selectedSlot=s.id;syncControls();renderStage()};el.onpointerdown=e=>startDrag(e,el,"slot",s,ui);grid.append(el)});yOffset+=u.rows*(data.grid.slotH+data.grid.gapY)+u.gap;
-});for(const [key,id] of [["portrait","portrait"],["name","charname"],["sprite","charsprite"]]){const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";el.onpointerdown=ev=>startDrag(ev,el,key,e)}
+function renderStage(){
+const panel=$("panel");panel.innerHTML="";
+panel.style.width=data.grid.width+"%";
+let yOffset=0;
+data.universes.forEach((u,ui)=>{
+const group=document.createElement("div");
+group.style.position="absolute";group.style.left="0";group.style.top=(data.grid.y+yOffset)+"px";
+const head=document.createElement("div");head.className="heading";head.textContent=u.name;
+head.style.left=data.grid.x+"px";head.style.top="-18px";head.dataset.element="heading";group.append(head);
+const grid=document.createElement("div");grid.style.position="absolute";grid.style.left=data.grid.x+"px";grid.style.top="0";
+grid.style.display="grid";grid.style.gridTemplateColumns="repeat("+u.cols+","+data.grid.slotW+"px)";
+grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";
+u.slots.forEach((s,si)=>{
+const el=document.createElement("div");el.className="slot"+(s.id===data.selectedSlot&&ui===data.selectedUniverse?" selected":"");
+el.textContent=si+1;el.style.width=(s.w??data.grid.slotW)+"px";el.style.height=(s.h??data.grid.slotH)+"px";
+el.dataset.slot=s.id;el.dataset.universe=ui;
+if(s.x!=null||s.y!=null){el.style.position="relative";el.style.left=(s.x??0)+"px";el.style.top=(s.y??0)+"px"}
+el.onclick=e=>{e.stopPropagation();data.selectedUniverse=ui;data.selectedSlot=s.id;syncControls();renderStage()};
+el.onpointerdown=e=>startDrag(e,el,"slot",s,ui);grid.append(el)
+});
+group.append(grid);panel.append(group);
+yOffset+=u.rows*(data.grid.slotH+data.grid.gapY)+u.gap;
+});
+for(const [key,id] of [["portrait","portrait"],["name","charname"],["sprite","charsprite"]]){
+const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";
+if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";
+el.onpointerdown=ev=>startDrag(ev,el,key,e)
+}
 }
 function render(){renderUniverses();syncControls();renderStage()}
 function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};el.setPointerCapture?.(ev.pointerId)}
