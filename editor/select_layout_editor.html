@@ -47,7 +47,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <div class="actions"><button id="addSlot">+ Slot extra</button><button id="removeSlot" class="danger">Apagar slot selecionado</button></div>
 <p class="small">Slots extra são adicionados no fim da grelha. Aumenta colunas para acrescentar na horizontal ou linhas para acrescentar na vertical.</p></section>
 <section><h2>Slot selecionado</h2><div id="slotInfo" class="small">Nenhum slot selecionado.</div>
-<div class="row"><label>Posição na grelha<input id="slotIndex" type="number" min="1"></label><label>Trocar com posição<input id="swapIndex" type="number" min="1"></label></div><div class="actions"><button id="swapSlot" class="primary">Trocar posições</button></div>
+<div class="row"><label>Posição atual<input id="slotIndex" type="number" min="1" readonly></label><label>Trocar com posição<input id="swapIndex" type="number" min="1"></label></div><div class="actions"><button id="swapSlot" class="primary">Trocar posições</button></div>
 <div class="row"><label>Largura individual<input id="slotW" type="number" min="4"></label><label>Altura individual<input id="slotH" type="number" min="4"></label></div>
 <p class="small">Seleciona um slot e indica a posição com que o queres trocar. Exemplo: posição 1 com posição 30. O slot permanece alinhado na grelha.</p></section>
 <section><h2>Tamanho e posição da grelha</h2><div class="row"><label>Largura dos slots<input id="slotWidth" type="number" min="4"></label><label>Altura dos slots<input id="slotHeight" type="number" min="4"></label></div>
@@ -65,7 +65,7 @@ const $=id=>document.getElementById(id);
 const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
 let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null;
 function universe(){return data.universes[data.selectedUniverse]}
-function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render()};line.append(b);box.append(line)})}
+function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render();const target=$("panel").querySelector("#universe-preview-"+i);if(target)$("panel").scrollTop=target.offsetTop};line.append(b);box.append(line)})}
 function renderElementControls(){const box=$("elementControls");box.innerHTML="";for(const [key,e] of Object.entries(data.elements)){const label=document.createElement("label");label.textContent=e.label+" — X / Y (%)";const row=document.createElement("div");row.className="row";for(const axis of ["x","y"]){const inp=document.createElement("input");inp.type="number";inp.value=e[axis];inp.addEventListener("change",()=>{e[axis]=+inp.value;renderStage()});row.append(inp)}label.append(row);box.append(label)}}
 function syncControls(){const u=universe();$("cols").value=u.cols;$("rows").value=u.rows;$("gapX").value=data.grid.gapX;$("gapY").value=data.grid.gapY;$("slotWidth").value=data.grid.slotW;$("slotHeight").value=data.grid.slotH;$("gridX").value=data.grid.x;$("gridY").value=data.grid.y;$("universeGap").value=u.gap;$("universeName").value=u.name;
 const s=u.slots.find(x=>x.id===data.selectedSlot);const si=u.slots.indexOf(s);$("slotInfo").textContent=s?"Selecionado: posição "+(si+1)+" ("+s.id+")":"Nenhum slot selecionado.";$("slotIndex").value=s?si+1:"";$("swapIndex").value="";$("slotW").value=s?.w??data.grid.slotW;$("slotH").value=s?.h??data.grid.slotH;renderElementControls()}
@@ -74,7 +74,7 @@ const panel=$("panel");panel.innerHTML="";
 panel.style.width=data.grid.width+"%";
 let yOffset=0;
 data.universes.forEach((u,ui)=>{
-const group=document.createElement("div");
+const group=document.createElement("div");group.id="universe-preview-"+ui;
 group.style.position="relative";group.style.marginTop=(ui===0?data.grid.y:0)+"px";group.style.marginBottom=u.gap+"px";group.style.left="0";
 const head=document.createElement("div");head.className="heading";head.textContent=u.name;
 head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";group.append(head);
