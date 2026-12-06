@@ -31,6 +31,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 #charname{position:absolute;left:42%;top:17%;font-size:20px;font-weight:700;color:white;text-shadow:0 2px 4px #000;cursor:move}
 #charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
 #charsprite:before{content:"";position:absolute;inset:15% 24%;border:2px solid #a9c5e8;border-radius:48% 48% 20% 20%;opacity:.55}
+#portrait,#charsprite{box-sizing:border-box}
+.resize-handle{position:absolute;right:2px;bottom:2px;width:16px;height:16px;z-index:5;cursor:nwse-resize;border-right:3px solid #fff;border-bottom:3px solid #fff;background:#70b7ff55;border-radius:2px;touch-action:none}
 .element-control{padding:9px 10px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#111a27}
 .element-control strong{display:block;margin-bottom:8px;font-size:13px;color:var(--text)}
 .element-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -66,12 +68,12 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </aside>
 <div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização — 1280 × 720</strong><span id="status">Proporção igual à resolução localcoord do Ikemen.</span></div>
 <div id="stage-viewport"><div id="stage"><div id="panel"><div id="grid"></div></div><div id="portrait">Imagem / portrait<br>do personagem</div><div id="charname">Nome do personagem</div><div id="charsprite">Sprite de apresentação<br>(fora do slot)</div></div></div>
-<div class="small">Pré-visualização ilustrativa. Arrasta os elementos ou usa os controlos de posição e escala. Importa o teu select_layout.lua para carregar a configuração atual e exporta o Lua para aplicar as alterações no jogo.</div></div>
+<div class="small">Pré-visualização ilustrativa. Arrasta os elementos para mover; arrasta a pega no canto inferior direito ou escreve largura e altura em píxeis para redimensionar. Importa o teu select_layout.lua e exporta o Lua para aplicar as alterações no jogo.</div></div>
 <section id="library"><h2>Biblioteca de personagens</h2><p class="small">Os personagens encontrados aparecem aqui. Arrasta-os para um slot ou seleciona um personagem e depois clica no slot desejado. A biblioteca não altera a grelha automaticamente.</p><div class="actions"><button id="clearLibrary">Limpar biblioteca</button></div><div id="libraryCount" class="small">Nenhuma pasta lida.</div><div id="charList"><div class="library-empty">Seleciona «Ler pasta chars» para procurar ficheiros .def.</div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,scaleX:100,scaleY:100,label:"Retrato grande"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,scaleX:100,scaleY:100,label:"Sprite de corpo inteiro"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
+const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Retrato grande"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de corpo inteiro"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
 let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null, importedCharacters=[], selectedLibraryCharacter=null;
 const finiteOr=(value,fallback)=>value===null||value===undefined||value===""?fallback:(Number.isFinite(Number(value))?Number(value):fallback);
 function universe(){return data.universes[data.selectedUniverse]}
@@ -79,8 +81,8 @@ function renderUniverses(){const box=$("universes");box.innerHTML="";data.univer
 function renderElementControls(){
  const box=$("elementControls");box.innerHTML="";
  const definitions=[
-  {key:"portrait",title:"Imagem grande (retrato)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["scaleX","Escala horizontal (%)"],["scaleY","Escala vertical (%)"]],hint:"Controla o retrato grande apresentado ao selecionar o personagem."},
-  {key:"sprite",title:"Personagem (sprite de corpo inteiro)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["scaleX","Escala horizontal (%)"],["scaleY","Escala vertical (%)"]],hint:"Controla a imagem/sprite separado do retrato grande."},
+  {key:"portrait",title:"Imagem grande (retrato)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura (px)"],["h","Altura (px)"]],hint:"Controla a posição e o tamanho real do retrato. Também podes arrastar a pega no canto inferior direito da pré-visualização."},
+  {key:"sprite",title:"Personagem (sprite de corpo inteiro)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura (px)"],["h","Altura (px)"]],hint:"Controla a posição e o tamanho do sprite separado. Também podes arrastar a pega no canto inferior direito."},
   {key:"name",title:"Nome do personagem",fields:[["x","Posição X (%)"],["y","Posição Y (%)"]],hint:"Ajusta o nome separadamente das duas imagens."}
  ];
  for(const item of definitions){
@@ -91,13 +93,12 @@ function renderElementControls(){
   for(const [prop,labelText] of item.fields){
    const label=document.createElement("label");label.textContent=labelText;
    const input=document.createElement("input");input.type="number";input.step="1";
-   input.value=finiteOr(e[prop],prop.startsWith("scale")?100:0);
-   if(prop.startsWith("scale")){input.min="1";input.max="500"}
-   else{input.min="0";input.max="100"}
+   input.value=finiteOr(e[prop],prop==="w"?(item.key==="portrait"?190:170):prop==="h"?(item.key==="portrait"?250:270):0);
+   if(prop==="x"||prop==="y"){input.min="0";input.max="100";input.step="0.1"}
+   else{input.min="10";input.max=prop==="w"?"1280":"720";input.step="1"}
    input.addEventListener("change",()=>{
-    const value=Number(input.value);
-    if(!Number.isFinite(value))return;
-    e[prop]=prop.startsWith("scale")?Math.max(1,Math.min(500,value)):Math.max(0,Math.min(100,value));
+    const value=Number(input.value);if(!Number.isFinite(value))return;
+    e[prop]=(prop==="x"||prop==="y")?Math.max(0,Math.min(100,value)):Math.max(10,Math.min(prop==="w"?1280:720,value));
     input.value=e[prop];renderStage();
    });
    label.append(input);fields.append(label);
@@ -134,8 +135,13 @@ yOffset+=u.rows*(data.grid.slotH+data.grid.gapY)+u.gap;
 });
 for(const [key,id] of [["portrait","portrait"],["name","charname"],["sprite","charsprite"]]){
 const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";
-if(e.w)el.style.width=(e.w*(key==="name"?1:finiteOr(e.scaleX,100)/100))+"px";if(e.h)el.style.height=(e.h*(key==="name"?1:finiteOr(e.scaleY,100)/100))+"px";
-el.onpointerdown=ev=>startDrag(ev,el,key,e)
+if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";
+el.onpointerdown=ev=>startDrag(ev,el,key,e);
+if(key!=="name"){
+ let handle=el.querySelector(".resize-handle");
+ if(!handle){handle=document.createElement("span");handle.className="resize-handle";handle.title="Arrasta para alterar largura e altura";el.append(handle)}
+ handle.onpointerdown=ev=>startResize(ev,el,key,e);
+}
 }
 panel.scrollTop=savedPanelScrollTop;
 }
@@ -144,7 +150,26 @@ window.addEventListener("resize",fitStage);
 function render(){fitStage();renderUniverses();syncControls();renderStage()}
 function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,el,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};$("stage").setPointerCapture?.(ev.pointerId)}
 function startUniverseDrag(ev,ui,el){ev.preventDefault();ev.stopPropagation();const u=data.universes[ui],stage=$("stage").getBoundingClientRect();drag={type:"universe",ui,startX:ev.clientX,startY:ev.clientY,origX:finiteOr(u.offsetX,0),origY:finiteOr(u.offsetY,0),stage};$("stage").setPointerCapture?.(ev.pointerId)}
-$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="universe"){const u=data.universes[drag.ui];u.offsetX=finiteOr(drag.origX,0)+dx/drag.stage.width*100;u.offsetY=finiteOr(drag.origY,0)+dy/drag.stage.height*100}else if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{const maxX=Math.max(0,(1280-drag.el.offsetWidth)/1280*100),maxY=Math.max(0,(720-drag.el.offsetHeight)/720*100);drag.obj.x=Math.max(0,Math.min(maxX,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(maxY,drag.origY+dy/drag.stage.height*100))}renderStage()});
+function startResize(ev,el,key,obj){
+ ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();
+ drag={type:"resize",obj,el,key,startX:ev.clientX,startY:ev.clientY,origW:finiteOr(obj.w,key==="portrait"?190:170),origH:finiteOr(obj.h,key==="portrait"?250:270),stage};
+ $("stage").setPointerCapture?.(ev.pointerId);
+}
+$("stage").addEventListener("pointermove",e=>{
+ if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+ if(drag.type==="resize"){
+  drag.obj.w=Math.max(10,Math.min(1280,drag.origW+dx*1280/drag.stage.width));
+  drag.obj.h=Math.max(10,Math.min(720,drag.origH+dy*720/drag.stage.height));
+ }else if(drag.type==="universe"){
+  const u=data.universes[drag.ui];u.offsetX=finiteOr(drag.origX,0)+dx/drag.stage.width*100;u.offsetY=finiteOr(drag.origY,0)+dy/drag.stage.height*100;
+ }else if(drag.type==="slot"){
+  drag.obj.x=Math.round(drag.origX+dx*$("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy*$("stage").clientHeight/drag.stage.height);
+ }else{
+  const maxX=Math.max(0,(1280-drag.el.offsetWidth)/1280*100),maxY=Math.max(0,(720-drag.el.offsetHeight)/720*100);
+  drag.obj.x=Math.max(0,Math.min(maxX,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(maxY,drag.origY+dy/drag.stage.height*100));
+ }
+ renderStage();
+});
 $("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}});
 function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
 bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
@@ -191,11 +216,11 @@ function fromLua(parsed){
  data.universes=Array.from({length:universeCount},(_,i)=>({name:"Universo "+(i+1),cols,rows,gap:g.groupGapY??52,slots:Array.from({length:cols*rows},(_,j)=>({id:"u"+i+"s"+j}))}));
  const ci=c.characterImage||{},cn=c.characterName||{};
  if(Array.isArray(ci.position)){data.elements.portrait.x=finiteOr(ci.position[1],data.elements.portrait.x);data.elements.portrait.y=finiteOr(ci.position[2],data.elements.portrait.y)}
- if(Array.isArray(ci.scale)){data.elements.portrait.scaleX=finiteOr(ci.scale[1],1)*100;data.elements.portrait.scaleY=finiteOr(ci.scale[2],1)*100}
+ if(Array.isArray(ci.scale)){data.elements.portrait.w=190*finiteOr(ci.scale[1],1);data.elements.portrait.h=250*finiteOr(ci.scale[2],1)}
  if(Array.isArray(cn.position)){data.elements.name.x=finiteOr(cn.position[1],data.elements.name.x);data.elements.name.y=finiteOr(cn.position[2],data.elements.name.y)}
  const playerFace=c.elements&&c.elements.playerFace;
  if(Array.isArray(playerFace?.position)){data.elements.sprite.x=finiteOr(playerFace.position[1],data.elements.sprite.x);data.elements.sprite.y=finiteOr(playerFace.position[2],data.elements.sprite.y)}
- if(Array.isArray(playerFace?.scale)){data.elements.sprite.scaleX=finiteOr(playerFace.scale[1],1)*100;data.elements.sprite.scaleY=finiteOr(playerFace.scale[2],1)*100}
+ if(Array.isArray(playerFace?.scale)){data.elements.sprite.w=170*finiteOr(playerFace.scale[1],1);data.elements.sprite.h=270*finiteOr(playerFace.scale[2],1)}
  if(c.editor&&Array.isArray(c.editor.universes)&&c.editor.universes.length){data.universes=c.editor.universes;data.selectedUniverse=Math.max(0,Math.min(data.universes.length-1,c.editor.selectedUniverse||0));if(c.editor.grid){data.grid.slotW=c.editor.grid.slotWidth??data.grid.slotW;data.grid.slotH=c.editor.grid.slotHeight??data.grid.slotH;data.grid.slotSizeExplicit=!!c.editor.grid.slotSizeExplicit}}
  importedLuaSource=parsed.source;importedLuaConfig=parsed.config;render();
 }
@@ -225,11 +250,11 @@ function exportLua(){
  }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
- cfg.characterImage.scale=[finiteOr(data.elements.portrait.scaleX,100)/100,finiteOr(data.elements.portrait.scaleY,100)/100];
+ cfg.characterImage.scale=[finiteOr(data.elements.portrait.w,190)/190,finiteOr(data.elements.portrait.h,250)/250];
  cfg.characterName=cfg.characterName||{};cfg.characterName.position=[finiteOr(data.elements.name.x,38.52892561983471),finiteOr(data.elements.name.y,15.475398475398475)];
  cfg.elements=cfg.elements||{};cfg.elements.playerFace=cfg.elements.playerFace||{};
  cfg.elements.playerFace.position=[finiteOr(data.elements.sprite.x,67),finiteOr(data.elements.sprite.y,27)];
- cfg.elements.playerFace.scale=[finiteOr(data.elements.sprite.scaleX,100)/100,finiteOr(data.elements.sprite.scaleY,100)/100];
+ cfg.elements.playerFace.scale=[finiteOr(data.elements.sprite.w,170)/170,finiteOr(data.elements.sprite.h,270)/270];
  cfg.editor.positionUnits="percent";
  const a=importedLuaSource.indexOf("{",importedLuaSource.indexOf("=",importedLuaSource.indexOf("local layout")));
  const parsed=parseLuaConfig(importedLuaSource),b=parsed.range[1];
