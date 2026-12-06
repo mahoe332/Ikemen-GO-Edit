@@ -211,17 +211,21 @@ function layout.setScrollRows(motif, firstRow)
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
     state.targetPosY = state.basePosY - rowPosition(state.scrollRows)
-    -- Apply the viewport position immediately; this is the previously working
-    -- behavior and avoids the eased position getting out of sync with the draw list.
-    state.currentPosY = state.targetPosY
-    motif.select_info.pos[2] = state.targetPosY
     return state.scrollRows
 end
 
--- Scrolling is applied directly in setScrollRows so the grid and draw list
--- always use the same viewport position.
+-- Reapply the target viewport position every frame. Other selection code can
+-- update motif.select_info.pos while processing the cursor; enforcing the
+-- target here keeps the grid from being reset before its draw list is rebuilt.
 function layout.updateScroll(motif)
-    return false
+    if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
+        return false
+    end
+    local target = state.targetPosY or state.basePosY
+    local changed = motif.select_info.pos[2] ~= target
+    state.currentPosY = target
+    motif.select_info.pos[2] = target
+    return changed
 end
 
 function layout.ensureCursorVisible(motif, row)
