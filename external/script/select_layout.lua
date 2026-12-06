@@ -226,7 +226,7 @@ function layout.updateScroll(motif)
         if current == target then return false end
         current = target
     else
-        current = current + difference * 0.24
+        current = current + difference * 0.12
     end
     state.currentPosY = current
     motif.select_info.pos[2] = current
