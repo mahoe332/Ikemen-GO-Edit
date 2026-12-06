@@ -31,7 +31,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 #charname{position:absolute;left:42%;top:17%;font-size:20px;font-weight:700;color:white;text-shadow:0 2px 4px #000;cursor:move}
 #charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
 #charsprite:before{content:"";position:absolute;inset:15% 24%;border:2px solid #a9c5e8;border-radius:48% 48% 20% 20%;opacity:.55}
-#portrait,#charsprite{box-sizing:border-box}
+#portrait,#charsprite{box-sizing:border-box}#portrait:after,#charsprite:after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border:2px solid #10141d;border-radius:50%;background:#ffd36a;pointer-events:none;z-index:4}
 .resize-handle{position:absolute;right:2px;bottom:2px;width:16px;height:16px;z-index:5;cursor:nwse-resize;border-right:3px solid #fff;border-bottom:3px solid #fff;background:#70b7ff55;border-radius:2px;touch-action:none}
 .element-control{padding:9px 10px;margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#111a27}
 .element-control strong{display:block;margin-bottom:8px;font-size:13px;color:var(--txt)}
@@ -46,8 +46,8 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </head>
 <body>
 <header><h1>Ikemen GO — Editor de seleção</h1><div class="actions">
-<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Ler pasta chars</button><button id="importSelectDef">Importar select.def</button><button id="exportSelectDef">Exportar select.def (opcional)</button><button class="primary" id="export">Exportar configuração</button>
-<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden><input id="selectDefFile" type="file" accept=".def,text/plain" hidden></div></header>
+<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importSystemDef">Importar system.def</button><button id="importChars">Ler pasta chars</button><button id="importSelectDef">Importar select.def</button><button id="exportSelectDef">Exportar select.def (opcional)</button><button class="primary" id="export">Exportar configuração</button>
+<input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="systemDefFile" type="file" accept=".def,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden><input id="selectDefFile" type="file" accept=".def,text/plain" hidden></div></header>
 <main>
 <aside>
 <section><h2>Universos</h2><div id="universes"></div><div class="actions" style="margin-top:9px"><button id="addUniverse" class="primary">+ Universo</button><button id="deleteUniverse" class="danger">Apagar universo</button></div><p class="small">Seleciona um universo para editar. Usa as setas para mudar a ordem.</p></section>
@@ -66,14 +66,18 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <div id="elementControls"></div></section>
 <section><h2>Universo selecionado</h2><div class="row"><button id="up">↑ Subir</button><button id="down">↓ Descer</button></div><div class="row"><label>Espaço antes do universo<input id="universeGap" type="number" min="0" max="300"></label><label>Nome<input id="universeName" type="text"></label></div></section>
 </aside>
-<div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização — 1280 × 720</strong><span id="status">Proporção igual à resolução localcoord do Ikemen.</span></div>
+<div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização — 1280 × 720</strong><span id="status">Importa o system.def para alinhar a escala-base do screenpack.</span></div>
 <div id="stage-viewport"><div id="stage"><div id="panel"><div id="grid"></div></div><div id="portrait">Imagem / portrait<br>do personagem</div><div id="charname">Nome do personagem</div><div id="charsprite">Sprite de apresentação<br>(fora do slot)</div></div></div>
-<div class="small">Pré-visualização ilustrativa. Arrasta os elementos para mover; arrasta a pega no canto inferior direito ou escreve largura e altura em píxeis para redimensionar. Importa o teu select_layout.lua e exporta o Lua para aplicar as alterações no jogo.</div></div>
+<div class="small">A posição X/Y representa o ponto de origem enviado ao jogo. O tamanho é calculado a partir das escalas originais de face.scale e face2.scale do system.def; a dimensão visual final também depende dos sprites/animações do personagem. Arrasta a pega no canto inferior direito ou edita largura e altura em píxeis.</div></div>
 <section id="library"><h2>Biblioteca de personagens</h2><p class="small">Os personagens encontrados aparecem aqui. Arrasta-os para um slot ou seleciona um personagem e depois clica no slot desejado. A biblioteca não altera a grelha automaticamente.</p><div class="actions"><button id="clearLibrary">Limpar biblioteca</button></div><div id="libraryCount" class="small">Nenhuma pasta lida.</div><div id="charList"><div class="library-empty">Seleciona «Ler pasta chars» para procurar ficheiros .def.</div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Retrato grande"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de corpo inteiro"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
+const elementReference={portrait:[190,250],sprite:[170,270]};
+let screenpackScales={portrait:[0.75,0.75],sprite:[1,1]};
+let screenpackLocalcoord=[1280,720];
+const baseDimension=(element,axis)=>elementReference[element][axis]*screenpackScales[element][axis];
+const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,slotSizeExplicit:false,gapX:3,gapY:3,groupGap:52},elements:{portrait:{x:42,y:24,w:baseDimension("portrait",0),h:baseDimension("portrait",1),label:"Retrato grande"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:baseDimension("sprite",0),h:baseDimension("sprite",1),label:"Sprite de corpo inteiro"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
 let data=defaultState(), selectedElement=null, drag=null, importedLuaSource=null, importedLuaConfig=null, importedCharacters=[], selectedLibraryCharacter=null;
 const finiteOr=(value,fallback)=>value===null||value===undefined||value===""?fallback:(Number.isFinite(Number(value))?Number(value):fallback);
 function universe(){return data.universes[data.selectedUniverse]}
@@ -93,7 +97,8 @@ function renderElementControls(){
   for(const [prop,labelText] of item.fields){
    const label=document.createElement("label");label.textContent=labelText;
    const input=document.createElement("input");input.type="number";input.step="1";
-   input.value=finiteOr(e[prop],prop==="w"?(item.key==="portrait"?190:170):prop==="h"?(item.key==="portrait"?250:270):0);
+   const scaleKey=item.key==="portrait"?"portrait":"sprite";
+   input.value=finiteOr(e[prop],prop==="w"?baseDimension(scaleKey,0):prop==="h"?baseDimension(scaleKey,1):0);
    if(prop==="x"||prop==="y"){input.min="0";input.max="100";input.step="0.1"}
    else{input.min="10";input.max=prop==="w"?"1280":"720";input.step="1"}
    input.addEventListener("change",()=>{
@@ -152,7 +157,8 @@ function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();c
 function startUniverseDrag(ev,ui,el){ev.preventDefault();ev.stopPropagation();const u=data.universes[ui],stage=$("stage").getBoundingClientRect();drag={type:"universe",ui,startX:ev.clientX,startY:ev.clientY,origX:finiteOr(u.offsetX,0),origY:finiteOr(u.offsetY,0),stage};$("stage").setPointerCapture?.(ev.pointerId)}
 function startResize(ev,el,key,obj){
  ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();
- drag={type:"resize",obj,el,key,startX:ev.clientX,startY:ev.clientY,origW:finiteOr(obj.w,key==="portrait"?190:170),origH:finiteOr(obj.h,key==="portrait"?250:270),stage};
+ const scaleKey=key==="portrait"?"portrait":"sprite";
+ drag={type:"resize",obj,el,key,startX:ev.clientX,startY:ev.clientY,origW:finiteOr(obj.w,baseDimension(scaleKey,0)),origH:finiteOr(obj.h,baseDimension(scaleKey,1)),stage};
  $("stage").setPointerCapture?.(ev.pointerId);
 }
 $("stage").addEventListener("pointermove",e=>{
@@ -212,15 +218,18 @@ function parseLuaConfig(source){
 }
 function fromLua(parsed){
  const c=parsed.config,g=c.grid||{},s=c.slots||{},gap=g.gap||[3,3],pos=s.position||[12,50],sz=s.size||g.slotSize||[38,38],universeCount=Math.max(1,g.groupCount||5),rows=Math.max(1,g.groupRows||5),cols=Math.max(1,g.groupColumns||9);
+ const savedBase=c.editor&&c.editor.previewBaseScale;
+ if(savedBase){if(Array.isArray(savedBase.characterImage))screenpackScales.portrait=[finiteOr(savedBase.characterImage[1],0.75),finiteOr(savedBase.characterImage[2],0.75)];if(Array.isArray(savedBase.playerFace))screenpackScales.sprite=[finiteOr(savedBase.playerFace[1],1),finiteOr(savedBase.playerFace[2],1)]}
+ if(c.editor&&Array.isArray(c.editor.previewLocalcoord))screenpackLocalcoord=[finiteOr(c.editor.previewLocalcoord[1],1280),finiteOr(c.editor.previewLocalcoord[2],720)];
  data=defaultState();data.grid={x:pos[1]??12,y:pos[2]??50,width:Math.round((c.panel?.widthRatio??(1/3))*100),slotW:sz[1]??38,slotH:sz[2]??38,slotSizeExplicit:Array.isArray(s.size)||Array.isArray(g.slotSize),gapX:gap[1]??3,gapY:gap[2]??3,groupGap:g.groupGapY??52};
  data.universes=Array.from({length:universeCount},(_,i)=>({name:"Universo "+(i+1),cols,rows,gap:g.groupGapY??52,slots:Array.from({length:cols*rows},(_,j)=>({id:"u"+i+"s"+j}))}));
  const ci=c.characterImage||{},cn=c.characterName||{};
  if(Array.isArray(ci.position)){data.elements.portrait.x=finiteOr(ci.position[1],data.elements.portrait.x);data.elements.portrait.y=finiteOr(ci.position[2],data.elements.portrait.y)}
- if(Array.isArray(ci.scale)){data.elements.portrait.w=190*finiteOr(ci.scale[1],1);data.elements.portrait.h=250*finiteOr(ci.scale[2],1)}
+ if(Array.isArray(ci.scale)){data.elements.portrait.w=baseDimension("portrait",0)*finiteOr(ci.scale[1],1);data.elements.portrait.h=baseDimension("portrait",1)*finiteOr(ci.scale[2],1)}
  if(Array.isArray(cn.position)){data.elements.name.x=finiteOr(cn.position[1],data.elements.name.x);data.elements.name.y=finiteOr(cn.position[2],data.elements.name.y)}
  const playerFace=c.elements&&c.elements.playerFace;
  if(Array.isArray(playerFace?.position)){data.elements.sprite.x=finiteOr(playerFace.position[1],data.elements.sprite.x);data.elements.sprite.y=finiteOr(playerFace.position[2],data.elements.sprite.y)}
- if(Array.isArray(playerFace?.scale)){data.elements.sprite.w=170*finiteOr(playerFace.scale[1],1);data.elements.sprite.h=270*finiteOr(playerFace.scale[2],1)}
+ if(Array.isArray(playerFace?.scale)){data.elements.sprite.w=baseDimension("sprite",0)*finiteOr(playerFace.scale[1],1);data.elements.sprite.h=baseDimension("sprite",1)*finiteOr(playerFace.scale[2],1)}
  if(c.editor&&Array.isArray(c.editor.universes)&&c.editor.universes.length){data.universes=c.editor.universes;data.selectedUniverse=Math.max(0,Math.min(data.universes.length-1,c.editor.selectedUniverse||0));if(c.editor.grid){data.grid.slotW=c.editor.grid.slotWidth??data.grid.slotW;data.grid.slotH=c.editor.grid.slotHeight??data.grid.slotH;data.grid.slotSizeExplicit=!!c.editor.grid.slotSizeExplicit}}
  importedLuaSource=parsed.source;importedLuaConfig=parsed.config;render();
 }
@@ -241,7 +250,7 @@ function exportLua(){
  g.groupColumns=first.cols;g.groupRows=rowsPerUniverse;g.groupCount=data.universes.length;g.groupGapY=data.grid.groupGap;
  g.gap=[data.grid.gapX,data.grid.gapY];
  s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
- cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
+ cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit},previewBaseScale:{characterImage:screenpackScales.portrait,playerFace:screenpackScales.sprite},previewLocalcoord:screenpackLocalcoord};
  cfg.characters=[];
  data.universes.forEach((u,ui)=>u.slots.forEach((slot,si)=>{
   const defPath=String(slot.entry||"").replace(/\\/g,"/").replace(/^\/+|\/+$/g,"");
@@ -250,11 +259,11 @@ function exportLua(){
  }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
- cfg.characterImage.scale=[finiteOr(data.elements.portrait.w,190)/190,finiteOr(data.elements.portrait.h,250)/250];
+ cfg.characterImage.scale=[finiteOr(data.elements.portrait.w,baseDimension("portrait",0))/baseDimension("portrait",0),finiteOr(data.elements.portrait.h,baseDimension("portrait",1))/baseDimension("portrait",1)];
  cfg.characterName=cfg.characterName||{};cfg.characterName.position=[finiteOr(data.elements.name.x,38.52892561983471),finiteOr(data.elements.name.y,15.475398475398475)];
  cfg.elements=cfg.elements||{};cfg.elements.playerFace=cfg.elements.playerFace||{};
  cfg.elements.playerFace.position=[finiteOr(data.elements.sprite.x,67),finiteOr(data.elements.sprite.y,27)];
- cfg.elements.playerFace.scale=[finiteOr(data.elements.sprite.w,170)/170,finiteOr(data.elements.sprite.h,270)/270];
+ cfg.elements.playerFace.scale=[finiteOr(data.elements.sprite.w,baseDimension("sprite",0))/baseDimension("sprite",0),finiteOr(data.elements.sprite.h,baseDimension("sprite",1))/baseDimension("sprite",1)];
  cfg.editor.positionUnits="percent";
  const a=importedLuaSource.indexOf("{",importedLuaSource.indexOf("=",importedLuaSource.indexOf("local layout")));
  const parsed=parseLuaConfig(importedLuaSource),b=parsed.range[1];
@@ -263,6 +272,48 @@ function exportLua(){
  $("status").textContent="select_layout.lua exportado com "+(cfg.characters.length)+" personagem(ns). Substitui o ficheiro em external/script; não precisas de editar select.def.";
 }
 
+function parseSystemDefText(source){
+ const result={localcoord:null,faceScale:null,face2Scale:null};
+ let section="";
+ const parsePair=value=>{
+  const parts=String(value).split(",").map(part=>Number(part.trim()));
+  if(parts.length<1||!Number.isFinite(parts[0])||parts[0]<=0)return null;
+  const second=parts.length>1&&Number.isFinite(parts[1])&&parts[1]>0?parts[1]:parts[0];
+  return [parts[0],second];
+ };
+ for(const raw of String(source||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/)){
+  const line=raw.split(";")[0].trim();
+  if(!line)continue;
+  const heading=line.match(/^\\[([^\\]]+)\\]/);
+  if(heading){section=heading[1].trim().toLowerCase();continue}
+  const pair=line.match(/^([a-z0-9_.]+)\\s*=\\s*(.+)$/i);
+  if(!pair)continue;
+  const key=pair[1].trim().toLowerCase(),value=pair[2].trim();
+  if(section==="info"&&key==="localcoord")result.localcoord=parsePair(value);
+  if(section==="select info"&&key==="face.scale")result.faceScale=parsePair(value);
+  if(section==="select info"&&key==="face2.scale")result.face2Scale=parsePair(value);
+ }
+ if(!result.faceScale&&!result.face2Scale)throw new Error("Não encontrei face.scale nem face2.scale na secção [Select Info] do system.def.");
+ return result;
+}
+function importSystemDefText(source){
+ const parsed=parseSystemDefText(source);
+ const multiplier={
+  portrait:[data.elements.portrait.w/baseDimension("portrait",0),data.elements.portrait.h/baseDimension("portrait",1)],
+  sprite:[data.elements.sprite.w/baseDimension("sprite",0),data.elements.sprite.h/baseDimension("sprite",1)]
+ };
+ if(parsed.faceScale)screenpackScales.portrait=parsed.faceScale;
+ if(parsed.face2Scale)screenpackScales.sprite=parsed.face2Scale;
+ if(parsed.localcoord)screenpackLocalcoord=parsed.localcoord;
+ data.elements.portrait.w=baseDimension("portrait",0)*multiplier.portrait[0];
+ data.elements.portrait.h=baseDimension("portrait",1)*multiplier.portrait[1];
+ data.elements.sprite.w=baseDimension("sprite",0)*multiplier.sprite[0];
+ data.elements.sprite.h=baseDimension("sprite",1)*multiplier.sprite[1];
+ render();
+ const coord=screenpackLocalcoord[0]+" × "+screenpackLocalcoord[1];
+ const sameCoord=screenpackLocalcoord[0]===1280&&screenpackLocalcoord[1]===720;
+ $("status").textContent="system.def importado: face.scale "+screenpackScales.portrait.join(", ")+"; face2.scale "+screenpackScales.sprite.join(", ")+"; localcoord "+coord+(sameCoord?". Escala-base alinhada.":". Atenção: a área de pré-visualização está fixa em 1280 × 720.");
+}
 function parseSelectDefCharacters(source){
  const lines=String(source||"").replace(/^\uFEFF/,"").split(/\r?\n/);
  let inCharacters=false,inSlotBlock=false;
@@ -355,7 +406,9 @@ $("clearLibrary").onclick=()=>{importedCharacters=[];selectedLibraryCharacter=nu
 $("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};$("importSelectDef").onclick=()=>$("selectDefFile").click();$("selectDefFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{importSelectDefText(await file.text())}catch(err){alert("Não foi possível importar o select.def: "+err.message)}e.target.value="";};
 $("exportSelectDef").onclick=()=>{const chars=universe().slots.filter(s=>s.entry||s.folder).map(s=>(s.folder||s.entry||"").replace(/\/[^/]+\.def$/i,"")+", order = 1");if(!chars.length)return alert("Este universo ainda não tem personagens importados.");const blob=new Blob(["; Entradas geradas a partir dos ficheiros .def\n"+chars.join("\n")+"\n"],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="select_def_personagens.txt";a.click();URL.revokeObjectURL(url);$("status").textContent="Entradas exportadas. Copia-as para a secção [Characters] do select.def."};
 $("importLua").onclick=()=>$("luaFile").click();
-$("luaFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseLuaConfig(await file.text());fromLua(parsed);$("status").textContent="select_layout.lua importado. Configuração carregada."}catch(err){alert("Não foi possível importar o Lua: "+err.message)}e.target.value=""};
+$("luaFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseLuaConfig(await file.text());fromLua(parsed);$("status").textContent="select_layout.lua importado. Configuração carregada. Importa também o system.def para confirmar as escalas-base."}catch(err){alert("Não foi possível importar o Lua: "+err.message)}e.target.value=""};
+$("importSystemDef").onclick=()=>$("systemDefFile").click();
+$("systemDefFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{importSystemDefText(await file.text())}catch(err){alert("Não foi possível importar o system.def: "+err.message)}e.target.value=""};
 $("export").onclick=()=>{try{exportLua()}catch(err){alert(err.message)}};
 render();renderLibrary();
 </script>
