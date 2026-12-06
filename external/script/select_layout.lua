@@ -2413,20 +2413,60 @@ function layout.drawGroupLabels(motif)
 end
 
 function layout.getPortraitPosition(layer, motif)
-    if not layout.enabled or motif == nil or motif.info == nil then
-        return nil
-    end
+    if not layout.enabled or motif == nil or motif.info == nil then return nil end
     local element = layout.characterImage
-    if layer == "playerFace" then
-        element = layout.elements and layout.elements.playerFace or nil
+    if layer == "characterSprite" or layer == "playerFace" then
+        element = layout.elements and layout.elements.characterSprite
+        if element == nil or element.position == nil then
+            element = layout.elements and layout.elements.playerFace
+        end
     end
     local position = element and element.position
-    if type(position) ~= "table" then
-        return nil
+    if type(position) ~= "table" then return nil end
+    return positionToScreen(position, motif.info.localcoord[1], motif.info.localcoord[2])
+end
+
+-- Transform only the selected character's portrait layer, never the slot grid.
+function layout.applyPortraitTransform(anim, layer, baseScale)
+    if not layout.enabled or anim == nil then return false end
+    local element = layout.characterImage
+    if layer == "characterSprite" or layer == "playerFace" then
+        element = layout.elements and layout.elements.characterSprite
+        if element == nil then element = layout.elements and layout.elements.playerFace end
     end
-    local screenW = motif.info.localcoord[1]
-    local screenH = motif.info.localcoord[2]
-    return positionToScreen(position, screenW, screenH)
+    if element == nil then return false end
+    local scale = element.scale or {1, 1}
+    if type(scale) == "table" and type(scale[1]) == "number" and type(scale[2]) == "number" then
+        local originalX = type(baseScale) == "table" and tonumber(baseScale[1]) or 1
+        local originalY = type(baseScale) == "table" and tonumber(baseScale[2]) or 1
+        animSetScale(anim, originalX * scale[1], originalY * scale[2])
+    end
+    if element.flat ~= false then
+        animSetXShear(anim, 0)
+        animSetAngle(anim, 0)
+        animSetXAngle(anim, 0)
+        animSetYAngle(anim, 0)
+        animSetProjection(anim, "orthographic")
+    end
+    return true
+end
+
+function layout.applySlotPortraitTransform(item, motif)
+    if not layout.enabled or item == nil or motif == nil
+        or motif.select_info == nil or motif.select_info.cell == nil then return false end
+    local cfg = layout.slotPortrait or {}
+    local offset = cfg.positionOffset or {0, 0}
+    local size = motif.select_info.cell.size or {0, 0}
+    if type(offset) == "table" then
+        if type(offset[1]) == "number" then item.x = item.x + size[1] * offset[1] / 100 end
+        if type(offset[2]) == "number" then item.y = item.y + size[2] * offset[2] / 100 end
+    end
+    local scale = cfg.scale or {1, 1}
+    if type(item.scale) == "table" and type(scale) == "table"
+        and type(scale[1]) == "number" and type(scale[2]) == "number" then
+        item.scale = {item.scale[1] * scale[1], item.scale[2] * scale[2]}
+    end
+    return true
 end
 
 function layout.getState()
