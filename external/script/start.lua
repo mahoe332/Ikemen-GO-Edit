@@ -2,6 +2,7 @@ local start = {}
 
 -- Centralized character-select layout (viewport, slots, portraits and names).
 local selectLayout = require('external.script.select_layout')
+selectLayout.loadCharacters()
 local selectLayoutState = selectLayout.apply(motif, type(main.t_selGrid) == 'table' and #main.t_selGrid or 0)
 
 -- team side specific data storage
