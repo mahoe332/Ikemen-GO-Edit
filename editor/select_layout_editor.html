@@ -204,10 +204,43 @@ function renderLibrary(){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function placeCharacter(slot,item){slot.character=item.character;slot.folder=item.entry;slot.entry=item.entry;data.selectedSlot=slot.id;selectedLibraryCharacter=null;render();$("status").textContent=item.character+" colocado no slot "+(universe().slots.indexOf(slot)+1)+"."}
 function importChars(files){
- const found=new Map();
- for(const file of files){const relative=(file.webkitRelativePath||file.name).replace(/\\/g,"/");const parts=relative.split("/").filter(Boolean);if(!parts.length||!parts[parts.length-1].toLowerCase().endsWith(".def"))continue;const entry=parts.length>1?parts.slice(1).join("/"):parts[0],filename=parts[parts.length-1];if(entry)found.set(entry.toLowerCase(),{character:filename.replace(/\.def$/i,""),folder:entry,entry})}
- if(!found.size){alert("Não encontrei ficheiros .def. Seleciona a pasta chars que contém as pastas dos personagens.");return}
- importedCharacters=Array.from(found.values()).sort((a,b)=>a.character.localeCompare(b.character));selectedLibraryCharacter=null;renderLibrary();$("status").textContent=importedCharacters.length+" ficheiro(s) .def encontrados. Estão na biblioteca à direita; nenhum foi adicionado à grelha.";
+ const folders=new Map();
+ for(const file of files){
+  const relative=(file.webkitRelativePath||file.name).replace(/\\\\/g,"/");
+  const parts=relative.split("/").filter(Boolean);
+  if(!parts.length)continue;
+  const filename=parts[parts.length-1];
+  if(!filename.toLowerCase().endsWith(".def"))continue;
+  const innerParts=parts.length>1?parts.slice(1):parts;
+  const innerPath=innerParts.join("/");
+  const parent=innerParts.length>1?innerParts.slice(0,-1).join("/"):"";
+  const stem=filename.replace(/\\.def$/i,"");
+  const key=parent.toLowerCase();
+  if(!folders.has(key))folders.set(key,{parent,files:[]});
+  folders.get(key).files.push({filename,stem,entry:innerPath,folder:parent});
+ }
+ const found=[];
+ let ambiguous=0;
+ for(const group of folders.values()){
+  const folderName=group.parent.split("/").filter(Boolean).pop()||"";
+  let chosen=group.files.find(item=>item.stem.toLowerCase()===folderName.toLowerCase());
+  if(!chosen&&group.files.length===1)chosen=group.files[0];
+  if(chosen){
+   found.push({character:chosen.stem,folder:chosen.folder,entry:chosen.entry});
+  }else{
+   ambiguous+=group.files.length;
+  }
+ }
+ if(!found.length){
+  alert("Não encontrei ficheiros .def principais. O editor procura um .def com o mesmo nome da pasta do personagem; se a pasta tiver vários .def sem correspondência, não os importa para evitar personagens incorretos.");
+  return;
+ }
+ const unique=new Map();
+ for(const item of found)unique.set(item.entry.toLowerCase(),item);
+ importedCharacters=Array.from(unique.values()).sort((a,b)=>a.character.localeCompare(b.character));
+ selectedLibraryCharacter=null;
+ renderLibrary();
+ $("status").textContent=importedCharacters.length+" personagem(ns) encontrados"+(ambiguous?" — "+ambiguous+" ficheiro(s) auxiliar(es) ignorado(s)": "")+". Estão na biblioteca à direita; nenhum foi adicionado à grelha.";
 }
 $("clearLibrary").onclick=()=>{importedCharacters=[];selectedLibraryCharacter=null;renderLibrary();$("status").textContent="Biblioteca limpa."};
 $("importChars").onclick=()=>$("charsFolder").click();$("charsFolder").onchange=e=>{importChars(Array.from(e.target.files||[]));e.target.value=""};
