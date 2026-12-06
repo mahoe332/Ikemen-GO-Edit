@@ -132,7 +132,7 @@ function parseLuaConfig(source){
  if(end<0)throw new Error("Não consegui localizar o fim da tabela layout.");
  const tableText=source.slice(open,end);
  let p=0;
- function ws(){while(p<tableText.length&&/\s|,|;/.test(tableText[p]))p++}
+ function ws(){while(p<tableText.length){if(/\s|,|;/.test(tableText[p])){p++;continue}if(tableText[p]==="-"&&tableText[p+1]==="-"){while(p<tableText.length&&tableText[p]!=="\\n")p++;continue}break}}
  function string(){const q=tableText[p++];let out="";while(p<tableText.length){let ch=tableText[p++];if(ch===q)return out;if(ch==="\\"){const n=tableText[p++];out+=n==="n"?"\n":n==="t"?"\t":n}else out+=ch}throw new Error("Texto Lua incompleto")}
  function value(){ws();const ch=tableText[p];if(ch==="{")return table();if(ch==='"'||ch==="'")return string();const rest=tableText.slice(p);const m=rest.match(/^(true|false|nil)\b/);if(m){p+=m[0].length;return m[0]==="nil"?null:m[0]==="true"}const n=rest.match(/^-?\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?/);if(n){p+=n[0].length;const parts=n[0].split("/");return parts.length===2?Number(parts[0])/Number(parts[1]):Number(parts[0])}throw new Error("Valor Lua não suportado perto de: "+rest.slice(0,30))}
  function table(){p++;const obj={},arr=[];let hasKeys=false;while(true){ws();if(tableText[p]==="}"){p++;break}let key=null,save=p;const km=tableText.slice(p).match(/^([A-Za-z_]\w*)\s*=/);const bracket=tableText.slice(p).match(/^\[\s*(['"])(.*?)\1\s*\]\s*=/);if(km){key=km[1];p+=km[0].length;hasKeys=true}else if(bracket){key=bracket[2];p+=bracket[0].length;hasKeys=true}else p=save;const v=value();if(key!==null)obj[key]=v;else arr.push(v);ws()}if(hasKeys){arr.forEach((v,i)=>obj[i+1]=v);return obj}return arr}
