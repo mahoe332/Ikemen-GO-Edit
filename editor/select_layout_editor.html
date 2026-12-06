@@ -198,22 +198,22 @@ function exportLua(){
 }
 
 function parseSelectDefCharacters(source){
- const lines=String(source||"").replace(/^\\uFEFF/,"").split(/\\r?\\n/);
+ const lines=String(source||"").replace(/^\uFEFF/,"").split(/\r?\n/);
  let inCharacters=false,inSlotBlock=false;
  const found=[];
  for(const raw of lines){
   const line=raw.trim();
   if(!line||line.startsWith(";"))continue;
-  const section=line.match(/^\\[([^\\]]+)\\]/);
+  const section=line.match(/^\[([^\]]+)\]/);
   if(section){if(inCharacters)break;inCharacters=section[1].trim().toLowerCase()==="characters";continue}
   if(!inCharacters)continue;
-  if(/^slot\\s*\\{/i.test(line)){inSlotBlock=true;continue}
+  if(/^slot\s*\{/i.test(line)){inSlotBlock=true;continue}
   if(inSlotBlock){if(line==="}")inSlotBlock=false;continue}
   if(line==="{"||line==="}")continue;
   const name=line.split(",")[0].trim();
   if(!name||/^randomselect$/i.test(name)||/^slot$/i.test(name))continue;
-  if(/^(?:exclude|order|map|music|stage)\\s*=/i.test(name))continue;
-  found.push(name.replace(/\\\\/g,"/").replace(/^\\/+|\\/+$/g,""));
+  if(/^(?:exclude|order|map|music|stage)\s*=/i.test(name))continue;
+  found.push(name.replace(/\\/g,"/").replace(/^\/+|\/+$/g,""));
  }
  return found;
 }
@@ -222,17 +222,17 @@ function importSelectDefText(source){
  if(!names.length)throw new Error("Não encontrei personagens na secção [Characters] do select.def.");
  const unique=Array.from(new Map(names.map(name=>[name.toLowerCase(),name])).values());
  importedCharacters=unique.map(name=>{
-  const normalized=name.replace(/\\\\/g,"/");
-  const display=normalized.split("/").pop().replace(/\\.def$/i,"");
-  return {character:display,folder:normalized.replace(/\\/[^/]+\\.def$/i,""),entry:normalized};
+  const normalized=name.replace(/\\/g,"/");
+  const display=normalized.split("/").pop().replace(/\.def$/i,"");
+  return {character:display,folder:normalized.replace(/\/[^/]+\.def$/i,""),entry:normalized};
  });
  const allSlots=data.universes.flatMap((u,ui)=>u.slots.map((slot,si)=>({u,ui,slot,si})));
  if(!allSlots.length)throw new Error("A grelha não tem slots para preencher.");
  allSlots.forEach((item,index)=>{
   const name=names[index%names.length];
-  const normalized=name.replace(/\\\\/g,"/");
-  item.slot.character=normalized.split("/").pop().replace(/\\.def$/i,"");
-  item.slot.folder=normalized.replace(/\\/[^/]+\\.def$/i,"");
+  const normalized=name.replace(/\\/g,"/");
+  item.slot.character=normalized.split("/").pop().replace(/\.def$/i,"");
+  item.slot.folder=normalized.replace(/\/[^/]+\.def$/i,"");
   item.slot.entry=normalized;
  });
  selectedLibraryCharacter=null;
