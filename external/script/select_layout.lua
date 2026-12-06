@@ -22,13 +22,13 @@ local layout = {
         groupColumns = 9, -- 9 slots in each row
         groupRows = 5,    -- 5 rows in each group
         groupCount = 5, -- show five groups (25 rows) for scroll testing
-        groupGapY = 12,   -- vertical separation between each 5-row group
+        groupGapY = 34,   -- extra room for each universe heading
         visibleRows = 10, -- rows visible at once; additional rows are reached by scrolling
         gap = {3, 3},
         slotSize = nil,
     },
     slots = {
-        position = {12, 12},
+        position = {12, 30},
         size = nil,
         scale = {1, 1},
     },
@@ -185,6 +185,28 @@ function layout.drawPanel()
         rectUpdate(panelRect)
         rectDraw(panelRect, layout.panel.background.layer)
     end
+end
+
+-- Draw one heading immediately above each five-row universe.
+-- Reuse the screenpack title sprite so headings inherit its font and styling.
+function layout.drawGroupLabels(motif)
+    if not layout.enabled or state == nil or motif == nil then return end
+    local title = motif.select_info and motif.select_info.title
+    if title == nil or title.TextSpriteData == nil or title.pos == nil then return end
+    local sprite = title.TextSpriteData
+    local originalText = title.text or ""
+    local headingY
+    for group = 0, layout.grid.groupCount - 1 do
+        local firstRow = group * state.groupRows
+        headingY = motif.select_info.pos[2] + rowPosition(firstRow) - state.groupGapY - 20
+        local headingX = state.panel.x + 12
+        textImgReset(sprite)
+        textImgAddPos(sprite, headingX - title.pos[1], headingY - title.pos[2])
+        textImgSetText(sprite, "Universo " .. tostring(group + 1))
+        textImgDraw(sprite)
+    end
+    textImgReset(sprite)
+    textImgSetText(sprite, originalText)
 end
 
 function layout.getState()
