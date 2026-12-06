@@ -78,7 +78,9 @@ data.universes.forEach((u,ui)=>{
 const group=document.createElement("div");group.id="universe-preview-"+ui;
 group.style.position="relative";group.style.width="max-content";group.style.marginTop=(ui===0?data.grid.y:0)+"px";group.style.marginBottom=u.gap+"px";group.style.transform="translate("+(finiteOr(u.offsetX,0)*$("stage").clientWidth/100)+"px,"+(finiteOr(u.offsetY,0)*$("stage").clientHeight/100)+"px)";
 const head=document.createElement("div");head.className="heading";head.textContent=u.name;
-head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";head.title="Arrasta para mover todo este universo";head.onpointerdown=ev=>startUniverseDrag(ev,ui,head);group.append(head);
+head.style.position="relative";head.style.left=data.grid.x+"px";head.style.top="0";head.dataset.element="heading";head.title="Arrasta este universo pelo título ou pela área vazia";group.append(head);
+group.title="Arrasta esta área para mover o universo inteiro";
+group.onpointerdown=ev=>{if(ev.target.closest(".slot"))return;startUniverseDrag(ev,ui,group)};
 const grid=document.createElement("div");grid.style.position="relative";grid.style.left=data.grid.x+"px";grid.style.top="0";
 grid.style.display="grid";grid.style.gridTemplateColumns="repeat("+u.cols+","+data.grid.slotW+"px)";
 grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";
@@ -165,7 +167,10 @@ function exportLua(){
  if(!importedLuaSource||!importedLuaConfig)throw new Error("Importa primeiro o teu select_layout.lua.");
  const cfg=structuredClone(importedLuaConfig),g=cfg.grid||(cfg.grid={}),s=cfg.slots||(cfg.slots={});
  const first=data.universes[0]||{cols:9,rows:5};
- g.groupColumns=first.cols;g.groupRows=first.rows;g.groupCount=data.universes.length;g.groupGapY=data.grid.groupGap;
+ const rowFrequency=new Map();
+ for(const u of data.universes){const n=Math.max(1,Math.floor(finiteOr(u.rows,5)));rowFrequency.set(n,(rowFrequency.get(n)||0)+1);}
+ const rowsPerUniverse=[...rowFrequency.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0]?.[0]||5;
+ g.groupColumns=first.cols;g.groupRows=rowsPerUniverse;g.groupCount=data.universes.length;g.groupGapY=data.grid.groupGap;
  g.gap=[data.grid.gapX,data.grid.gapY];
  s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
  cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
