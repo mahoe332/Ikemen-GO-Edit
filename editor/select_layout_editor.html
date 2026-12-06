@@ -71,7 +71,7 @@ function renderElementControls(){const box=$("elementControls");box.innerHTML=""
 function syncControls(){const u=universe();$("cols").value=u.cols;$("rows").value=u.rows;$("gapX").value=data.grid.gapX;$("gapY").value=data.grid.gapY;$("slotWidth").value=data.grid.slotW;$("slotHeight").value=data.grid.slotH;$("gridX").value=data.grid.x;$("gridY").value=data.grid.y;$("universeGap").value=u.gap;$("universeName").value=u.name;
 const s=u.slots.find(x=>x.id===data.selectedSlot);const si=u.slots.indexOf(s);$("slotInfo").textContent=s?"Selecionado: posição "+(si+1)+" ("+s.id+")":"Nenhum slot selecionado.";$("slotIndex").value=s?si+1:"";$("swapIndex").value="";$("slotW").value=s?.w??data.grid.slotW;$("slotH").value=s?.h??data.grid.slotH;renderElementControls()}
 function renderStage(){
-const panel=$("panel");panel.innerHTML="";
+const panel=$("panel");const savedPanelScrollTop=panel.scrollTop;panel.innerHTML="";
 panel.style.width=data.grid.width+"%";
 let yOffset=0;
 data.universes.forEach((u,ui)=>{
@@ -98,6 +98,7 @@ const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";
 if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";
 el.onpointerdown=ev=>startDrag(ev,el,key,e)
 }
+panel.scrollTop=savedPanelScrollTop;
 }
 function render(){renderUniverses();syncControls();renderStage()}
 function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};$("stage").setPointerCapture?.(ev.pointerId)}
