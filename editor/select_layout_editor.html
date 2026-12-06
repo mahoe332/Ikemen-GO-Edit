@@ -62,7 +62,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 <p class="small">Seleciona um slot e indica a posição com que o queres trocar. Exemplo: posição 1 com posição 30. O slot permanece alinhado na grelha.</p></section>
 <section><h2>Tamanho e posição da grelha</h2><div class="row"><label>Largura dos slots<input id="slotWidth" type="number" min="4"></label><label>Altura dos slots<input id="slotHeight" type="number" min="4"></label></div>
 <div class="row"><label>Início X<input id="gridX" type="number"></label><label>Início Y<input id="gridY" type="number"></label></div></section>
-<section><h2>Imagem, sprite e nome</h2><p class="small">Arrasta os elementos na pré-visualização ou ajusta posição e escala. As escalas são independentes: 100% mantém o tamanho original.</p>
+<section><h2>Imagem, sprite e nome</h2><p class="small">A posição é o ponto de origem da animação. O tamanho apresentado é uma referência visual calculada a partir das escalas do system.def; o tamanho final do desenho depende das dimensões do sprite/animação.</p>
 <div id="elementControls"></div></section>
 <section><h2>Universo selecionado</h2><div class="row"><button id="up">↑ Subir</button><button id="down">↓ Descer</button></div><div class="row"><label>Espaço antes do universo<input id="universeGap" type="number" min="0" max="300"></label><label>Nome<input id="universeName" type="text"></label></div></section>
 </aside>
@@ -85,8 +85,8 @@ function renderUniverses(){const box=$("universes");box.innerHTML="";data.univer
 function renderElementControls(){
  const box=$("elementControls");box.innerHTML="";
  const definitions=[
-  {key:"portrait",title:"Imagem grande (retrato)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura (px)"],["h","Altura (px)"]],hint:"Controla a posição e o tamanho real do retrato. Também podes arrastar a pega no canto inferior direito da pré-visualização."},
-  {key:"sprite",title:"Personagem (sprite de corpo inteiro)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura (px)"],["h","Altura (px)"]],hint:"Controla a posição e o tamanho do sprite separado. Também podes arrastar a pega no canto inferior direito."},
+  {key:"portrait",title:"Imagem grande (retrato)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura ref. (px)"],["h","Altura ref. (px)"]],hint:"Controla o ponto de origem e o tamanho de referência do retrato. Também podes arrastar a pega no canto inferior direito da pré-visualização."},
+  {key:"sprite",title:"Personagem (sprite de corpo inteiro)",fields:[["x","Posição X (%)"],["y","Posição Y (%)"],["w","Largura ref. (px)"],["h","Altura ref. (px)"]],hint:"Controla a posição e o tamanho do sprite separado. Também podes arrastar a pega no canto inferior direito."},
   {key:"name",title:"Nome do personagem",fields:[["x","Posição X (%)"],["y","Posição Y (%)"]],hint:"Ajusta o nome separadamente das duas imagens."}
  ];
  for(const item of definitions){
