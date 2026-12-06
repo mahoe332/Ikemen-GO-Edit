@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ikemen GO — Editor de seleção</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--panel:#1a2230;--panel2:#222d3e;--line:#35445a;--txt:#e8edf5;--muted:#9eacc0;--accent:#70b7ff;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:19px;margin:0}h2{font-size:15px;margin:0 0 12px}button,input,select{font:inherit}
+button{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:7px 10px;border-radius:7px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.primary{background:#245b8e;border-color:#397eb8}button.danger{color:#ffaaaa}
+main{display:grid;grid-template-columns:320px minmax(420px,1fr);gap:14px;padding:14px;max-width:1600px;margin:auto}
+aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 90px);overflow:auto;padding-right:3px}
+section,.stage-wrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;margin:7px 0}
+input,select{width:100%;min-width:0;background:#0e1520;border:1px solid var(--line);color:var(--txt);padding:7px;border-radius:6px}
+input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}
+#universes{display:flex;flex-direction:column;gap:6px}.uitem{display:flex;gap:5px;align-items:center}.uitem button:first-child{flex:1;text-align:left}.uitem.active button:first-child{border-color:var(--accent);background:#20364c}
+.stage-wrap{min-width:0;display:flex;flex-direction:column;gap:10px}.stage-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+#stage{position:relative;width:100%;height:min(78vh,850px);min-height:500px;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#29384d,#111824 68%);border:1px solid #53627a;border-radius:8px;touch-action:none}
+#panel{position:absolute;left:0;top:0;width:34%;height:100%;background:rgba(12,16,25,.78);border-right:1px solid #46566d;overflow:hidden}
+#grid{position:absolute;left:12px;top:50px;display:grid;gap:3px;align-content:start}
+.slot{border:1px solid #71839b;background:linear-gradient(145deg,#34445a,#1b2635);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#cbd7e7;font-size:10px;position:relative;cursor:grab;user-select:none}
+.slot.selected{outline:2px solid #ffd36a;outline-offset:1px}.slot .num{opacity:.7}.slot.deleted{display:none}
+.heading{position:absolute;left:12px;color:#e8edf5;font-weight:650;font-size:12px;white-space:nowrap;cursor:grab;text-shadow:0 1px 3px #000}
+#portrait{position:absolute;left:42%;top:24%;width:190px;height:250px;border:2px solid #a7bdd8;background:linear-gradient(145deg,#526b88,#1b2b40);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#fff;cursor:move}
+#charname{position:absolute;left:42%;top:17%;font-size:20px;font-weight:700;color:white;text-shadow:0 2px 4px #000;cursor:move}
+#charsprite{position:absolute;left:67%;top:27%;width:170px;height:270px;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-size:13px;cursor:move;background:linear-gradient(180deg,transparent,#ffffff12);border-bottom:2px dashed #9cb4d3}
+#charsprite:before{content:"";position:absolute;inset:15% 24%;border:2px solid #a9c5e8;border-radius:48% 48% 20% 20%;opacity:.55}
+#status{color:var(--muted);font-size:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{max-height:none}#stage{height:650px}}
+</style>
+</head>
+<body>
+<header><h1>Ikemen GO — Editor de seleção</h1><div class="actions">
+<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button class="primary" id="export">Exportar configuração</button>
+<input id="file" type="file" accept=".json,application/json" hidden></div></header>
+<main>
+<aside>
+<section><h2>Universos</h2><div id="universes"></div><div class="actions" style="margin-top:9px"><button id="addUniverse" class="primary">+ Universo</button><button id="deleteUniverse" class="danger">Apagar universo</button></div><p class="small">Seleciona um universo para editar. Usa as setas para mudar a ordem.</p></section>
+<section><h2>Organização do universo</h2><div class="row">
+<label>Colunas<input id="cols" type="number" min="1" max="30"></label><label>Linhas<input id="rows" type="number" min="1" max="30"></label></div>
+<div class="row"><label>Espaço horizontal<input id="gapX" type="number" min="0" max="80"></label><label>Espaço vertical<input id="gapY" type="number" min="0" max="80"></label></div>
+<div class="actions"><button id="addSlot">+ Slot extra</button><button id="removeSlot" class="danger">Apagar slot selecionado</button></div>
+<p class="small">Slots extra são adicionados no fim da grelha. Aumenta colunas para acrescentar na horizontal ou linhas para acrescentar na vertical.</p></section>
+<section><h2>Slot selecionado</h2><div id="slotInfo" class="small">Nenhum slot selecionado.</div>
+<div class="row"><label>Posição X<input id="slotX" type="number"></label><label>Posição Y<input id="slotY" type="number"></label></div>
+<div class="row"><label>Largura<input id="slotW" type="number" min="4"></label><label>Altura<input id="slotH" type="number" min="4"></label></div>
+<p class="small">Arrasta um slot na pré-visualização para o posicionar individualmente.</p></section>
+<section><h2>Tamanho e posição da grelha</h2><div class="row"><label>Largura dos slots<input id="slotWidth" type="number" min="4"></label><label>Altura dos slots<input id="slotHeight" type="number" min="4"></label></div>
+<div class="row"><label>Início X<input id="gridX" type="number"></label><label>Início Y<input id="gridY" type="number"></label></div></section>
+<section><h2>Elementos do personagem</h2><p class="small">Arrasta cada elemento na pré-visualização ou ajusta as coordenadas.</p>
+<div id="elementControls"></div></section>
+<section><h2>Universo selecionado</h2><div class="row"><button id="up">↑ Subir</button><button id="down">↓ Descer</button></div><div class="row"><label>Espaço antes do universo<input id="universeGap" type="number" min="0" max="300"></label><label>Nome<input id="universeName" type="text"></label></div></section>
+</aside>
+<div class="stage-wrap"><div class="stage-head"><strong>Pré-visualização</strong><span id="status">Arrasta os elementos para os reposicionar.</span></div>
+<div id="stage"><div id="panel"><div id="grid"></div></div><div id="portrait">Imagem / portrait<br>do personagem</div><div id="charname">Nome do personagem</div><div id="charsprite">Sprite de apresentação<br>(fora do slot)</div></div>
+<div class="small">Pré-visualização ilustrativa. Os elementos e slots podem ser arrastados. A exportação guarda os dados editáveis em JSON e gera um bloco Lua de referência; a ligação completa ao motor será feita na etapa de integração.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const defaultState=()=>({version:1,grid:{x:12,y:50,width:34,slotW:38,slotH:38,gapX:3,gapY:3},elements:{portrait:{x:42,y:24,w:190,h:250,label:"Imagem / portrait"},name:{x:42,y:17,label:"Nome do personagem"},sprite:{x:67,y:27,w:170,h:270,label:"Sprite de apresentação"}},universes:Array.from({length:5},(_,i)=>({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j,x:null,y:null,w:null,h:null}))})),selectedUniverse:0,selectedSlot:null});
+let data=defaultState(), selectedElement=null, drag=null;
+function universe(){return data.universes[data.selectedUniverse]}
+function renderUniverses(){const box=$("universes");box.innerHTML="";data.universes.forEach((u,i)=>{const line=document.createElement("div");line.className="uitem"+(i===data.selectedUniverse?" active":"");const b=document.createElement("button");b.textContent=(i+1)+". "+u.name+" ("+u.slots.length+" slots)";b.onclick=()=>{data.selectedUniverse=i;data.selectedSlot=null;render()};line.append(b);box.append(line)})}
+function renderElementControls(){const box=$("elementControls");box.innerHTML="";for(const [key,e] of Object.entries(data.elements)){const label=document.createElement("label");label.textContent=e.label+" — X / Y (%)";const row=document.createElement("div");row.className="row";for(const axis of ["x","y"]){const inp=document.createElement("input");inp.type="number";inp.value=e[axis];inp.addEventListener("change",()=>{e[axis]=+inp.value;renderStage()});row.append(inp)}label.append(row);box.append(label)}}
+function syncControls(){const u=universe();$("cols").value=u.cols;$("rows").value=u.rows;$("gapX").value=data.grid.gapX;$("gapY").value=data.grid.gapY;$("slotWidth").value=data.grid.slotW;$("slotHeight").value=data.grid.slotH;$("gridX").value=data.grid.x;$("gridY").value=data.grid.y;$("universeGap").value=u.gap;$("universeName").value=u.name;
+const s=u.slots.find(x=>x.id===data.selectedSlot);$("slotInfo").textContent=s?"Selecionado: "+s.id:"Nenhum slot selecionado.";$("slotX").value=s?.x??"";$("slotY").value=s?.y??"";$("slotW").value=s?.w??data.grid.slotW;$("slotH").value=s?.h??data.grid.slotH;renderElementControls()}
+function renderStage(){const grid=$("grid"),panel=$("panel"),stage=$("stage");panel.style.width=data.grid.width+"%";grid.style.left=data.grid.x+"px";grid.style.top=data.grid.y+"px";grid.style.gridTemplateColumns="repeat("+universe().cols+","+data.grid.slotW+"px)";grid.style.gap=data.grid.gapY+"px "+data.grid.gapX+"px";grid.innerHTML="";
+let yOffset=0;data.universes.forEach((u,ui)=>{if(ui===data.selectedUniverse){const head=document.createElement("div");head.className="heading";head.textContent=u.name;head.style.top=(data.grid.y-18+yOffset)+"px";head.style.left=data.grid.x+"px";head.dataset.element="heading";panel.append(head)}
+u.slots.forEach((s,si)=>{const el=document.createElement("div");el.className="slot"+(s.id===data.selectedSlot&&ui===data.selectedUniverse?" selected":"");el.textContent=si+1;el.style.width=(s.w??data.grid.slotW)+"px";el.style.height=(s.h??data.grid.slotH)+"px";el.dataset.slot=s.id;el.dataset.universe=ui;if(s.x!=null||s.y!=null){el.style.position="absolute";el.style.left=(s.x??data.grid.x)+"px";el.style.top=(s.y??(data.grid.y+yOffset+Math.floor(si/u.cols)*(data.grid.slotH+data.grid.gapY)))+"px"}el.onclick=e=>{e.stopPropagation();data.selectedUniverse=ui;data.selectedSlot=s.id;syncControls();renderStage()};el.onpointerdown=e=>startDrag(e,el,"slot",s,ui);grid.append(el)});yOffset+=u.rows*(data.grid.slotH+data.grid.gapY)+u.gap;
+});for(const [key,id] of [["portrait","portrait"],["name","charname"],["sprite","charsprite"]]){const e=data.elements[key],el=$(id);el.style.left=e.x+"%";el.style.top=e.y+"%";if(e.w)el.style.width=e.w+"px";if(e.h)el.style.height=e.h+"px";el.onpointerdown=ev=>startDrag(ev,el,key,e)}
+}
+function render(){renderUniverses();syncControls();renderStage()}
+function startDrag(ev,el,type,obj,ui){ev.preventDefault();ev.stopPropagation();const stage=$("stage").getBoundingClientRect();drag={type,obj,ui,startX:ev.clientX,startY:ev.clientY,origX:type==="slot"?(obj.x??data.grid.x):obj.x,origY:type==="slot"?(obj.y??data.grid.y):obj.y,stage};el.setPointerCapture?.(ev.pointerId)}
+$("stage").addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(drag.type==="slot"){drag.obj.x=Math.round(drag.origX+dx* $("stage").clientWidth/drag.stage.width);drag.obj.y=Math.round(drag.origY+dy* $("stage").clientHeight/drag.stage.height)}else{drag.obj.x=Math.max(0,Math.min(100,drag.origX+dx/drag.stage.width*100));drag.obj.y=Math.max(0,Math.min(100,drag.origY+dy/drag.stage.height*100))}renderStage()});
+$("stage").addEventListener("pointerup",()=>{if(drag){drag=null;syncControls()}});
+function bindNum(id,fn){$(id).addEventListener("change",e=>{fn(+e.target.value);render()})}
+bindNum("cols",v=>{universe().cols=Math.max(1,v);universe().rows=Math.ceil(universe().slots.length/universe().cols)});
+bindNum("rows",v=>{universe().rows=Math.max(1,v);const n=universe().cols*universe().rows;while(universe().slots.length<n)universe().slots.push({id:"u"+data.selectedUniverse+"s"+crypto.randomUUID().slice(0,8)});while(universe().slots.length>n)universe().slots.pop()});
+bindNum("gapX",v=>data.grid.gapX=Math.max(0,v));bindNum("gapY",v=>data.grid.gapY=Math.max(0,v));bindNum("slotWidth",v=>data.grid.slotW=Math.max(4,v));bindNum("slotHeight",v=>data.grid.slotH=Math.max(4,v));bindNum("gridX",v=>data.grid.x=v);bindNum("gridY",v=>data.grid.y=v);bindNum("universeGap",v=>universe().gap=Math.max(0,v));
+$("universeName").addEventListener("change",e=>{universe().name=e.target.value;renderStage()});
+for(const [id,key] of [["slotX","x"],["slotY","y"],["slotW","w"],["slotH","h"]])$(id).addEventListener("change",e=>{const s=universe().slots.find(x=>x.id===data.selectedSlot);if(s){s[key]=+e.target.value;renderStage()}});
+$("addUniverse").onclick=()=>{const i=data.universes.length;data.universes.push({name:"Universo "+(i+1),cols:9,rows:5,gap:52,slots:Array.from({length:45},(_,j)=>({id:"u"+i+"s"+j}))});data.selectedUniverse=i;data.selectedSlot=null;render()};
+$("deleteUniverse").onclick=()=>{if(data.universes.length<=1)return alert("É necessário manter pelo menos um universo.");data.universes.splice(data.selectedUniverse,1);data.selectedUniverse=Math.max(0,data.selectedUniverse-1);data.selectedSlot=null;render()};
+$("addSlot").onclick=()=>{const u=universe();u.slots.push({id:"u"+data.selectedUniverse+"s"+Date.now()});u.rows=Math.ceil(u.slots.length/u.cols);render()};
+$("removeSlot").onclick=()=>{const u=universe(),i=u.slots.findIndex(s=>s.id===data.selectedSlot);if(i<0)return;if(!confirm("Apagar o slot selecionado?"))return;u.slots.splice(i,1);u.rows=Math.max(1,Math.ceil(u.slots.length/u.cols));data.selectedSlot=null;render()};
+$("up").onclick=()=>moveUniverse(-1);$("down").onclick=()=>moveUniverse(1);
+function moveUniverse(d){const i=data.selectedUniverse,j=i+d;if(j<0||j>=data.universes.length)return;[data.universes[i],data.universes[j]]=[data.universes[j],data.universes[i]];data.selectedUniverse=j;render()}
+$("new").onclick=()=>{if(confirm("Repor a configuração de exemplo?")){data=defaultState();render()}};
+$("import").onclick=()=>$("file").click();$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{data=JSON.parse(await f.text());render()}catch(err){alert("JSON inválido: "+err.message)}e.target.value=""};
+$("export").onclick=()=>{const json=JSON.stringify(data,null,2);const blob=new Blob([json],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ikemen-select-layout.json";a.click();URL.revokeObjectURL(a.href);
+const lua="-- Exportado pelo Editor HTML (dados para integração Lua)\\nreturn "+luaTable(data);const lb=new Blob([lua],{type:"text/plain"});const la=document.createElement("a");la.href=URL.createObjectURL(lb);la.download="ikemen-select-layout-export.lua";la.click();URL.revokeObjectURL(la.href);$("status").textContent="JSON e bloco Lua exportados."};
+function luaTable(v){if(v===null)return"nil";if(typeof v==="number"||typeof v==="boolean")return String(v);if(typeof v==="string")return JSON.stringify(v);if(Array.isArray(v))return"{"+v.map(luaTable).join(", ")+"}";return"{"+Object.entries(v).map(([k,x])=>"["+JSON.stringify(k)+"]="+luaTable(x)).join(", ")+"}"}
+render();
+</script>
+</body></html>
