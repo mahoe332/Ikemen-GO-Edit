@@ -2163,6 +2163,16 @@ function layout.loadCharacters()
         if defPath == "" then
             return nil
         end
+        -- Older editor exports stored only the folder (e.g. Future_Gohan_JUS).
+        -- Convert that select.def-style declaration to the actual DEF path expected by addChar().
+        if not defPath:lower():match("%.def$") then
+            local folder = defPath:gsub("/+$", "")
+            local folderName = folder:match("([^/]+)$")
+            if folderName == nil or folderName == "" then
+                return nil
+            end
+            defPath = folder .. "/" .. folderName .. ".def"
+        end
 
         local ref = main.f_findCharRef(defPath)
         if ref == nil then
