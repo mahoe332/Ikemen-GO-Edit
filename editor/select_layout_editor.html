@@ -37,7 +37,7 @@ input[type=checkbox]{width:auto}.small{font-size:11px;color:var(--muted)}.action
 </head>
 <body>
 <header><h1>Ikemen GO — Editor de seleção</h1><div class="actions">
-<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Adicionar pasta chars (.def)</button><button id="exportSelectDef">Exportar entradas select.def</button><button class="primary" id="export">Exportar configuração</button>
+<button id="new">Repor exemplo</button><button id="import">Importar JSON</button><button id="importLua">Importar select_layout.lua</button><button id="importChars">Ler pasta chars e adicionar personagens</button><button id="exportSelectDef">Exportar select.def (opcional)</button><button class="primary" id="export">Exportar configuração</button>
 <input id="file" type="file" accept=".json,application/json" hidden><input id="luaFile" type="file" accept=".lua,text/plain" hidden><input id="charsFolder" type="file" webkitdirectory directory multiple hidden></div></header>
 <main>
 <aside>
@@ -178,6 +178,11 @@ function exportLua(){
  g.gap=[data.grid.gapX,data.grid.gapY];
  s.position=[data.grid.x,data.grid.y];if(data.grid.slotSizeExplicit)s.size=[data.grid.slotW,data.grid.slotH];
  cfg.editor={universes:data.universes,selectedUniverse:data.selectedUniverse,grid:{slotWidth:data.grid.slotW,slotHeight:data.grid.slotH,slotSizeExplicit:data.grid.slotSizeExplicit}};
+ cfg.characters=[];
+ data.universes.forEach((u,ui)=>u.slots.forEach((slot,si)=>{
+  const def=String(slot.entry||slot.folder||"").replace(/^\\/+|\\/+$/g,"");
+  if(def)cfg.characters.push({def,universe:ui+1,slot:si+1,name:slot.character||def.split("/").pop().replace(/\\.def$/i,"")});
+ }));
  cfg.panel=cfg.panel||{};cfg.panel.widthRatio=data.grid.width/100;
  cfg.characterImage=cfg.characterImage||{};cfg.characterImage.position=[finiteOr(data.elements.portrait.x,39.02479338842975),finiteOr(data.elements.portrait.y,30.375606375606374)];
  cfg.characterName=cfg.characterName||{};cfg.characterName.position=[finiteOr(data.elements.name.x,38.52892561983471),finiteOr(data.elements.name.y,15.475398475398475)];
@@ -188,7 +193,7 @@ function exportLua(){
  const parsed=parseLuaConfig(importedLuaSource),b=parsed.range[1];
  const out=importedLuaSource.slice(0,a)+luaSerialize(cfg,0)+importedLuaSource.slice(b);
  const blob=new Blob([out],{type:"text/plain"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="select_layout.lua";link.click();URL.revokeObjectURL(url);
- $("status").textContent="select_layout.lua exportado. Confirma as limitações indicadas antes de usar no jogo.";
+ $("status").textContent="select_layout.lua exportado com "+(cfg.characters.length)+" personagem(ns). Substitui o ficheiro em external/script; não precisas de editar select.def.";
 }
 
 function importChars(files){
@@ -214,13 +219,14 @@ function importChars(files){
  let added=0;
  for(const item of found.values()){
   if(existing.has(item.entry.toLowerCase()))continue;
-  u.slots.push({
-   id:"char_"+Date.now().toString(36)+"_"+added,
-   x:null,y:null,w:null,h:null,
-   character:item.character,
-   folder:item.folder,
-   entry:item.entry
-  });
+  let target=u.slots.find(s=>!s.entry&&!s.folder);
+  if(!target){
+   target={id:"char_"+Date.now().toString(36)+"_"+added,x:null,y:null,w:null,h:null};
+   u.slots.push(target);
+  }
+  target.character=item.character;
+  target.folder=item.folder;
+  target.entry=item.entry;
   existing.add(item.entry.toLowerCase());
   added++;
  }
