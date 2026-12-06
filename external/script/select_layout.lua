@@ -114,9 +114,9 @@ function layout.apply(motif, totalCells)
     scaleParams(si.cell.random, sx, sy)
     scaleParams(si.cell.slot, sx, sy)
 
-    if layout.characterImage.position ~= nil then
-        si.portrait.offset = copy2(layout.characterImage.position)
-    end
+    -- The editor's characterImage position is an absolute screen position,
+    -- not an offset from every character cell. The selected face is positioned
+    -- in start.lua through getPortraitPosition() below.
     si.portrait.scale = {
         si.portrait.scale[1] * sx * layout.characterImage.scale[1],
         si.portrait.scale[2] * sy * layout.characterImage.scale[2],
@@ -130,11 +130,14 @@ function layout.apply(motif, totalCells)
 
     local nameOffset = copy2(layout.characterName.offset)
     if layout.characterName.position ~= nil then
+        -- HTML editor coordinates are percentages of the preview stage.
+        local targetX = screenW * layout.characterName.position[1] / 100
+        local targetY = screenH * layout.characterName.position[2] / 100
         for side = 1, 2 do
             local name = si["p" .. side] and si["p" .. side].name
             if name ~= nil and name.pos ~= nil then
-                nameOffset[1] = layout.characterName.position[1] - name.pos[1]
-                nameOffset[2] = layout.characterName.position[2] - name.pos[2]
+                nameOffset[1] = targetX - name.pos[1]
+                nameOffset[2] = targetY - name.pos[2]
                 break
             end
         end
@@ -221,6 +224,29 @@ function layout.drawGroupLabels(motif)
     -- The normal character-name drawing resets this sprite later in the frame.
     -- Restore it here as well, so no heading state leaks into other draw calls.
     textImgReset(sprite, {"pos", "text", "scale"})
+end
+
+-- Return an absolute screen position for a selected-character portrait layer.
+-- "characterImage" controls the primary face; "playerFace" controls the secondary
+-- face layer used by screenpacks that display an additional character sprite.
+function layout.getPortraitPosition(layer, motif)
+    if not layout.enabled or motif == nil or motif.info == nil then
+        return nil
+    end
+    local element = layout.characterImage
+    if layer == "playerFace" then
+        element = layout.elements and layout.elements.playerFace or nil
+    end
+    local position = element and element.position
+    if type(position) ~= "table" then
+        return nil
+    end
+    local screenW = motif.info.localcoord[1]
+    local screenH = motif.info.localcoord[2]
+    return {
+        screenW * position[1] / 100,
+        screenH * position[2] / 100,
+    }
 end
 
 function layout.getState()
