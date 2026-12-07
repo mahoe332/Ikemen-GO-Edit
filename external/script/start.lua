@@ -3338,7 +3338,7 @@ function start.f_selectScreen(demo)
 					-- 	t = start.t_grid[y + 1][x + 1]
 					-- end
 					-- render only if cell is not hidden
-					if t.hidden ~= 1 and t.hidden ~= 2 then
+					if t.skip ~= 1 and t.hidden ~= 1 and t.hidden ~= 2 then
 						local shouldDraw = false
 						if main.coop or persist then
 							shouldDraw = true
