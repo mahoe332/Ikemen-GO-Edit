@@ -1014,9 +1014,14 @@ end
 local function collapsedHeightBefore(groupIndex)
     local removed = 0
     local groupHeight = state.groupRows * (state.slots.height + state.slots.gapY)
+        + state.groupGapY
+    -- Keep only a small gap between consecutive headings when a universe
+    -- is collapsed; the normal groupGapY is part of the released space.
+    local collapsedHeadingGap = math.max(20, math.min(26, state.slots.height * 0.45))
+    local releasedHeight = math.max(0, groupHeight - collapsedHeadingGap)
     for group = 1, groupIndex do
         if state.collapsed[group] then
-            removed = removed + groupHeight
+            removed = removed + releasedHeight
         end
     end
     return removed
