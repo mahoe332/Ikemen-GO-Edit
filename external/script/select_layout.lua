@@ -489,6 +489,8 @@ local layout = {
 
 local state = nil
 local panelRect = nil
+-- Estado persistente por universo: true = recolhido, false/nil = expandido.
+local collapsedGroups = {}
 
 local function copy2(v)
     return {v[1], v[2]}
@@ -725,6 +727,8 @@ function layout.apply(motif, totalCells)
         slots = {width = slotW, height = slotH, gapX = gapX, gapY = gapY},
         groupRows = layout.grid.groupRows,
         groupGapY = groupGapY,
+        groupCount = layout.grid.groupCount,
+        collapsed = collapsedGroups,
         totalRows = rows,
         visibleRows = visibleRows,
         basePosY = panelY + padY,
@@ -772,47 +776,137 @@ function layout.drawPanel()
     end
 end
 
--- Draw one heading immediately above each five-row universe.
--- Reuse the screenpack title sprite so headings inherit its font and styling.
--- Desenha o título de cada universo acima das respetivas linhas.
+-- Draw a clickable heading above each universe.
+-- The [-]/[+] marker shows whether its character rows are expanded.
 function layout.drawGroupLabels(motif)
     if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
         return
     end
 
-    -- The player-name sprite supplies the screenpack's configured font.
-    -- Set its position explicitly: name.pos is not present in every motif.
     local name = motif.select_info.p1 and motif.select_info.p1.name
     if name == nil or name.TextSpriteData == nil then
         return
     end
 
     local sprite = name.TextSpriteData
-    local headingX = state.panel.x + 1
-    for group = 0, layout.grid.groupCount - 1 do
-        local firstRow = group * state.groupRows
-        local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
-            + math.floor(firstRow / state.groupRows) * state.groupGapY
-        local universe = layout.editor and layout.editor.universes and layout.editor.universes[group + 1]
-        local offsetX = universe and type(universe.offsetX) == "number" and universe.offsetX or 0
-        local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
-        local headingY = motif.select_info.pos[2] + groupOffset - 7 + offsetY * state.screenH / 100
-
-        -- Reset only mutable text/position, then set an absolute position.
-        textImgReset(sprite, {"pos", "text", "scale"})
-        textImgSetPos(sprite, headingX + offsetX * state.screenW / 100, headingY)
-        textImgSetScale(sprite, 0.5, 0.5)
+    for group = 1, state.groupCount do
+        local firstRow = (group - 1) * state.groupRows
+        local offset = layout.getCellOffset(0, firstRow)
+        local groupOffset = firstRow * (state.slots.height + state.slots.gapY) + offset[2]
+        local headingX = state.panel.x + 1 + offset[1]
+        local headingY = motif.select_info.pos[2] + groupOffset - 7
+        local universe = layout.editor and layout.editor.universes and layout.editor.universes[group]
         local label = universe and type(universe.name) == "string" and universe.name or ""
-if label == "" then
-    label = "Universo " .. tostring(group + 1)
-end
-textImgSetText(sprite, label)
+        if label == "" then
+            label = "Universo " .. tostring(group)
+        end
+        local marker = state.collapsed[group] and "[+] " or "[-] "
+
+        textImgReset(sprite, {"pos", "text", "scale"})
+        textImgSetPos(sprite, headingX, headingY)
+        textImgSetScale(sprite, 0.5, 0.5)
+        textImgSetText(sprite, marker .. label)
         textImgDraw(sprite)
     end
 
-    -- The normal character-name drawing resets this sprite later in the frame.
-    -- Restore it here as well, so no heading state leaks into other draw calls.
     textImgReset(sprite, {"pos", "text", "scale"})
+end
+
+-- Returns the universe whose heading is under the mouse pointer.
+-- Coordinates are in the screenpack's localcoord space.
+function layout.getGroupAtPoint(motif, mouseX, mouseY)
+    if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
+        return nil
+    end
+    if mouseX < state.panel.x or mouseX > state.panel.x + state.panel.width then
+        return nil
+    end
+
+    for group = 1, state.groupCount do
+        local firstRow = (group - 1) * state.groupRows
+        local offset = layout.getCellOffset(0, firstRow)
+        local groupOffset = firstRow * (state.slots.height + state.slots.gapY) + offset[2]
+        local headingY = motif.select_info.pos[2] + groupOffset - 7
+        if mouseY >= headingY - 11 and mouseY <= headingY + 9 then
+            return group
+        end
+    end
+    return nil
+end
+
+function layout.isRowCollapsed(row)
+    if not layout.enabled or state == nil then
+        return false
+    end
+    local group = math.floor(row / state.groupRows) + 1
+    return state.collapsed[group] == true
+end
+
+function layout.isGroupCollapsed(group)
+    return state ~= nil and state.collapsed[group] == true
+end
+
+-- Do not allow the last visible universe to be collapsed.
+function layout.toggleGroup(group)
+    if not layout.enabled or state == nil or group < 1 or group > state.groupCount then
+        return false
+    end
+    if state.collapsed[group] then
+        state.collapsed[group] = false
+        return true
+    end
+
+    local expanded = 0
+    for index = 1, state.groupCount do
+        if not state.collapsed[index] then
+            expanded = expanded + 1
+        end
+    end
+    if expanded <= 1 then
+        return false
+    end
+    state.collapsed[group] = true
+    return true
+end
+
+-- Find the closest row that still belongs to an expanded universe.
+function layout.findNearestVisibleRow(row)
+    if not layout.enabled or state == nil then
+        return row
+    end
+    for distance = 1, state.totalRows do
+        local below = row + distance
+        if below < state.totalRows and not layout.isRowCollapsed(below) then
+            return below
+        end
+        local above = row - distance
+        if above >= 0 and not layout.isRowCollapsed(above) then
+            return above
+        end
+    end
+    return nil
+end
+
+-- Apply collapse state to the engine's existing cell table. Original skip
+-- values are retained separately, so expanding restores the exact grid.
+function layout.applyCollapsedGrid(grid)
+    if not layout.enabled or state == nil or type(grid) ~= "table" then
+        return
+    end
+    for rowIndex, row in ipairs(grid) do
+        local collapsed = layout.isRowCollapsed(rowIndex - 1)
+        for _, cell in ipairs(row) do
+            if not cell._layoutBaseSkipSet then
+                cell._layoutBaseSkip = cell.skip
+                cell._layoutBaseSkipSet = true
+            end
+            if collapsed then
+                cell.skip = 1
+            else
+                cell.skip = cell._layoutBaseSkip
+            end
+        end
+    end
 end
 
 -- Return an absolute screen position for a selected-character portrait layer.
@@ -917,6 +1011,17 @@ end
 -- Extra vertical offset applied once, at the beginning of group two.
 -- row is zero-based, matching the engine's cell coordinates.
 -- Calcula o deslocamento de cada universo na grelha.
+local function collapsedHeightBefore(groupIndex)
+    local removed = 0
+    local groupHeight = state.groupRows * (state.slots.height + state.slots.gapY)
+    for group = 1, groupIndex do
+        if state.collapsed[group] then
+            removed = removed + groupHeight
+        end
+    end
+    return removed
+end
+
 function layout.getCellOffset(col, row)
     if not layout.enabled or state == nil then
         return {0, 0}
@@ -927,13 +1032,16 @@ function layout.getCellOffset(col, row)
     local offsetY = universe and type(universe.offsetY) == "number" and universe.offsetY or 0
     return {
         offsetX * state.screenW / 100,
-        groupIndex * state.groupGapY + offsetY * state.screenH / 100,
+        groupIndex * state.groupGapY + offsetY * state.screenH / 100
+            - collapsedHeightBefore(groupIndex),
     }
 end
 
 local function rowPosition(row)
+    local groupIndex = math.floor(row / state.groupRows)
     return row * (state.slots.height + state.slots.gapY)
-        + math.floor(row / state.groupRows) * state.groupGapY
+        + groupIndex * state.groupGapY
+        - collapsedHeightBefore(groupIndex)
 end
 
 -- Define a primeira linha visível da grelha (scroll vertical).
