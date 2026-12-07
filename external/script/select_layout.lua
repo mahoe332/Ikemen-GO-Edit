@@ -637,9 +637,9 @@ function layout.apply(motif, totalCells)
     si.columns = cols
     si.rows = rows
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
-    -- Reserve a visible 6-unit scrollbar plus the requested 1.5-unit gap
-    -- before the first column. This keeps the bar separate from the slots.
-    padX = math.max(padX, 14.5)
+    -- Leave room for a 2.5-unit scrollbar and a 1.5-unit gap.
+    -- The configured slot position remains the source of truth.
+    padX = math.max(padX, 5)
     local padRightX = layout.slots.rightPadding or padX
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
     local groupGapY = layout.grid.groupGapY
@@ -738,7 +738,14 @@ function layout.apply(motif, totalCells)
         visibleRows = visibleRows,
         basePosY = panelY + padY,
         slotStartX = panelX + padX,
-        scrollbar = {x = 1, width = 12, y = panelY + padY, height = math.max(1, panelH - padY * 2)},
+        scrollbar = {
+            -- Rect uses a 4:3-centered drawing origin. Compensate for that
+            -- offset so the bar really sits beside the left edge of the screen.
+            x = (1 - (screenW - 320) / 2) * math.max(screenW, screenH * 4 / 3) / 320,
+            width = 2.5,
+            y = panelY + padY,
+            height = math.max(1, panelH - padY * 2),
+        },
         scrollRows = 0,
         targetPosY = panelY + padY,
         currentPosY = panelY + padY,
