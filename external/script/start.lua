@@ -1632,7 +1632,7 @@ end
 local function handleUniverseHeaderClick(motif)
 	local mouse = start.mouse
 	local leftDown = mouse ~= nil and (mouse.left == true or mouse.left == 1)
-	local leftPressed = mouse ~= nil and mouse.click
+	local leftPressed = mouse ~= nil and (mouse.click == true or mouse.click == 1)
 	if not leftPressed and leftDown and not start.mouseLeftWasDown then
 		leftPressed = true
 	end
