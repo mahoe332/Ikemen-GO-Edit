@@ -639,7 +639,7 @@ function layout.apply(motif, totalCells)
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
     -- Reserve a visible 6-unit scrollbar plus the requested 1.5-unit gap
     -- before the first column. This keeps the bar separate from the slots.
-    padX = math.max(padX, 8.5)
+    padX = math.max(padX, 14.5)
     local padRightX = layout.slots.rightPadding or padX
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
     local groupGapY = layout.grid.groupGapY
@@ -738,7 +738,7 @@ function layout.apply(motif, totalCells)
         visibleRows = visibleRows,
         basePosY = panelY + padY,
         slotStartX = panelX + padX,
-        scrollbar = {x = 1, width = 6, y = panelY + padY, height = math.max(1, panelH - padY * 2)},
+        scrollbar = {x = 1, width = 12, y = panelY + padY, height = math.max(1, panelH - padY * 2)},
         scrollRows = 0,
         targetPosY = panelY + padY,
         currentPosY = panelY + padY,
@@ -789,7 +789,7 @@ local function scrollbarGeometry()
     local maxFirst = math.max(0, state.totalRows - state.visibleRows)
     local track = state.scrollbar
     local trackH = track.height
-    local thumbH = math.max(18, trackH * state.visibleRows / math.max(1, state.totalRows))
+    local thumbH = math.max(35, trackH * state.visibleRows / math.max(1, state.totalRows))
     thumbH = math.min(trackH, thumbH)
     local travel = math.max(0, trackH - thumbH)
     local fraction = maxFirst > 0 and state.scrollRows / maxFirst or 0
@@ -802,18 +802,25 @@ local function scrollbarGeometry()
 end
 
 local function updateScrollbarRect(which, x, y, w, h, color, alpha)
+    -- Ikemen exposes rectangles through rectNew()/rectSetWindow(), not a
+    -- rect:create() object. The old object-style call silently skipped drawing.
     local obj = which == "track" and scrollbarTrackRect or scrollbarThumbRect
-    if type(rect) ~= "table" or type(rect.create) ~= "function" then return end
     if obj == nil then
-        obj = rect:create({})
+        if type(rectNew) ~= "function" then return end
+        obj = rectNew()
         if which == "track" then scrollbarTrackRect = obj else scrollbarThumbRect = obj end
     end
-    if type(obj.update) == "function" then
-        obj:update({x1 = x, y1 = y, x2 = w, y2 = h,
-            r = color[1], g = color[2], b = color[3],
-            src = alpha[1], dst = alpha[2], defsc = false})
+    if type(rectSetWindow) == "function" then
+        rectSetWindow(obj, x, y, x + w, y + h)
     end
-    if type(obj.draw) == "function" then obj:draw() end
+    if type(rectSetColor) == "function" then
+        rectSetColor(obj, color[1], color[2], color[3])
+    end
+    if type(rectSetAlpha) == "function" then
+        rectSetAlpha(obj, alpha[1], alpha[2])
+    end
+    if type(rectUpdate) == "function" then rectUpdate(obj) end
+    if type(rectDraw) == "function" then rectDraw(obj) end
 end
 
 function layout.getScrollbarGeometry()
@@ -834,8 +841,8 @@ end
 function layout.drawScrollbar()
     local g = scrollbarGeometry()
     if g == nil or g.maxFirst <= 0 then return end
-    updateScrollbarRect("track", g.x, g.y, g.w, g.h, {90, 100, 120}, {255, 0})
-    updateScrollbarRect("thumb", g.thumbX, g.thumbY, g.thumbW, g.thumbH, {255, 190, 55}, {255, 0})
+    updateScrollbarRect("track", g.x, g.y, g.w, g.h, {35, 40, 50}, {255, 0})
+    updateScrollbarRect("thumb", g.thumbX, g.thumbY, g.thumbW, g.thumbH, {255, 190, 35}, {255, 0})
 end
 
 -- Draw a clickable heading above each universe.
