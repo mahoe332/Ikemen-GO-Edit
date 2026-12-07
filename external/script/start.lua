@@ -1630,12 +1630,20 @@ end
 -- A title click toggles one universe. If its current cursor is inside the
 -- collapsing group, move it to the nearest expanded row before continuing.
 local function handleUniverseHeaderClick(motif)
-	if start.mouse == nil or not start.mouse.inside or not start.mouse.click
+	local mouse = start.mouse
+	local leftDown = mouse ~= nil and (mouse.left == true or mouse.left == 1)
+	local leftPressed = mouse ~= nil and mouse.click
+	if not leftPressed and leftDown and not start.mouseLeftWasDown then
+		leftPressed = true
+	end
+	start.mouseLeftWasDown = leftDown and true or false
+
+	if mouse == nil or not mouse.inside or not leftPressed
 		or start.p[1].inPalMenu or start.p[2].inPalMenu then
 		return false
 	end
 
-	local mouseX = start.mouse.nx * motif.info.localcoord[1]
+	local mouseX = mouse.nx * motif.info.localcoord[1]
 	local mouseY = start.mouse.ny * motif.info.localcoord[2]
 	local group = selectLayout.getGroupAtPoint(motif, mouseX, mouseY)
 	if group == nil then
@@ -3176,6 +3184,9 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseHeaderConsumed = false
+		if start.mouse == nil then
+			start.mouseLeftWasDown = false
+		end
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Read the per-frame wheel state independently from getMouse().
 		-- getMouse() is edge-consuming and may already have been read elsewhere.
