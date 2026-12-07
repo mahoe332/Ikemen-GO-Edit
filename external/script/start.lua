@@ -1577,7 +1577,7 @@ function start.f_mouseCell()
 		if row ~= nil then
 			for x = 0, si.columns - 1 do
 				local c = row[x + 1]
-				if c ~= nil and c.x ~= nil and c.char ~= nil then
+				if c ~= nil and c.x ~= nil and c.char ~= nil and c.skip ~= 1 then
 					local cx, cy = si.pos[1] + c.x, si.pos[2] + c.y
 					if mx >= cx and mx < cx + w and my >= cy and my < cy + h then
 						return x, y
@@ -1608,6 +1608,96 @@ local function updateGridSlot(cell, x, y)
 	local entry = start.f_selGrid(cell)
 	local box = start.t_grid[y + 1][x + 1]
 	box.char, box.char_ref, box.hidden, box.skip = entry.char, entry.char_ref, entry.hidden, entry.skip
+	selectLayout.applyCollapsedGrid(start.t_grid)
+end
+
+local function rebuildSelectionGridPositions()
+	local columns = motif.select_info.columns
+	local cellSize = motif.select_info.cell.size
+	for row = 0, motif.select_info.rows - 1 do
+		for col = 0, columns - 1 do
+			local cell = start.t_grid[row + 1] and start.t_grid[row + 1][col + 1]
+			if cell ~= nil then
+				local spacing = getCellSpacing(col, row)
+				local offset = getCellOffset(col, row)
+				cell.x = col * (cellSize[1] + spacing[1]) + offset[1]
+				cell.y = row * (cellSize[2] + spacing[2]) + offset[2]
+			end
+		end
+	end
+end
+
+-- A title click toggles one universe. If its current cursor is inside the
+-- collapsing group, move it to the nearest expanded row before continuing.
+local function handleUniverseHeaderClick(motif)
+	if start.mouse == nil or not start.mouse.inside or not start.mouse.click
+		or start.p[1].inPalMenu or start.p[2].inPalMenu then
+		return false
+	end
+
+	local mouseX = start.mouse.nx * motif.info.localcoord[1]
+	local mouseY = start.mouse.ny * motif.info.localcoord[2]
+	local group = selectLayout.getGroupAtPoint(motif, mouseX, mouseY)
+	if group == nil then
+		return false
+	end
+
+	local changed = selectLayout.toggleGroup(group)
+	start.mouseClickConsumed = true
+	start.mouseHeaderConsumed = true
+	start.mouseConfirm = false
+	start.mouseConfirmPending = nil
+	if not changed then
+		return true
+	end
+
+	rebuildSelectionGridPositions()
+	selectLayout.applyCollapsedGrid(start.t_grid)
+
+	local oldScroll = selectLayout.getScrollRows()
+	if selectLayout.isRowCollapsed(oldScroll) then
+		local visibleRow = selectLayout.findNearestVisibleRow(oldScroll)
+		if visibleRow ~= nil then
+			selectLayout.setScrollRows(motif, visibleRow)
+		end
+	end
+
+	local columns = motif.select_info.columns
+	for side = 1, 2 do
+		for _, command in ipairs(start.p[side].t_selCmd or {}) do
+			local player = command.player
+			local cursor = player ~= nil and start.c[player] or nil
+			if cursor ~= nil and selectLayout.isRowCollapsed(cursor.selY) then
+				local targetRow = selectLayout.findNearestVisibleRow(cursor.selY)
+				if targetRow ~= nil then
+					local targetCol = nil
+					for step = 0, columns - 1 do
+						local col = (cursor.selX + step) % columns
+						local candidate = start.t_grid[targetRow + 1] and start.t_grid[targetRow + 1][col + 1]
+						if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+							and candidate.hidden ~= 2
+							and (gameOption('Options.Team.Duplicates')
+								or candidate.char == 'randomselect'
+								or not t_reservedChars[side][candidate.char_ref]) then
+							targetCol = col
+							break
+						end
+					end
+					if targetCol ~= nil then
+						cursor.selX, cursor.selY = targetCol, targetRow
+						cursor.cell = targetCol + columns * targetRow
+						local selected = start.f_selGrid(cursor.cell + 1)
+						cursor.selRef = selected and selected.char_ref or nil
+						selectLayout.ensureCursorVisible(motif, targetRow)
+					end
+				end
+			end
+		end
+	end
+
+	f_snapCursor()
+	start.needUpdateDrawList = true
+	return true
 end
 
 -- return true if slot is selected, update start.t_grid
@@ -1689,6 +1779,7 @@ for i = 1, motif.select_info.rows * motif.select_info.columns do
 		start.t_grid[row][col].skip = 1
 	end
 end
+selectLayout.applyCollapsedGrid(start.t_grid)
 if gameOption('Debug.DumpLuaTables') then main.f_printTable(start.t_grid, 'debug/t_grid.txt') end
 
 local function updateCommon(common, add)
@@ -1998,6 +2089,7 @@ function start.f_selectReset(hardReset, preserveProgress)
 		end
 		col = col + 1
 	end
+	selectLayout.applyCollapsedGrid(start.t_grid)
 	if hardReset then
 		for _, group in ipairs(main.t_stageSlots) do
 			group.slot = 1
@@ -3082,6 +3174,7 @@ function start.f_selectScreen(demo)
 		start.mouseConfirm = false
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
+		start.mouseHeaderConsumed = false
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Read the per-frame wheel state independently from getMouse().
 		-- getMouse() is edge-consuming and may already have been read elsewhere.
@@ -3091,6 +3184,9 @@ function start.f_selectScreen(demo)
 				start.mouse.wheel = wheelY
 			end
 		end
+		-- A click on a universe heading is consumed here, before ordinary
+		-- hover/selection handling can interpret it as a character click.
+		handleUniverseHeaderClick(motif)
 		-- The wheel navigates characters; the viewport follows the cursor
 		-- only when it reaches the first or last visible row.
 		if not demo and start.mouse ~= nil and start.mouse.inside then
@@ -4130,7 +4226,8 @@ function start.f_selectMenu(side, cmd, player, member, selectState, demo)
 			-- After wheel navigation, wait for actual pointer movement before
 			-- allowing hover to take control again.
 			start.mouseConfirm = false
-			if not demo and not start.mouseWheelLock and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
+			if not demo and not start.mouseHeaderConsumed and not start.mouseWheelLock
+				and getMouse ~= nil and (side == 1 or start.p[1].selEnd) then
 				local hx, hy = start.f_mouseCell()
 				if hx ~= nil then
 					local cell = start.t_grid[hy + 1][hx + 1]
