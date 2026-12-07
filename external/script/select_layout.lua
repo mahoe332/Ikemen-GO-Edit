@@ -744,42 +744,35 @@ function layout.apply(motif, totalCells)
         currentPosY = panelY + padY,
     }
 
-    -- Draw the panel through the rect helper defined in external/script/main.lua.
-    -- This avoids depending on rectSetColor/rectSetAlpha engine bindings, which
-    -- are not callable in every mouse-edition binary.
+    -- Create the panel with the engine's actual Lua Rect API.
+    -- Coordinates are the rectangle's left, top, right and bottom bounds.
     if layout.panel.background.enabled then
-        if type(rect) == "table" and type(rect.create) == "function" then
-            if panelRect == nil then
-                panelRect = rect:create({})
-            end
-            if type(panelRect.update) == "function" then
-                panelRect:update({
-                    x1 = panelX,
-                    y1 = panelY,
-                    x2 = panelW,
-                    y2 = panelH,
-                    r = layout.panel.background.color[1],
-                    g = layout.panel.background.color[2],
-                    b = layout.panel.background.color[3],
-                    src = layout.panel.background.alpha[1],
-                    dst = layout.panel.background.alpha[2],
-                    defsc = false,
-                })
-            end
-        else
-            panelRect = nil
-            print("[select_layout] Panel background disabled: rect helper unavailable.")
+        if panelRect == nil then
+            panelRect = rectNew()
         end
+        rectSetWindow(panelRect, panelX, panelY, panelW, panelH)
+        rectSetColor(
+            panelRect,
+            layout.panel.background.color[1],
+            layout.panel.background.color[2],
+            layout.panel.background.color[3]
+        )
+        rectSetAlpha(
+            panelRect,
+            layout.panel.background.alpha[1],
+            layout.panel.background.alpha[2]
+        )
+        rectSetLayerno(panelRect, 0)
     else
         panelRect = nil
     end
     return state
 end
 
--- Desenha o fundo do painel de seleção.
+-- Desenha o fundo do painel de seleção usando a fila de desenho do motor.
 function layout.drawPanel()
-    if panelRect ~= nil and type(panelRect.draw) == "function" then
-        panelRect:draw()
+    if panelRect ~= nil then
+        rectDraw(panelRect, 0)
     end
 end
 
@@ -802,37 +795,23 @@ local function scrollbarGeometry()
 end
 
 local function updateScrollbarRect(which, x, y, w, h, color, alpha)
-    -- Use the same rect helper as the panel background. rectSetWindow()
-    -- controls clipping in this engine; it does not define rectangle geometry.
+    -- Use the engine's real Rect bindings. rectSetWindow expects x1,y1,x2,y2,
+    -- not x,y,width,height; rectDraw queues the rectangle for this frame.
     local obj = which == "track" and scrollbarTrackRect or scrollbarThumbRect
-    if type(rect) ~= "table" or type(rect.create) ~= "function" then
-        return
-    end
     if obj == nil then
-        obj = rect:create({})
+        obj = rectNew()
         if which == "track" then
             scrollbarTrackRect = obj
         else
             scrollbarThumbRect = obj
         end
     end
-    if type(obj.update) == "function" then
-        obj:update({
-            x1 = x,
-            y1 = y,
-            x2 = x + w,
-            y2 = y + h,
-            r = color[1],
-            g = color[2],
-            b = color[3],
-            src = alpha[1],
-            dst = alpha[2],
-            defsc = false,
-        })
-    end
-    if type(obj.draw) == "function" then
-        obj:draw()
-    end
+    rectSetWindow(obj, x, y, x + w, y + h)
+    rectSetColor(obj, color[1], color[2], color[3])
+    rectSetAlpha(obj, alpha[1], alpha[2])
+    -- Layer 2 keeps the scrollbar above the screenpack's layer-1 backgrounds.
+    rectSetLayerno(obj, 2)
+    rectDraw(obj, 2)
 end
 
 function layout.getScrollbarGeometry()
