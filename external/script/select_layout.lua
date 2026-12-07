@@ -478,6 +478,7 @@ local layout = {
 
 local state = nil
 local panelRect = nil
+local rebuildVisibleRows = nil
 
 local function copy2(v)
     return {v[1], v[2]}
@@ -773,7 +774,7 @@ function layout.drawPanel()
 end
 
 -- Collapsible universes: keep the original engine matrix and only compact its display.
-local function rebuildVisibleRows()
+rebuildVisibleRows = function()
     if state == nil then return end
     local removedY = 0
     for _, universe in ipairs(state.universes or {}) do
