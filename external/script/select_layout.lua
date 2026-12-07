@@ -750,6 +750,8 @@ function layout.apply(motif, totalCells)
         if panelRect == nil then
             panelRect = rectNew()
         end
+        -- Rect coordinates must use the active screenpack localcoord.
+        rectSetLocalcoord(panelRect, screenW, screenH)
         rectSetWindow(panelRect, panelX, panelY, panelX + panelW, panelY + panelH)
         rectSetColor(
             panelRect,
@@ -806,6 +808,9 @@ local function updateScrollbarRect(which, x, y, w, h, color, alpha)
             scrollbarThumbRect = obj
         end
     end
+    -- Match the screenpack's localcoord so x/y/width/height are not
+    -- interpreted as raw pixels by Rect.drawWindow().
+    rectSetLocalcoord(obj, state.screenW, state.screenH)
     rectSetWindow(obj, x, y, x + w, y + h)
     rectSetColor(obj, color[1], color[2], color[3])
     rectSetAlpha(obj, alpha[1], alpha[2])
