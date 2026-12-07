@@ -1632,6 +1632,50 @@ local function rebuildSelectionGridPositions()
 	end
 end
 
+-- Drag/click the custom scrollbar to move through the universe list.
+local function handleUniverseScrollbar(motif)
+    local mouse = start.mouse
+    local geometry = selectLayout.getScrollbarGeometry()
+    if mouse == nil or not mouse.inside or geometry == nil then
+        start.mouseScrollbarDragging = false
+        start.mouseScrollbarLeftWasDown = false
+        return false
+    end
+    local lc = motif.info.localcoord
+    local mx, my = mouse.nx * lc[1], mouse.ny * lc[2]
+    local leftDown = mouse.left == true or mouse.left == 1
+    local pressed = leftDown and not start.mouseScrollbarLeftWasDown
+    start.mouseScrollbarLeftWasDown = leftDown
+    local withinX = mx >= geometry.x - 2 and mx <= geometry.x + geometry.w + 2
+    local withinY = my >= geometry.y and my <= geometry.y + geometry.h
+    if pressed and withinX and withinY then
+        local onThumb = mx >= geometry.thumbX - 2
+            and mx <= geometry.thumbX + geometry.thumbW + 2
+            and my >= geometry.thumbY and my <= geometry.thumbY + geometry.thumbH
+        start.mouseScrollbarDragging = true
+        start.mouseScrollbarGrabOffset = onThumb and (my - geometry.thumbY) or geometry.thumbH / 2
+        selectLayout.setScrollFromScrollbar(motif, my, start.mouseScrollbarGrabOffset)
+        start.needUpdateDrawList = true
+        start.mouseScrollbarConsumed = true
+        start.mouseClickConsumed = true
+        start.mouseHeaderConsumed = true
+        start.mouseConfirm = false
+        return true
+    end
+    if not leftDown then start.mouseScrollbarDragging = false end
+    if start.mouseScrollbarDragging and leftDown then
+        if selectLayout.setScrollFromScrollbar(motif, my, start.mouseScrollbarGrabOffset) then
+            start.needUpdateDrawList = true
+        end
+        start.mouseScrollbarConsumed = true
+        start.mouseClickConsumed = true
+        start.mouseHeaderConsumed = true
+        start.mouseConfirm = false
+        return true
+    end
+    return false
+end
+
 -- A title click toggles one universe. If its current cursor is inside the
 -- collapsing group, move it to the nearest expanded row before continuing.
 local function handleUniverseHeaderClick(motif)
@@ -1643,7 +1687,7 @@ local function handleUniverseHeaderClick(motif)
 	start.mouseClickSignalWasDown = clickSignal and true or false
 	start.mouseLeftWasDown = leftDown and true or false
 
-	if mouse == nil or not mouse.inside or not leftPressed
+	if start.mouseScrollbarConsumed or mouse == nil or not mouse.inside or not leftPressed
 		or start.p[1].inPalMenu or start.p[2].inPalMenu then
 		return false
 	end
@@ -3188,6 +3232,7 @@ function start.f_selectScreen(demo)
 		-- draw layerno = 0 backgrounds
 		bgDraw(motif.selectbgdef.BGDef, 0)
 		selectLayout.drawPanel()
+		selectLayout.drawScrollbar()
 		-- draw title
 		textImgDraw(motif.select_info.title.TextSpriteData)
 		-- Draw the headings for the five character universes.
@@ -3234,6 +3279,7 @@ function start.f_selectScreen(demo)
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
 		start.mouseHeaderConsumed = false
+		start.mouseScrollbarConsumed = false
 		if start.mouse == nil then
 			start.mouseLeftWasDown = false
 		end
@@ -3248,6 +3294,7 @@ function start.f_selectScreen(demo)
 		end
 		-- A click on a universe heading is consumed here, before ordinary
 		-- hover/selection handling can interpret it as a character click.
+		handleUniverseScrollbar(motif)
 		handleUniverseHeaderClick(motif)
 		-- The wheel navigates characters; the viewport follows the cursor
 		-- only when it reaches the first or last visible row.
