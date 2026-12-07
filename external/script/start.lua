@@ -1656,10 +1656,9 @@ local function handleUniverseHeaderClick(motif)
 
 	local scrollRow = selectLayout.getScrollRows()
 	if selectLayout.isRowCollapsed(scrollRow) then
-		local visibleRow = selectLayout.findNearestVisibleRow(scrollRow)
-		if visibleRow ~= nil then
-			scrollRow = visibleRow
-		end
+		-- Keep the collapsed universe heading anchored at the top of the view.
+		local state = selectLayout.getState()
+		scrollRow = math.floor(scrollRow / state.groupRows) * state.groupRows
 	end
 	-- Recalculate the viewport target on both collapse and expansion.
 	selectLayout.setScrollRows(motif, scrollRow)
