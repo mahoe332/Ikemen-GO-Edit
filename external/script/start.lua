@@ -3091,6 +3091,27 @@ function start.f_selectScreen(demo)
 		start.mouseConfirm = false
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
+		if not demo and start.mouse ~= nil and start.mouse.inside and start.mouse.click then
+			local lc = motif.info.localcoord
+			if selectLayout.handleHeaderClick ~= nil
+				and selectLayout.handleHeaderClick(motif, start.mouse.nx * lc[1], start.mouse.ny * lc[2], true) then
+				start.mouseClickConsumed = true
+				start.needUpdateDrawList = true
+				-- Reposition the existing matrix; character references and slot order remain unchanged.
+				for gridRow = 0, motif.select_info.rows - 1 do
+					for gridCol = 0, motif.select_info.columns - 1 do
+						local cell = start.t_grid[gridRow + 1][gridCol + 1]
+						if cell ~= nil then
+							local spacing = getCellSpacing(gridCol, gridRow)
+						local offset = getCellOffset(gridCol, gridRow)
+						cell.x = gridCol * (motif.select_info.cell.size[1] + spacing[1]) + offset[1]
+						cell.y = gridRow * (motif.select_info.cell.size[2] + spacing[2]) + offset[2]
+							cell.skip = selectLayout.isCellSkipped(gridCol, gridRow) and 1 or nil
+						end
+					end
+				end
+			end
+		end
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Read the per-frame wheel state independently from getMouse().
 		-- getMouse() is edge-consuming and may already have been read elsewhere.
