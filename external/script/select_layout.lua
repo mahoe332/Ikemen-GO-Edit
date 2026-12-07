@@ -735,9 +735,12 @@ function layout.apply(motif, totalCells)
         universes = metrics.universes, rowMap = metrics.rowMap,
         rowGapOffsets = metrics.rowGapOffsets, maxCols = cols,
         totalRows = rows, visibleRows = visibleRows,
+        collapsed = {}, collapsedRowsBefore = {},
         basePosY = panelY + padY, scrollRows = 0,
         targetPosY = panelY + padY, currentPosY = panelY + padY,
     }
+
+    rebuildVisibleRows()
 
     -- A real translucent panel, independent from the screenpack background.
     if layout.panel.background.enabled then
@@ -769,6 +772,64 @@ function layout.drawPanel()
     end
 end
 
+-- Collapsible universes: keep the original engine matrix and only compact its display.
+local function rebuildVisibleRows()
+    if state == nil then return end
+    local removedRows = 0
+    for _, universe in ipairs(state.universes or {}) do
+        state.collapsedRowsBefore[universe.index] = removedRows
+        if state.collapsed[universe.index] then removedRows = removedRows + universe.rows end
+    end
+    local effectiveRows, gapTotal = 0, 0
+    local rowMap, rowGapOffsets, originalToVisible = {}, {}, {}
+    for _, universe in ipairs(state.universes or {}) do
+        universe.visibleStartRow = effectiveRows
+        if not state.collapsed[universe.index] then
+            for localRow = 0, universe.rows - 1 do
+                local visibleRow = effectiveRows + localRow
+                rowMap[visibleRow + 1] = {universe = universe, localRow = localRow}
+                rowGapOffsets[visibleRow + 1] = gapTotal
+                originalToVisible[universe.startRow + localRow] = visibleRow
+            end
+            effectiveRows = effectiveRows + universe.rows
+            if universe.index < #state.universes then gapTotal = gapTotal + universe.gap end
+        end
+    end
+    rowGapOffsets[effectiveRows + 1] = gapTotal
+    state.visibleRowMap, state.visibleRowGapOffsets = rowMap, rowGapOffsets
+    state.originalToVisibleRow, state.totalVisibleRows = originalToVisible, effectiveRows
+    state.scrollRows = math.min(state.scrollRows or 0, math.max(0, effectiveRows - state.visibleRows))
+    state.targetPosY = state.basePosY - (state.scrollRows * (state.slots.height + state.slots.gapY)
+        + (rowGapOffsets[state.scrollRows + 1] or 0))
+    state.currentPosY = state.targetPosY
+end
+
+function layout.handleHeaderClick(motif, mouseX, mouseY, clicked)
+    if not clicked or state == nil or motif == nil or motif.select_info == nil then return false end
+    local padX = layout.slots.position[1]
+    for _, universe in ipairs(state.universes or {}) do
+        local firstRow = universe.visibleStartRow or 0
+        local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
+            + ((state.visibleRowGapOffsets or {})[firstRow + 1] or 0)
+        local alignOffset = 0
+        if universe.align == "center" then
+            alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX) / 2
+        elseif universe.align == "right" then
+            alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX)
+        end
+        local x = state.panel.x + padX + alignOffset + universe.offsetX * state.screenW / 100
+        local y = motif.select_info.pos[2] + groupOffset - 28 + universe.offsetY * state.screenH / 100
+        local label = tostring(universe.name or ("Universo " .. tostring(universe.index)))
+        if mouseX >= x - 8 and mouseX <= x + math.max(70, #label * 13)
+            and mouseY >= y - 16 and mouseY <= y + 10 then
+            state.collapsed[universe.index] = not state.collapsed[universe.index]
+            rebuildVisibleRows()
+            return true
+        end
+    end
+    return false
+end
+
 -- Draw one heading immediately above each five-row universe.
 -- Reuse the screenpack title sprite so headings inherit its font and styling.
 function layout.drawGroupLabels(motif)
@@ -778,9 +839,9 @@ function layout.drawGroupLabels(motif)
     local sprite = name.TextSpriteData
     local padX = layout.slots.position[1]
     for _, universe in ipairs(state.universes or {}) do
-        local firstRow = universe.startRow
+        local firstRow = universe.visibleStartRow or 0
         local groupOffset = firstRow * (state.slots.height + state.slots.gapY)
-            + (state.rowGapOffsets[firstRow + 1] or 0)
+            + ((state.visibleRowGapOffsets or state.rowGapOffsets)[firstRow + 1] or 0)
         local alignOffset = 0
         if universe.align == "center" then
             alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX) / 2
@@ -792,7 +853,8 @@ function layout.drawGroupLabels(motif)
         textImgReset(sprite, {"pos", "text", "scale"})
         textImgSetPos(sprite, headingX, headingY)
         textImgSetScale(sprite, 0.5, 0.5)
-        textImgSetText(sprite, universe.name or ("Universo " .. tostring(universe.index)))
+        local prefix = state.collapsed[universe.index] and "[+] " or "[-] "
+        textImgSetText(sprite, prefix .. (universe.name or ("Universo " .. tostring(universe.index))))
         textImgDraw(sprite)
     end
     textImgReset(sprite, {"pos", "text", "scale"})
@@ -866,6 +928,7 @@ function layout.getCellOffset(col, row)
     local rowInfo = state.rowMap and state.rowMap[row + 1]
     if rowInfo == nil then return {0, 0} end
     local universe = rowInfo.universe
+    if state.collapsed[universe.index] then return {0, 0} end
     local alignOffset = 0
     if universe.align == "center" then
         alignOffset = (state.maxCols - universe.cols) * (state.slots.width + state.slots.gapX) / 2
@@ -874,7 +937,8 @@ function layout.getCellOffset(col, row)
     end
     return {
         alignOffset + universe.offsetX * state.screenW / 100,
-        (state.rowGapOffsets[row + 1] or 0) + universe.offsetY * state.screenH / 100,
+        (state.rowGapOffsets[row + 1] or 0) + universe.offsetY * state.screenH / 100
+            - (state.collapsedRowsBefore[universe.index] or 0) * (state.slots.height + state.slots.gapY),
     }
 end
 
@@ -884,6 +948,7 @@ function layout.isCellSkipped(col, row)
     local rowInfo = metrics and metrics.rowMap and metrics.rowMap[row + 1]
     if rowInfo == nil then return true end
     local universe = rowInfo.universe
+    if state and state.collapsed and state.collapsed[universe.index] then return true end
     if col < 0 or col >= universe.cols then return true end
     local localSlot = rowInfo.localRow * universe.cols + col + 1
     return localSlot > universe.capacity
@@ -896,7 +961,7 @@ end
 
 function layout.setScrollRows(motif, firstRow)
     if not layout.enabled or state == nil then return 0 end
-    local maxFirst = math.max(0, state.totalRows - state.visibleRows)
+    local maxFirst = math.max(0, (state.totalVisibleRows or state.totalRows) - state.visibleRows)
     state.scrollRows = math.max(0, math.min(maxFirst, firstRow or 0))
     state.targetPosY = state.basePosY - rowPosition(state.scrollRows)
     return state.scrollRows
@@ -923,8 +988,11 @@ end
 
 function layout.ensureCursorVisible(motif, row)
     if not layout.enabled or state == nil then return false end
+    local effectiveRow = state.originalToVisibleRow and state.originalToVisibleRow[row]
+    if effectiveRow == nil then return false end
     local firstRow = state.scrollRows
     local lastVisibleRow = firstRow + state.visibleRows - 1
+    row = effectiveRow
     -- Keep one row of breathing room: move the viewport as soon as the
     -- cursor reaches the first or last visible row, not after it leaves.
     if row <= firstRow and firstRow > 0 then
