@@ -750,7 +750,7 @@ function layout.apply(motif, totalCells)
         if panelRect == nil then
             panelRect = rectNew()
         end
-        rectSetWindow(panelRect, panelX, panelY, panelW, panelH)
+        rectSetWindow(panelRect, panelX, panelY, panelX + panelW, panelY + panelH)
         rectSetColor(
             panelRect,
             layout.panel.background.color[1],
