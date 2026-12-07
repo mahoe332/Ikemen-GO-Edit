@@ -827,9 +827,17 @@ function layout.getGroupAtPoint(motif, mouseX, mouseY)
         end
         local headingX = state.panel.x + 1 + offset[1]
         local headingY = motif.select_info.pos[2] + groupOffset - 7
-        -- Match the clickable area to the rendered name, not the empty panel
-        -- area before it or the status marker after it.
-        local labelWidth = math.max(24, #label * 6)
+        -- Measure the actual rendered label using the active heading font.
+        -- The sprite is drawn at 50% scale, so the hitbox uses the same scale.
+        -- Keep a small tolerance at the end so the final letters are easy to click.
+        local measuredWidth = nil
+        if type(textImgGetTextWidth) == "function" then
+            local ok, width = pcall(textImgGetTextWidth, sprite, label)
+            if ok and type(width) == "number" and width > 0 then
+                measuredWidth = width * 0.5
+            end
+        end
+        local labelWidth = math.max(24, (measuredWidth or (#label * 6)) + 4)
         if mouseX >= headingX and mouseX <= headingX + labelWidth
             and mouseY >= headingY - 11 and mouseY <= headingY + 9 then
             return group
