@@ -3106,7 +3106,8 @@ function start.f_selectScreen(demo)
 						local offset = getCellOffset(gridCol, gridRow)
 						cell.x = gridCol * (motif.select_info.cell.size[1] + spacing[1]) + offset[1]
 						cell.y = gridRow * (motif.select_info.cell.size[2] + spacing[2]) + offset[2]
-							cell.skip = selectLayout.isCellSkipped(gridCol, gridRow) and 1 or nil
+							if cell._layoutBaseSkip == nil then cell._layoutBaseSkip = cell.skip end
+							cell.skip = (cell._layoutBaseSkip == 1 or selectLayout.isCellSkipped(gridCol, gridRow)) and 1 or nil
 						end
 					end
 				end
