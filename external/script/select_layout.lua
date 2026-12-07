@@ -733,34 +733,42 @@ function layout.apply(motif, totalCells)
         currentPosY = panelY + padY,
     }
 
-    -- A real translucent panel, independent from the screenpack background.
+    -- Draw the panel through the rect helper defined in external/script/main.lua.
+    -- This avoids depending on rectSetColor/rectSetAlpha engine bindings, which
+    -- are not callable in every mouse-edition binary.
     if layout.panel.background.enabled then
-        if panelRect == nil then
-            panelRect = rectNew()
+        if type(rect) == "table" and type(rect.create) == "function" then
+            if panelRect == nil then
+                panelRect = rect:create({})
+            end
+            if type(panelRect.update) == "function" then
+                panelRect:update({
+                    x1 = panelX,
+                    y1 = panelY,
+                    x2 = panelW,
+                    y2 = panelH,
+                    r = layout.panel.background.color[1],
+                    g = layout.panel.background.color[2],
+                    b = layout.panel.background.color[3],
+                    src = layout.panel.background.alpha[1],
+                    dst = layout.panel.background.alpha[2],
+                    defsc = false,
+                })
+            end
+        else
+            panelRect = nil
+            print("[select_layout] Panel background disabled: rect helper unavailable.")
         end
-        rectSetLocalcoord(panelRect, screenW, screenH)
-        rectSetWindow(panelRect, clip[1], clip[2], clip[3], clip[4])
-        rectSetColor(
-            panelRect,
-            layout.panel.background.color[1],
-            layout.panel.background.color[2],
-            layout.panel.background.color[3]
-        )
-        rectSetAlpha(
-            panelRect,
-            layout.panel.background.alpha[1],
-            layout.panel.background.alpha[2]
-        )
-        rectSetLayerno(panelRect, layout.panel.background.layer)
+    else
+        panelRect = nil
     end
     return state
 end
 
 -- Desenha o fundo do painel de seleção.
 function layout.drawPanel()
-    if panelRect ~= nil then
-        rectUpdate(panelRect)
-        rectDraw(panelRect, layout.panel.background.layer)
+    if panelRect ~= nil and type(panelRect.draw) == "function" then
+        panelRect:draw()
     end
 end
 
