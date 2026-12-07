@@ -739,9 +739,10 @@ function layout.apply(motif, totalCells)
         basePosY = panelY + padY,
         slotStartX = panelX + padX,
         scrollbar = {
-            -- Rect uses a 4:3-centered drawing origin. Compensate for that
-            -- offset so the bar really sits beside the left edge of the screen.
-            x = (1 - (screenW - 320) / 2) * math.min(screenW, screenH * 4 / 3) / 320,
+            -- rectSetLocalcoord() above uses the screenpack's full localcoord.
+            -- Keep the bar 1 unit from the left edge; the 2.5-unit width leaves
+            -- the requested 1.5-unit gap before slots starting at x = 5.
+            x = 1,
             width = 2.5,
             y = panelY + padY,
             height = math.max(1, panelH - padY * 2),
