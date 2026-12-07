@@ -1004,8 +1004,8 @@ function layout.ensureCursorVisible(motif, row)
     -- cursor reaches the first or last visible row, not after it leaves.
     if row <= firstRow and firstRow > 0 then
         firstRow = math.max(0, row - 1)
-    elseif row >= lastVisibleRow and lastVisibleRow < state.totalRows - 1 then
-        firstRow = math.min(state.totalRows - state.visibleRows, row - state.visibleRows + 2)
+    elseif row >= lastVisibleRow and lastVisibleRow < (state.totalVisibleRows or state.totalRows) - 1 then
+        firstRow = math.min((state.totalVisibleRows or state.totalRows) - state.visibleRows, row - state.visibleRows + 2)
     else
         return false
     end
