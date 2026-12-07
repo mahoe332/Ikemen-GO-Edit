@@ -735,11 +735,13 @@ function start.f_resetTempData(t, subname)
 	end
 end
 
--- Remember the original scale of portrait animations so visual-editor scales
--- multiply the screenpack scale instead of replacing it.
+-- Escala original (base) aplicada por f_animGet a cada animação de retrato.
+-- Chave fraca: a entrada desaparece com a animação. O motor não tem animGetScale,
+-- por isso a escala original é registada aqui, e o editor multiplica-a por eixo.
 start.t_animBaseScale = setmetatable({}, {__mode = 'k'})
-function start.f_getAnimBaseScale(anim)
-	return anim ~= nil and start.t_animBaseScale[anim] or nil
+
+function start.f_getAnimBaseScale(a)
+	return a ~= nil and start.t_animBaseScale[a] or nil
 end
 
 function start.f_animGet(ref, side, member, params, velParams, loop, srcAnim)
@@ -894,18 +896,11 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local v = t_portraits[idx]
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, idx, params, dataField)
 		if not v[skipField] and data ~= nil then
+			local portraitLayer = subname == 'face2' and 'characterSprite' or 'characterImage'
 			local editorPosition = nil
 			if t == motif.select_info and side == 1 and idx == 1 then
-				editorPosition = selectLayout.getPortraitPosition(
-					subname == 'face2' and 'characterSprite' or 'characterImage',
-					motif
-				)
-				selectLayout.applyPortraitTransform(data,
-					subname == 'face2' and 'characterSprite' or 'characterImage',
-					start.f_getAnimBaseScale(data))
-				selectLayout.applyPortraitTransform(data,
-					subname == 'face2' and 'characterSprite' or 'characterImage',
-					start.f_getAnimBaseScale(data))
+				editorPosition = selectLayout.getPortraitPosition(portraitLayer, motif)
+				selectLayout.applyPortraitTransform(data, portraitLayer, start.f_getAnimBaseScale(data))
 			end
 			main.f_animPosDraw(
 				data,
@@ -936,12 +931,11 @@ local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
 		local offsetKey = 'select_info.p' .. pn .. '.face.offset'
 		local data, drawParams, skipOffset = getPortraitDrawData(v, side, member, params, dataField)
 		if member <= paramsSide.num and not v[skipField] and data ~= nil then
+			local portraitLayer = subname == 'face2' and 'characterSprite' or 'characterImage'
 			local editorPosition = nil
 			if t == motif.select_info and side == 1 and member == 1 then
-				editorPosition = selectLayout.getPortraitPosition(
-					subname == 'face2' and 'playerFace' or 'characterImage',
-					motif
-				)
+				editorPosition = selectLayout.getPortraitPosition(portraitLayer, motif)
+				selectLayout.applyPortraitTransform(data, portraitLayer, start.f_getAnimBaseScale(data))
 			end
 			main.f_animPosDraw(
 				data,
@@ -1369,14 +1363,10 @@ end
 
 -- returns t_selChars table out of cell number
 function start.f_selGrid(cell, slot)
-	local csCol = ((cell - 1) % motif.select_info.columns)
-	local csRow = math.floor((cell - 1) / motif.select_info.columns)
-	-- Independent universes share a rectangular engine matrix; padded cells are skipped.
-	if selectLayout.isCellSkipped ~= nil and selectLayout.isCellSkipped(csCol, csRow) then
-		return {skip = 1}
-	end
 	if main.t_selGrid[cell] == nil or #main.t_selGrid[cell].chars == 0 then
-		local cellCfg = motif.select_info.cell[csCol .. '-' .. csRow]
+		local csCol = ((cell - 1) % motif.select_info.columns) + 1
+		local csRow = math.floor((cell - 1) / motif.select_info.columns) + 1
+		local cellCfg = motif.select_info.cell[(csCol - 1) .. '-' .. (csRow - 1)]
 		if cellCfg ~= nil and cellCfg.skip then
 			return {skip = 1}
 		end
@@ -2667,7 +2657,8 @@ function start.f_updateDrawList()
 							}
 						end
 					end
-					-- Slot portrait adjustment is independent from the grid geometry.
+					-- Transformação exclusiva da imagem do personagem dentro do slot.
+					-- Não modifica a célula, o cursor, os espaçamentos ou a grelha.
 					if not loadingPortrait then
 						selectLayout.applySlotPortraitTransform(item, motif)
 					end
@@ -3091,47 +3082,6 @@ function start.f_selectScreen(demo)
 		start.mouseConfirm = false
 		start.mouseClickConsumed = false
 		start.mouseWheelConsumed = false
-		if not demo and start.mouse ~= nil and start.mouse.inside and start.mouse.click then
-			local lc = motif.info.localcoord
-			if selectLayout.handleHeaderClick ~= nil
-				and selectLayout.handleHeaderClick(motif, start.mouse.nx * lc[1], start.mouse.ny * lc[2], true) then
-				start.mouseClickConsumed = true
-				start.needUpdateDrawList = true
-				-- Reposition the existing matrix; character references and slot order remain unchanged.
-				for gridRow = 0, motif.select_info.rows - 1 do
-					for gridCol = 0, motif.select_info.columns - 1 do
-						local cell = start.t_grid[gridRow + 1][gridCol + 1]
-						if cell ~= nil then
-							local spacing = getCellSpacing(gridCol, gridRow)
-						local offset = getCellOffset(gridCol, gridRow)
-						cell.x = gridCol * (motif.select_info.cell.size[1] + spacing[1]) + offset[1]
-						cell.y = gridRow * (motif.select_info.cell.size[2] + spacing[2]) + offset[2]
-							if cell._layoutBaseSkip == nil then cell._layoutBaseSkip = cell.skip end
-							cell.skip = (cell._layoutBaseSkip == 1 or selectLayout.isCellSkipped(gridCol, gridRow)) and 1 or nil
-						end
-					end
-				end
-				-- If a player was pointing into the folded universe, move that cursor
-				-- to the first available cell without changing the character roster.
-				for player = 1, #start.c do
-					local cursor = start.c[player]
-					if selectLayout.isCellSkipped(cursor.selX, cursor.selY) then
-						local moved = false
-						for scanRow = 0, motif.select_info.rows - 1 do
-							for scanCol = 0, motif.select_info.columns - 1 do
-								local candidate = start.t_grid[scanRow + 1][scanCol + 1]
-								if candidate ~= nil and candidate.skip ~= 1 and candidate.char ~= nil then
-									cursor.selX, cursor.selY = scanCol, scanRow
-									moved = true
-									break
-								end
-							end
-							if moved then break end
-						end
-					end
-				end
-			end
-		end
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
 		-- Read the per-frame wheel state independently from getMouse().
 		-- getMouse() is edge-consuming and may already have been read elsewhere.
@@ -3836,6 +3786,10 @@ function start.f_loadPalettes(a, ref, pal)
 	a = animPrepare(a)
 	animApplyVel(a, srcAnim)
 	a = animSetColorPalette(a, pal)
+	-- animPrepare pode devolver uma cópia: mantém a escala original registada
+	if start.t_animBaseScale[srcAnim] ~= nil and start.t_animBaseScale[a] == nil then
+		start.t_animBaseScale[a] = start.t_animBaseScale[srcAnim]
+	end
 	return a
 end
 
