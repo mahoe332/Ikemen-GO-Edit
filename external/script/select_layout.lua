@@ -802,25 +802,37 @@ local function scrollbarGeometry()
 end
 
 local function updateScrollbarRect(which, x, y, w, h, color, alpha)
-    -- Ikemen exposes rectangles through rectNew()/rectSetWindow(), not a
-    -- rect:create() object. The old object-style call silently skipped drawing.
+    -- Use the same rect helper as the panel background. rectSetWindow()
+    -- controls clipping in this engine; it does not define rectangle geometry.
     local obj = which == "track" and scrollbarTrackRect or scrollbarThumbRect
+    if type(rect) ~= "table" or type(rect.create) ~= "function" then
+        return
+    end
     if obj == nil then
-        if type(rectNew) ~= "function" then return end
-        obj = rectNew()
-        if which == "track" then scrollbarTrackRect = obj else scrollbarThumbRect = obj end
+        obj = rect:create({})
+        if which == "track" then
+            scrollbarTrackRect = obj
+        else
+            scrollbarThumbRect = obj
+        end
     end
-    if type(rectSetWindow) == "function" then
-        rectSetWindow(obj, x, y, x + w, y + h)
+    if type(obj.update) == "function" then
+        obj:update({
+            x1 = x,
+            y1 = y,
+            x2 = x + w,
+            y2 = y + h,
+            r = color[1],
+            g = color[2],
+            b = color[3],
+            src = alpha[1],
+            dst = alpha[2],
+            defsc = false,
+        })
     end
-    if type(rectSetColor) == "function" then
-        rectSetColor(obj, color[1], color[2], color[3])
+    if type(obj.draw) == "function" then
+        obj:draw()
     end
-    if type(rectSetAlpha) == "function" then
-        rectSetAlpha(obj, alpha[1], alpha[2])
-    end
-    if type(rectUpdate) == "function" then rectUpdate(obj) end
-    if type(rectDraw) == "function" then rectDraw(obj) end
 end
 
 function layout.getScrollbarGeometry()
