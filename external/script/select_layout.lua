@@ -637,6 +637,9 @@ function layout.apply(motif, totalCells)
     si.columns = cols
     si.rows = rows
     local padX, padY = layout.slots.position[1], layout.slots.position[2]
+    -- Reserve a visible 6-unit scrollbar plus the requested 1.5-unit gap
+    -- before the first column. This keeps the bar separate from the slots.
+    padX = math.max(padX, 8.5)
     local padRightX = layout.slots.rightPadding or padX
     local gapX, gapY = layout.grid.gap[1], layout.grid.gap[2]
     local groupGapY = layout.grid.groupGapY
@@ -735,7 +738,7 @@ function layout.apply(motif, totalCells)
         visibleRows = visibleRows,
         basePosY = panelY + padY,
         slotStartX = panelX + padX,
-        scrollbar = {x = 1, width = math.max(1, panelX + padX - 2.5), y = panelY + padY, height = math.max(1, panelH - padY * 2)},
+        scrollbar = {x = 1, width = 6, y = panelY + padY, height = math.max(1, panelH - padY * 2)},
         scrollRows = 0,
         targetPosY = panelY + padY,
         currentPosY = panelY + padY,
@@ -831,8 +834,8 @@ end
 function layout.drawScrollbar()
     local g = scrollbarGeometry()
     if g == nil or g.maxFirst <= 0 then return end
-    updateScrollbarRect("track", g.x, g.y, g.w, g.h, {55, 62, 76}, {150, 100})
-    updateScrollbarRect("thumb", g.thumbX, g.thumbY, g.thumbW, g.thumbH, {205, 215, 235}, {230, 25})
+    updateScrollbarRect("track", g.x, g.y, g.w, g.h, {90, 100, 120}, {255, 0})
+    updateScrollbarRect("thumb", g.thumbX, g.thumbY, g.thumbW, g.thumbH, {255, 190, 55}, {255, 0})
 end
 
 -- Draw a clickable heading above each universe.
