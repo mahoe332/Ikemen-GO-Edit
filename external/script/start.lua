@@ -3232,7 +3232,6 @@ function start.f_selectScreen(demo)
 		-- draw layerno = 0 backgrounds
 		bgDraw(motif.selectbgdef.BGDef, 0)
 		selectLayout.drawPanel()
-		selectLayout.drawScrollbar()
 		-- draw title
 		textImgDraw(motif.select_info.title.TextSpriteData)
 		-- Draw the headings for the five character universes.
@@ -3664,6 +3663,9 @@ function start.f_selectScreen(demo)
 		hook.run("start.f_selectScreen")
 		-- draw layerno = 1 backgrounds
 		bgDraw(motif.selectbgdef.BGDef, 1)
+		-- Draw the universe scrollbar last so portraits, slots, text and
+		-- foreground backgrounds cannot cover it.
+		selectLayout.drawScrollbar()
 		-- frame transition
 		if not fadeActive() and (fadeOutStarted or start.escFlag) then
 			selScreenEnd = true
