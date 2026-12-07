@@ -885,6 +885,11 @@ local function getPortraitDrawData(v, side, member, params, dataField)
 end
 
 local function drawPortraitLayer(t_portraits, side, t, subname, last, dataField)
+	-- Hide only the large secondary face (face2) on the character-select
+	-- screen. Keep the primary character image and all slot portraits intact.
+	if t == motif.select_info and side == 1 and subname == 'face2' then
+		return
+	end
 	local lastIdx = #t_portraits
 	local skipField = dataField == 'face2_data' and 'skipCurrentFace2' or 'skipCurrentFace'
 	-- "next player replaces previous one" case
