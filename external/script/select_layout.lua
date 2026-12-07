@@ -777,7 +777,7 @@ function layout.drawPanel()
 end
 
 -- Draw a clickable heading above each universe.
--- The [-]/[+] marker shows whether its character rows are expanded.
+-- The universe name itself is the only visible heading and click target.
 function layout.drawGroupLabels(motif)
     if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
         return
@@ -800,13 +800,10 @@ function layout.drawGroupLabels(motif)
         if label == "" then
             label = "Universo " .. tostring(group)
         end
-        local marker = state.collapsed[group] and "  [+]" or "  [-]"
-
         textImgReset(sprite, {"pos", "text", "scale"})
         textImgSetPos(sprite, headingX, headingY)
         textImgSetScale(sprite, 0.5, 0.5)
-        -- The universe name is the clickable label; the state marker follows it.
-        textImgSetText(sprite, label .. marker)
+        textImgSetText(sprite, label)
         textImgDraw(sprite)
     end
 
@@ -1022,9 +1019,10 @@ local function collapsedHeightBefore(groupIndex)
     local removed = 0
     local groupHeight = state.groupRows * (state.slots.height + state.slots.gapY)
         + state.groupGapY
-    -- Keep only a small gap between consecutive headings when a universe
-    -- is collapsed; the normal groupGapY is part of the released space.
-    local collapsedHeadingGap = math.max(38, math.min(44, state.slots.height * 0.7))
+    -- Leave a clear 64-unit interval from a collapsed universe title
+    -- to the next universe. This affects only groups after collapsed ones;
+    -- spacing between expanded universes remains exactly as configured.
+    local collapsedHeadingGap = 64
     local releasedHeight = math.max(0, groupHeight - collapsedHeadingGap)
     for group = 1, groupIndex do
         if state.collapsed[group] then
