@@ -741,7 +741,7 @@ function layout.apply(motif, totalCells)
         scrollbar = {
             -- Rect uses a 4:3-centered drawing origin. Compensate for that
             -- offset so the bar really sits beside the left edge of the screen.
-            x = (1 - (screenW - 320) / 2) * math.max(screenW, screenH * 4 / 3) / 320,
+            x = (1 - (screenW - 320) / 2) * math.min(screenW, screenH * 4 / 3) / 320,
             width = 2.5,
             y = panelY + padY,
             height = math.max(1, panelH - padY * 2),
