@@ -489,6 +489,8 @@ local layout = {
 
 local state = nil
 local panelRect = nil
+local scrollbarTrackRect = nil
+local scrollbarThumbRect = nil
 -- Estado persistente por universo: true = recolhido, false/nil = expandido.
 local collapsedGroups = {}
 
@@ -732,6 +734,8 @@ function layout.apply(motif, totalCells)
         totalRows = rows,
         visibleRows = visibleRows,
         basePosY = panelY + padY,
+        slotStartX = panelX + padX,
+        scrollbar = {x = 1, width = math.max(1, panelX + padX - 2.5), y = panelY + padY, height = math.max(1, panelH - padY * 2)},
         scrollRows = 0,
         targetPosY = panelY + padY,
         currentPosY = panelY + padY,
@@ -774,6 +778,61 @@ function layout.drawPanel()
     if panelRect ~= nil and type(panelRect.draw) == "function" then
         panelRect:draw()
     end
+end
+
+-- Slim vertical scrollbar, fixed to the far left and separated from the slots.
+local function scrollbarGeometry()
+    if state == nil then return nil end
+    local maxFirst = math.max(0, state.totalRows - state.visibleRows)
+    local track = state.scrollbar
+    local trackH = track.height
+    local thumbH = math.max(18, trackH * state.visibleRows / math.max(1, state.totalRows))
+    thumbH = math.min(trackH, thumbH)
+    local travel = math.max(0, trackH - thumbH)
+    local fraction = maxFirst > 0 and state.scrollRows / maxFirst or 0
+    return {
+        x = track.x, y = track.y, w = track.width, h = trackH,
+        thumbX = track.x, thumbY = track.y + travel * fraction,
+        thumbW = track.width, thumbH = thumbH,
+        travel = travel, maxFirst = maxFirst,
+    }
+end
+
+local function updateScrollbarRect(which, x, y, w, h, color, alpha)
+    local obj = which == "track" and scrollbarTrackRect or scrollbarThumbRect
+    if type(rect) ~= "table" or type(rect.create) ~= "function" then return end
+    if obj == nil then
+        obj = rect:create({})
+        if which == "track" then scrollbarTrackRect = obj else scrollbarThumbRect = obj end
+    end
+    if type(obj.update) == "function" then
+        obj:update({x1 = x, y1 = y, x2 = w, y2 = h,
+            r = color[1], g = color[2], b = color[3],
+            src = alpha[1], dst = alpha[2], defsc = false})
+    end
+    if type(obj.draw) == "function" then obj:draw() end
+end
+
+function layout.getScrollbarGeometry()
+    return scrollbarGeometry()
+end
+
+function layout.setScrollFromScrollbar(motif, mouseY, grabOffset)
+    local g = scrollbarGeometry()
+    if g == nil or g.maxFirst <= 0 or g.travel <= 0 then return false end
+    local top = math.max(g.y, math.min(g.y + g.travel, mouseY - (grabOffset or g.thumbH / 2)))
+    local fraction = (top - g.y) / g.travel
+    local target = math.floor(fraction * g.maxFirst + 0.5)
+    local old = state.scrollRows
+    layout.setScrollRows(motif, target)
+    return old ~= state.scrollRows
+end
+
+function layout.drawScrollbar()
+    local g = scrollbarGeometry()
+    if g == nil or g.maxFirst <= 0 then return end
+    updateScrollbarRect("track", g.x, g.y, g.w, g.h, {55, 62, 76}, {150, 100})
+    updateScrollbarRect("thumb", g.thumbX, g.thumbY, g.thumbW, g.thumbH, {205, 215, 235}, {230, 25})
 end
 
 -- Draw a clickable heading above each universe.
