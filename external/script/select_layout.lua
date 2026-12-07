@@ -827,11 +827,13 @@ function layout.getGroupAtPoint(motif, mouseX, mouseY)
         end
         local headingX = state.panel.x + 1 + offset[1]
         local headingY = motif.select_info.pos[2] + groupOffset - 7
-        -- The screenpack text font is wider than a byte-count estimate.
-        -- Use a generous per-character width for the full rendered label,
-        -- including proportional fonts and spaces, with a small end margin.
-        local labelWidth = math.max(32, (#label * 18) + 12)
-        if mouseX >= headingX and mouseX <= headingX + labelWidth
+        -- Use the full heading row as the hit area. Font metrics and mouse
+        -- coordinates can differ between screenpacks, so a calculated text
+        -- width can truncate longer names (for example after three letters).
+        -- The vertical bounds keep the clickable area limited to this title.
+        local hitLeft = state.panel.x
+        local hitRight = state.panel.x + state.panel.width
+        if mouseX >= hitLeft and mouseX <= hitRight
             and mouseY >= headingY - 11 and mouseY <= headingY + 9 then
             return group
         end
