@@ -800,12 +800,13 @@ function layout.drawGroupLabels(motif)
         if label == "" then
             label = "Universo " .. tostring(group)
         end
-        local marker = state.collapsed[group] and "[+] " or "[-] "
+        local marker = state.collapsed[group] and "  [+]" or "  [-]"
 
         textImgReset(sprite, {"pos", "text", "scale"})
         textImgSetPos(sprite, headingX, headingY)
         textImgSetScale(sprite, 0.5, 0.5)
-        textImgSetText(sprite, marker .. label)
+        -- The universe name is the clickable label; the state marker follows it.
+        textImgSetText(sprite, label .. marker)
         textImgDraw(sprite)
     end
 
@@ -818,16 +819,22 @@ function layout.getGroupAtPoint(motif, mouseX, mouseY)
     if not layout.enabled or state == nil or motif == nil or motif.select_info == nil then
         return nil
     end
-    if mouseX < state.panel.x or mouseX > state.panel.x + state.panel.width then
-        return nil
-    end
-
     for group = 1, state.groupCount do
         local firstRow = (group - 1) * state.groupRows
         local offset = layout.getCellOffset(0, firstRow)
         local groupOffset = firstRow * (state.slots.height + state.slots.gapY) + offset[2]
+        local universe = layout.editor and layout.editor.universes and layout.editor.universes[group]
+        local label = universe and type(universe.name) == "string" and universe.name or ""
+        if label == "" then
+            label = "Universo " .. tostring(group)
+        end
+        local headingX = state.panel.x + 1 + offset[1]
         local headingY = motif.select_info.pos[2] + groupOffset - 7
-        if mouseY >= headingY - 11 and mouseY <= headingY + 9 then
+        -- Match the clickable area to the rendered name, not the empty panel
+        -- area before it or the status marker after it.
+        local labelWidth = math.max(24, #label * 6)
+        if mouseX >= headingX and mouseX <= headingX + labelWidth
+            and mouseY >= headingY - 11 and mouseY <= headingY + 9 then
             return group
         end
     end
@@ -1017,7 +1024,7 @@ local function collapsedHeightBefore(groupIndex)
         + state.groupGapY
     -- Keep only a small gap between consecutive headings when a universe
     -- is collapsed; the normal groupGapY is part of the released space.
-    local collapsedHeadingGap = math.max(20, math.min(26, state.slots.height * 0.45))
+    local collapsedHeadingGap = math.max(38, math.min(44, state.slots.height * 0.7))
     local releasedHeight = math.max(0, groupHeight - collapsedHeadingGap)
     for group = 1, groupIndex do
         if state.collapsed[group] then
