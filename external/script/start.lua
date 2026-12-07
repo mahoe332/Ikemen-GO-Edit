@@ -3111,6 +3111,25 @@ function start.f_selectScreen(demo)
 						end
 					end
 				end
+				-- If a player was pointing into the folded universe, move that cursor
+				-- to the first available cell without changing the character roster.
+				for player = 1, #start.c do
+					local cursor = start.c[player]
+					if selectLayout.isCellSkipped(cursor.selX, cursor.selY) then
+						local moved = false
+						for scanRow = 0, motif.select_info.rows - 1 do
+							for scanCol = 0, motif.select_info.columns - 1 do
+								local candidate = start.t_grid[scanRow + 1][scanCol + 1]
+								if candidate ~= nil and candidate.skip ~= 1 and candidate.char ~= nil then
+									cursor.selX, cursor.selY = scanCol, scanRow
+									moved = true
+									break
+								end
+							end
+							if moved then break end
+						end
+					end
+				end
 			end
 		end
 		start.mouseCancel = start.mouse ~= nil and start.mouse.rclick or false
