@@ -1654,13 +1654,15 @@ local function handleUniverseHeaderClick(motif)
 	rebuildSelectionGridPositions()
 	selectLayout.applyCollapsedGrid(start.t_grid)
 
-	local oldScroll = selectLayout.getScrollRows()
-	if selectLayout.isRowCollapsed(oldScroll) then
-		local visibleRow = selectLayout.findNearestVisibleRow(oldScroll)
+	local scrollRow = selectLayout.getScrollRows()
+	if selectLayout.isRowCollapsed(scrollRow) then
+		local visibleRow = selectLayout.findNearestVisibleRow(scrollRow)
 		if visibleRow ~= nil then
-			selectLayout.setScrollRows(motif, visibleRow)
+			scrollRow = visibleRow
 		end
 	end
+	-- Recalculate the viewport target on both collapse and expansion.
+	selectLayout.setScrollRows(motif, scrollRow)
 
 	local columns = motif.select_info.columns
 	for side = 1, 2 do
