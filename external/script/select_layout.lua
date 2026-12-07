@@ -735,7 +735,7 @@ function layout.apply(motif, totalCells)
         universes = metrics.universes, rowMap = metrics.rowMap,
         rowGapOffsets = metrics.rowGapOffsets, maxCols = cols,
         totalRows = rows, visibleRows = visibleRows,
-        collapsed = {}, collapsedRowsBefore = {},
+        collapsed = {}, collapsedOffsetBefore = {},
         basePosY = panelY + padY, scrollRows = 0,
         targetPosY = panelY + padY, currentPosY = panelY + padY,
     }
@@ -775,10 +775,14 @@ end
 -- Collapsible universes: keep the original engine matrix and only compact its display.
 local function rebuildVisibleRows()
     if state == nil then return end
-    local removedRows = 0
+    local removedY = 0
     for _, universe in ipairs(state.universes or {}) do
-        state.collapsedRowsBefore[universe.index] = removedRows
-        if state.collapsed[universe.index] then removedRows = removedRows + universe.rows end
+        state.collapsedOffsetBefore[universe.index] = removedY
+        if state.collapsed[universe.index] then
+            -- Keep one heading-height row for the collapsed folder label.
+            removedY = removedY + math.max(0, universe.rows - 1) * (state.slots.height + state.slots.gapY)
+                + universe.gap
+        end
     end
     local effectiveRows, gapTotal = 0, 0
     local rowMap, rowGapOffsets, originalToVisible = {}, {}, {}
@@ -793,6 +797,8 @@ local function rebuildVisibleRows()
             end
             effectiveRows = effectiveRows + universe.rows
             if universe.index < #state.universes then gapTotal = gapTotal + universe.gap end
+        else
+            effectiveRows = effectiveRows + 1
         end
     end
     rowGapOffsets[effectiveRows + 1] = gapTotal
@@ -938,7 +944,7 @@ function layout.getCellOffset(col, row)
     return {
         alignOffset + universe.offsetX * state.screenW / 100,
         (state.rowGapOffsets[row + 1] or 0) + universe.offsetY * state.screenH / 100
-            - (state.collapsedRowsBefore[universe.index] or 0) * (state.slots.height + state.slots.gapY),
+            - (state.collapsedOffsetBefore[universe.index] or 0),
     }
 end
 
@@ -955,8 +961,9 @@ function layout.isCellSkipped(col, row)
 end
 
 local function rowPosition(row)
+    local gaps = state.visibleRowGapOffsets or state.rowGapOffsets
     return row * (state.slots.height + state.slots.gapY)
-        + (state.rowGapOffsets[row + 1] or 0)
+        + (gaps[row + 1] or 0)
 end
 
 function layout.setScrollRows(motif, firstRow)
