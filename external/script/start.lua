@@ -1672,33 +1672,78 @@ local function handleUniverseHeaderClick(motif)
 	selectLayout.setScrollRows(motif, scrollRow)
 
 	local columns = motif.select_info.columns
+	local layoutState = selectLayout.getState()
+	local claimedTargets = {{}, {}}
+
+	-- Find a visible slot in the next expanded universe, preferring an
+	-- available character and then falling back to any visible slot.
+	local function findNextSlot(side, preferredCol, firstRow)
+		if firstRow == nil or layoutState == nil then
+			return nil, nil
+		end
+		local groupRows = layoutState.groupRows
+		local groupIndex = math.floor(firstRow / groupRows)
+		local lastRow = math.min(layoutState.totalRows - 1, (groupIndex + 1) * groupRows - 1)
+		local function search(requireAvailable)
+			for row = firstRow, lastRow do
+				for step = 0, columns - 1 do
+					local col = (preferredCol + step) % columns
+					local candidate = start.t_grid[row + 1] and start.t_grid[row + 1][col + 1]
+					local key = row .. ":" .. col
+					if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
+						and candidate.hidden ~= 1 and candidate.hidden ~= 2
+						and not claimedTargets[side][key] then
+						local available = gameOption('Options.Team.Duplicates')
+							or candidate.char == 'randomselect'
+							or not t_reservedChars[side][candidate.char_ref]
+						if not requireAvailable or available then
+							claimedTargets[side][key] = true
+							return col, row
+						end
+					end
+				end
+			end
+			return nil, nil
+		end
+		local col, row = search(true)
+		if col == nil then
+			col, row = search(false)
+		end
+		return col, row
+	end
+
+	-- Move live cursors out of the collapsed universe.
 	for side = 1, 2 do
 		for _, command in ipairs(start.p[side].t_selCmd or {}) do
 			local player = command.player
 			local cursor = player ~= nil and start.c[player] or nil
 			if cursor ~= nil and selectLayout.isRowCollapsed(cursor.selY) then
-				local targetRow = selectLayout.findNearestVisibleRow(cursor.selY)
-				if targetRow ~= nil then
-					local targetCol = nil
-					for step = 0, columns - 1 do
-						local col = (cursor.selX + step) % columns
-						local candidate = start.t_grid[targetRow + 1] and start.t_grid[targetRow + 1][col + 1]
-						if candidate ~= nil and candidate.char ~= nil and candidate.skip ~= 1
-							and candidate.hidden ~= 2
-							and (gameOption('Options.Team.Duplicates')
-								or candidate.char == 'randomselect'
-								or not t_reservedChars[side][candidate.char_ref]) then
-							targetCol = col
-							break
-						end
+				local firstVisibleRow = selectLayout.findNearestVisibleRow(cursor.selY)
+				local targetCol, targetRow = findNextSlot(side, cursor.selX, firstVisibleRow)
+				if targetCol ~= nil then
+					cursor.selX, cursor.selY = targetCol, targetRow
+					cursor.cell = targetCol + columns * targetRow
+					local selected = start.f_selGrid(cursor.cell + 1)
+					cursor.selRef = selected and selected.char_ref or nil
+					selectLayout.ensureCursorVisible(motif, targetRow)
+				end
+			end
+		end
+
+		-- Confirmed picks keep their chosen character, but their visible
+		-- cursor marker moves to the next expanded universe as well.
+		for member, selected in ipairs(start.p[side].t_selected or {}) do
+			local savedCursor = selected.cursor
+			if type(savedCursor) == 'table' and selectLayout.isRowCollapsed(savedCursor[2]) then
+				local firstVisibleRow = selectLayout.findNearestVisibleRow(savedCursor[2])
+				local targetCol, targetRow = findNextSlot(side, savedCursor[1], firstVisibleRow)
+				if targetCol ~= nil then
+					savedCursor[1], savedCursor[2] = targetCol, targetRow
+					if start.p[side].t_cursor[member] ~= nil then
+						start.p[side].t_cursor[member].x = targetCol
+						start.p[side].t_cursor[member].y = targetRow
 					end
-					if targetCol ~= nil then
-						cursor.selX, cursor.selY = targetCol, targetRow
-						cursor.cell = targetCol + columns * targetRow
-						local selected = start.f_selGrid(cursor.cell + 1)
-						cursor.selRef = selected and selected.char_ref or nil
-						selectLayout.ensureCursorVisible(motif, targetRow)
-					end
+					selectLayout.ensureCursorVisible(motif, targetRow)
 				end
 			end
 		end
